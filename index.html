@@ -343,7 +343,7 @@ footer{animation:riseIn .5s ease-out .8s backwards}
       <label for="phone">رقم الموبايل</label>
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="01xxxxxxxxx">
     </div>
-    <div class="fld">
+    <div class="fld" id="brandFld">
       <label for="brand">نوع الموبايل</label>
       <div class="selwrap">
         <select id="brand" class="ph">
@@ -431,6 +431,7 @@ footer{animation:riseIn .5s ease-out .8s backwards}
   });
   var shopOpt=document.getElementById('shopOpt');
   var shopFld=document.getElementById('shopFld');
+  var brandFld=document.getElementById('brandFld');
   var leadType='user';
   function setType(t){
     leadType=(t==='business')?'business':'user';
@@ -442,6 +443,7 @@ footer{animation:riseIn .5s ease-out .8s backwards}
     }
     if(shopOpt) shopOpt.textContent='(مطلوب)';
     if(shopFld) shopFld.style.display=(leadType==='business')?'':'none';
+    if(brandFld) brandFld.style.display=(leadType==='business')?'none':'';
     var fh=document.getElementById('fh'), fs=document.getElementById('fs');
     if(fh) fh.textContent=(leadType==='business')?'سجّل محلك':'انضم كمختبر';
     if(fs) fs.textContent=(leadType==='business')?'سيب بياناتك وهنكلمك نجهز صفحة محلك':'سيب بياناتك وهنبعتلك أول نسخة تجربها';
@@ -501,7 +503,7 @@ footer{animation:riseIn .5s ease-out .8s backwards}
     if(leadType==='business' && shop.length<2){ err.textContent='اكتب اسم المحل أو النشاط'; shopI.classList.add('bad'); shopI.focus(); return; }
     err.textContent='';
     submitBtn.disabled=true; submitBtn.style.opacity='.7';
-    var brand=(brandSel.value==='other')?((brandOther.value||'').trim().replace(/\s+/g,' ')):(brandSel.value||'');
+    var brand=(leadType!=='business')?((brandSel.value==='other')?((brandOther.value||'').trim().replace(/\s+/g,' ')):(brandSel.value||'')):'';
     LEADS.save({name:name, phone:phone, business_name:shop, lead_type:leadType, device_brand:brand}).then(function(){
       persist({name:name, phone:phone, shop:shop, brand:brand, type:leadType, ts:Date.now()});
       submitBtn.disabled=false; submitBtn.style.opacity='';
