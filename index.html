@@ -281,6 +281,33 @@ footer{animation:riseIn .5s ease-out .8s backwards}
   width:16px;height:16px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #brandOther{margin-top:7px}
 
+
+/* categories carousel */
+.catbar{position:relative;margin-top:10px;overflow:hidden;direction:rtl;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.catbar .track{display:flex;gap:8px;margin-bottom:8px;will-change:transform;touch-action:pan-y;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+.cat{flex:0 0 auto;width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:13px;
+  padding:7px 4px;font-size:10px;font-weight:800;color:rgba(255,255,255,.85);text-align:center;line-height:1.2;height:62px}
+.cat svg{width:18px;height:18px;stroke:#FFA95E;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cat:active{background:rgba(255,255,255,.1)}
+
+
+/* floating quick pills around the falcon */
+@keyframes pillIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+.pill{position:absolute;z-index:2;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);
+  font-size:9.5px;font-weight:800;color:rgba(255,255,255,.92);white-space:nowrap;
+  box-shadow:0 8px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.18);
+  animation:pillIn .45s cubic-bezier(.22,.61,.36,1) backwards}
+.pill svg{width:13px;height:13px;stroke:#FFA95E;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.p1{inset-inline-end:0;top:10px;animation-delay:.62s}
+.p2{inset-inline-end:2px;bottom:10px;animation-delay:.87s}
+.p3{inset-inline-start:0;top:34px;animation-delay:1.12s}
+.p4{inset-inline-start:2px;bottom:34px;animation-delay:1.37s}
+body.form-open .pill,body.sent-open .pill{display:none}
+
 @media (max-height:700px){
   .hero{height:150px}.ring{width:170px;height:170px}.ring2{width:226px;height:226px}
   h1{font-size:24px}.chip{font-size:10px}
@@ -294,16 +321,19 @@ footer{animation:riseIn .5s ease-out .8s backwards}
     <div class="badge"><i></i>قريباً</div>
   </div>
 
-  <div class="hero-box"><div class="glow"></div><div class="ring2"></div><div class="ring"></div><img class="hero" src="falcon_hero.webp" alt="صقر سمسطا"></div>
+  <div class="hero-box"><div class="glow"></div><div class="ring2"></div><div class="ring"></div>
+    <div class="pill p1"><svg viewBox="0 0 24 24"><path d="M2.5 7.5h10v9h-10z"/><path d="M12.5 10.5h4l3 3v3h-7z"/><circle cx="6.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></svg>توصيل</div>
+    <div class="pill p2"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.5H6.2z"/><path d="M8.6 8V6.2a3.4 3.4 0 0 1 6.8 0V8"/></svg>اطلب أوردر</div>
+    <div class="pill p3"><svg viewBox="0 0 24 24"><path d="M6 3v4a4 4 0 0 0 8 0V3"/><path d="M10 11v3a5 5 0 0 0 5 5 3 3 0 0 0 3-3v-2"/><circle cx="18" cy="12" r="2"/></svg>أرقام الدكاترة</div>
+    <div class="pill p4"><svg viewBox="0 0 24 24"><path d="M4 15.5h16"/><path d="M5.5 15.5 7 9.5h10l1.5 6"/><circle cx="7.6" cy="17.8" r="1.6"/><circle cx="16.4" cy="17.8" r="1.6"/></svg>تاكسي وصنايعية</div>
+    <img class="hero" src="falcon_hero.webp" alt="صقر سمسطا"></div>
 
   <div>
     <h1>كل محلات سمسطا<br>في مكان واحد</h1>
     <p class="tag">التطبيق جاي قريب على المتاجر</p>
-    <div class="chips">
-      <div class="chip"><svg viewBox="0 0 24 24"><path d="M4 10l2-5h12l2 5"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg>محلات وخدمات</div>
-      <div class="chip"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>خريطة ومسافات</div>
-      <div class="chip"><svg viewBox="0 0 24 24"><path d="M20 12V8H4v4"/><path d="M4 12a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M6 14v6h12v-6"/></svg>عروض شغالة</div>
-      <div class="chip"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4l-5 5a2 2 0 1 0 2.8 2.8l5-5a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.1-2.1 2.1-2.1z"/></svg>صنايعية</div>
+    <div class="catbar" id="catbar">
+      <div class="track" id="catTrack1"></div>
+      <div class="track" id="catTrack2" style="margin-bottom:0"></div>
     </div>
   </div>
 
@@ -514,6 +544,96 @@ footer{animation:riseIn .5s ease-out .8s backwards}
     });
   });
 
+
+  /* ---- categories carousel ---- */
+  var CATS=[
+   ['مطاعم','<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 10v11"/><path d="M16.5 3c-1.4 1.6-1.4 4.4 0 6 1.4-1.6 1.4-4.4 0-6z"/><path d="M16.5 9v12"/>'],
+   ['مشويات','<path d="M12 3c3 3.2 4.6 5.6 4.6 8a4.6 4.6 0 0 1-9.2 0c0-2.4 1.6-4.8 4.6-8z"/><path d="M12 21v-2"/>'],
+   ['كافيهات','<path d="M5 8h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8z"/><path d="M16 9h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M4 21h13"/><path d="M8 3.5v2M12 3.5v2"/>'],
+   ['حلويات','<path d="M4 20h16"/><path d="M5 20v-5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5"/><path d="M12 12V8"/><path d="M12 5.2a1.3 1.3 0 1 0 0 .1z"/>'],
+   ['صيدليات','<circle cx="12" cy="12" r="8.4"/><path d="M12 8v8M8 12h8"/>'],
+   ['سوبر ماركت','<path d="M3 4h2l2.4 10.2h9.6L19 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
+   ['بقالة','<path d="M4 10l2-5h12l2 5"/><path d="M5 10v9h14v-9"/><path d="M9.5 19v-5h5v5"/>'],
+   ['خضار وفاكهة','<path d="M12 8c3.4 0 5.6 2.4 5.6 5.6 0 3.4-2.6 6.4-5.6 6.4s-5.6-3-5.6-6.4C6.4 10.4 8.6 8 12 8z"/><path d="M12 8V5"/><path d="M12 5c1.6 0 3-1.2 3-3-1.8 0-3 1.2-3 3z"/>'],
+   ['ملابس','<path d="M9 3.5 4 6.2l1.6 3.4 2.2-.9V20h8.4V8.7l2.2.9L20 6.2 15 3.5"/><path d="M9 3.5a3 3 0 0 0 6 0"/>'],
+   ['أحذية','<path d="M3 16.5h12.5l3.2 2.4a2 2 0 0 1-1.2 3.6H3z"/><path d="M3 16.5V11l4.5 1.2 1.2 2.2"/><path d="M9.5 14.5h2"/>'],
+   ['موبايلات وإكسسوارات','<rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.6h2.8"/><path d="M10.6 18.2h2.8"/>'],
+   ['إلكترونيات','<rect x="3" y="4.5" width="18" height="11.5" rx="2"/><path d="M8.5 20h7"/><path d="M12 16v4"/>'],
+   ['أدوات منزلية','<path d="M4 11h13a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M17 12h2.6"/><path d="M4 11V8"/><path d="M9 20h6"/>'],
+   ['حدايد وبويات','<path d="M3 8h9v4H3z"/><path d="M7.5 12h9v4h-9z"/><path d="M3 16h9v4H3z"/><path d="M16.5 8h4.5v12h-4.5z"/>'],
+   ['صنايعية','<path d="M14.7 6.3a4 4 0 0 1-5.4 5.4l-5 5a2 2 0 1 0 2.8 2.8l5-5a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.1-2.1 2.1-2.1z"/>'],
+   ['صيانة أجهزة','<circle cx="12" cy="12" r="3"/><path d="M12 2.6v2.6M12 18.8v2.6M4.4 12H2M22 12h-2.4M6.2 6.2 4.4 4.4M19.6 19.6l-1.8-1.8M17.8 6.2l1.8-1.8M4.4 19.6l1.8-1.8"/>'],
+   ['كوافير','<circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="17.5" r="2.6"/><path d="M8.4 15.6 18 4M15.6 15.6 6 4"/>'],
+   ['مغسلة','<rect x="4" y="3" width="16" height="18" rx="2.4"/><circle cx="12" cy="14" r="4.2"/><path d="M7.6 6.6h.01M11 6.6h.01"/>'],
+   ['عيادات','<path d="M6 3v4a4 4 0 0 0 8 0V3"/><path d="M10 11v3a5 5 0 0 0 5 5 3 3 0 0 0 3-3v-2"/><circle cx="18" cy="12" r="2"/>'],
+   ['معامل تحاليل','<path d="M9 3h6"/><path d="M10 3v11a3 3 0 0 0 6 0V3"/><path d="M9.6 12h6.8"/><path d="M8 21h9"/>'],
+   ['تعليم ودروس','<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/>'],
+   ['سيارات','<path d="M4 15.5h16"/><path d="M5.5 15.5 7 9.5h10l1.5 6"/><path d="M4 15.5v3h2.2v-1.4M20 15.5v3h-2.2v-1.4"/><circle cx="7.6" cy="17.8" r="1.6"/><circle cx="16.4" cy="17.8" r="1.6"/>'],
+   ['خدمات حكومية','<path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8"/><path d="M3 20.5h18"/>'],
+   ['مكتبات','<path d="M12 6.5C10 5 7.5 4.6 4 5v13c3.5-.4 6 0 8 1.5 2-1.5 4.5-1.9 8-1.5V5c-3.5-.4-6 0-8 1.5z"/><path d="M12 6.5v13"/>']
+  ];
+  (function(){
+    var ROWS=[['catTrack1',CATS.slice(0,12),1,0],['catTrack2',CATS.slice(12,24),-1,0.5]];
+    var timer=null, resume=null, drag=false, rows=[];
+    function build(){
+      for(var r=0;r<ROWS.length;r++){
+        var el=document.getElementById(ROWS[r][0]);
+        if(!el) continue;
+        var items=ROWS[r][1], all=items.concat(items), html='';
+        for(var i=0;i<all.length;i++){ html+='<div class="cat"><svg viewBox="0 0 24 24">'+all[i][1]+'</svg>'+all[i][0]+'</div>'; }
+        el.innerHTML=html;
+        rows.push({el:el,n:items.length,dir:ROWS[r][2],pos:ROWS[r][3]*(items.length)+(ROWS[r][2]<0?items.length:0),step:0,startX:0,baseX:0});
+      }
+      for(var j=0;j<rows.length;j++){ rows[j].step=rows[j].el.children[0]?rows[j].el.children[0].getBoundingClientRect().width+8:0; }
+    }
+    function apply(row,anim){
+      row.el.style.transition=anim?'transform .6s cubic-bezier(.22,.61,.36,1)':'none';
+      row.el.style.transform='translateX('+(row.pos*row.step)+'px)';
+    }
+    function tick(){
+      for(var j=0;j<rows.length;j++){
+        var row=rows[j];
+        if(row.dir>0){
+          row.pos++;
+          apply(row,true);
+          if(row.pos>=row.n){ (function(rw){ setTimeout(function(){ if(drag) return; rw.pos=0; apply(rw,false); },620); })(row); }
+        } else {
+          row.pos--;
+          apply(row,true);
+          if(row.pos<=0){ (function(rw){ setTimeout(function(){ if(drag) return; rw.pos=rw.n; apply(rw,false); },620); })(row); }
+        }
+      }
+    }
+    function play(){ clearInterval(timer); timer=setInterval(tick,2500); }
+    function pause(ms){ clearInterval(timer); if(resume) clearTimeout(resume); resume=setTimeout(function(){ play(); },ms||3000); }
+    build(); play();
+    for(var k=0;k<rows.length;k++){
+      (function(row){
+        row.el.addEventListener('pointerdown',function(e){
+          drag=true; clearInterval(timer); if(resume){ clearTimeout(resume); resume=null; }
+          row.startX=e.clientX; row.baseX=row.pos*row.step; row.curX=row.baseX;
+          for(var m=0;m<rows.length;m++) rows[m].el.style.transition='none';
+          try{ row.el.setPointerCapture(e.pointerId); }catch(err){}
+        });
+        row.el.addEventListener('pointermove',function(e){
+          if(!drag) return;
+          row.curX=row.baseX+(e.clientX-row.startX);
+          row.el.style.transform='translateX('+row.curX+'px)';
+        });
+        function endDrag(){
+          if(!drag) return; drag=false;
+          var i=Math.round(row.curX/row.step);
+          if(i<0) i=0; if(i>row.n) i=row.n;
+          row.pos=i; apply(row,true);
+          pause(3000);
+        }
+        row.el.addEventListener('pointerup',endDrag);
+        row.el.addEventListener('pointercancel',endDrag);
+        row.el.addEventListener('pointerleave',endDrag);
+      })(rows[k]);
+    }
+    window.addEventListener('resize',function(){ for(var j=0;j<rows.length;j++){ rows[j].step=rows[j].el.children[0].getBoundingClientRect().width+8; apply(rows[j],false); } });
+  })();
   [nameI,phoneI,shopI].forEach(function(el){
     el.addEventListener('input',function(){ el.classList.remove('bad'); err.textContent=''; });
   });
