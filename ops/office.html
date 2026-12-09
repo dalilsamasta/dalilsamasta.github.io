@@ -239,7 +239,6 @@
     <div class="tabs" id="navTabs">
       <button class="tab on" data-view="orders">الأوردرات</button>
       <button class="tab" data-view="drivers">السواقين</button>
-      <button class="tab" data-view="shops">المحلات</button>
     </div>
 
     <div id="ordersView">
@@ -257,14 +256,6 @@
       <div id="drvAll"></div>
     </div>
 
-    <div id="shopsView" class="hide">
-      <div class="searchrow">
-        <input class="i" id="shSearch" placeholder="دور على محل بالاسم…">
-        <button class="btn soft" id="shSearchBtn">بحث</button>
-      </div>
-      <button class="btn primary" id="addShopBtn" style="margin-bottom:12px">+ ضيف محل جديد واربطه بصاحبه</button>
-      <div id="shopList"></div>
-    </div>
   </div>
 </div>
 
@@ -302,30 +293,6 @@
       <div class="pv" id="drvPinText"></div>
     </div>
     <p class="err" id="drvErr"></p>
-  </div>
-</div>
-
-<!-- ================= SHOP SHEET ================= -->
-<div class="modal" id="shopModal">
-  <div class="sheet">
-    <h3 id="shopTitle">اربط محل بصاحبه</h3>
-    <p class="h">المحل هيدخل من /ops/shop.html بالرقم والكود</p>
-    <div class="fld"><label class="lbl" for="shBusiness">المحل</label>
-      <select class="i" id="shBusiness"></select>
-    </div>
-    <div class="fld hide" id="shNewWrap"><label class="lbl" for="shNewName">اسم المحل الجديد</label><input class="i" id="shNewName"></div>
-    <div class="fld"><label class="lbl" for="shOwner">اسم صاحب المحل</label><input class="i" id="shOwner"></div>
-    <div class="fld"><label class="lbl" for="shPhone">تليفونه</label><input class="i" id="shPhone" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label class="lbl" for="shPin">كود الدخول (سيبه فاضي والنظام يعمل واحد)</label><input class="i" id="shPin" dir="ltr" inputmode="numeric" placeholder="تلقائي"></div>
-    <div class="sheet row2">
-      <button class="btn ghost" id="shopCancel" style="flex:1">إلغاء</button>
-      <button class="btn primary" id="shopSave" style="flex:1">حفظ</button>
-    </div>
-    <div class="pinbox hide" id="shPinBox">
-      <div class="lb">كود دخول صاحب المحل</div>
-      <div class="pv" id="shPinText"></div>
-    </div>
-    <p class="err" id="shopErr"></p>
   </div>
 </div>
 
@@ -626,9 +593,7 @@
       t.classList.toggle('on', t.getAttribute('data-view')===v); });
     $('ordersView').classList.toggle('hide', v!=='orders');
     $('driversView').classList.toggle('hide', v!=='drivers');
-    $('shopsView').classList.toggle('hide', v!=='shops');
     if(v==='drivers') loadAllDrivers();
-    if(v==='shops') loadShops();
     if(v==='orders'){ loadOrders(); counts(); }
   }
   $('navTabs').addEventListener('click',function(ev){
@@ -697,82 +662,6 @@
         var m=(e&&e.message)||'مش قادر أحفظ';
         if(m.indexOf('duplicate')>-1||m.indexOf('staff_phone_key')>-1) m='الرقم ده متسجل بالفعل لحساب تاني';
         $('drvErr').textContent=m;
-      });
-  });
-
-  function loadShops(q){
-    return rpc('api_office_shops',{p_token:state.token,p_q:q||null}).then(function(rows){
-      state.shops=Array.isArray(rows)?rows:[];
-      var box=$('shopList');
-      if(!state.shops.length){ box.innerHTML='<div class="empty">مفيش محلات بالاسم ده</div>'; return; }
-      box.innerHTML=state.shops.map(function(b){
-        var own=b.owner_name?('<span class="pill '+(b.owner_active?'on':'off')+'">'+esc(b.owner_name)+'</span>')
-                             :'<span class="pill off">مفيش حساب</span>';
-        return '<div class="drvcard">'+
-          '<div><div class="nm">'+esc(b.name)+'</div><div class="ph">'+(b.owner_phone?esc(b.owner_phone):'—')+'</div></div>'+
-          '<div class="pact">'+own+
-            '<button class="btn sm soft" data-sact="link" data-id="'+b.id+'">'+(b.owner_name?'تعديل الحساب':'اربط صاحب المحل')+'</button>'+
-          '</div></div>';
-      }).join('');
-    }).catch(fail);
-  }
-  $('shSearchBtn').addEventListener('click',function(){ loadShops($('shSearch').value.trim()); });
-  $('shSearch').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ loadShops($('shSearch').value.trim()); } });
-
-  $('shopList').addEventListener('click',function(ev){
-    var b=ev.target.closest('[data-sact]'); if(!b) return;
-    openShop(b.getAttribute('data-id'));
-  });
-
-  function fillShopSelect(selectedId){
-    var sel=$('shBusiness');
-    var opts='<option value="">— محل جديد —</option>';
-    state.shops.forEach(function(b){
-      opts+='<option value="'+b.id+'">'+esc(b.name)+'</option>';
-    });
-    sel.innerHTML=opts;
-    if(selectedId) sel.value=selectedId;
-    $('shNewWrap').classList.toggle('hide', !!sel.value);
-  }
-  $('shBusiness').addEventListener('change',function(){
-    $('shNewWrap').classList.toggle('hide', !!$('shBusiness').value);
-  });
-
-  function openShop(id){
-    if(!state.shops.length){ loadShops().then(function(){ openShop(id); }); return; }
-    var b=id?state.shops.filter(function(x){return x.id===id;})[0]:null;
-    fillShopSelect(id||'');
-    $('shOwner').value=b&&b.owner_name?b.owner_name:'';
-    $('shPhone').value=b&&b.owner_phone?b.owner_phone:'';
-    $('shPin').value='';
-    $('shNewName').value='';
-    $('shopErr').textContent='';
-    $('shPinBox').classList.add('hide');
-    $('shopTitle').textContent=b?('حساب محل: '+b.name):'ضيف محل جديد واربطه بصاحبه';
-    $('shopModal').classList.add('on');
-  }
-  $('addShopBtn').addEventListener('click',function(){ openShop(null); });
-  $('shopCancel').addEventListener('click',function(){ $('shopModal').classList.remove('on'); });
-  $('shopSave').addEventListener('click',function(){
-    var bid=$('shBusiness').value||null, newName=$('shNewName').value.trim();
-    var phone=$('shPhone').value.trim();
-    if(!bid && !newName){ $('shopErr').textContent='اختار محل أو اكتب اسم محل جديد'; return; }
-    if(phone.length<8){ $('shopErr').textContent='اكتب تليفون صاحب المحل'; return; }
-    $('shopSave').disabled=true;
-    rpc('api_office_shop_save',{p_token:state.token,p_business_id:bid,p_owner_name:$('shOwner').value.trim()||null,
-      p_phone:phone,p_pin:$('shPin').value.trim()||null,p_new_business_name:newName||null})
-      .then(function(r){
-        $('shopSave').disabled=false;
-        if(!r||!r.ok){ $('shopErr').textContent='مش قادر أحفظ'; return; }
-        loadShops($('shSearch').value.trim());
-        if(r.pin){ $('shPinText').textContent=r.pin; $('shPinBox').classList.remove('hide'); }
-        else { $('shopModal').classList.remove('on'); }
-      })
-      .catch(function(e){
-        $('shopSave').disabled=false;
-        var m=(e&&e.message)||'مش قادر أحفظ';
-        if(m.indexOf('duplicate')>-1||m.indexOf('staff_phone_key')>-1) m='الرقم ده متسجل بالفعل لحساب تاني';
-        $('shopErr').textContent=m;
       });
   });
 
