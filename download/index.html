@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1734">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>تحميل تطبيق دليل سمسطا</title>
 <meta name="description" content="نزّل أحدث نسخة من تطبيق دليل سمسطا — دليل محلات سمسطا، بني سويف.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,6 +202,21 @@
   'use strict';
   var VERSION_URL='version.json';
   var APK_URL='/dl/dalil-samasta.apk';
+  /* بصمة النسخة دي. لو اللي على السيرفر مختلف، الصفحة اللي جاية من الكاش بتعيد تحميل نفسها بنسخة جديدة */
+  var STAMP='2026-12-09T22-18';
+
+  /* ===== حماية من الكاش ===== */
+  (function(){
+    var KEY='dl_stamp_retry';
+    fetch('stamp.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); })
+      .then(function(j){
+        if(!j||!j.v||j.v===STAMP) return;
+        try{ if(sessionStorage.getItem(KEY)===j.v) return; sessionStorage.setItem(KEY,j.v); }catch(e){}
+        var u=new URL(location.href); u.searchParams.set('v',j.v); location.replace(u.toString());
+      })
+      .catch(function(){});
+  })();
 
   function setVersion(v){
     if(!v) return;
@@ -209,6 +227,8 @@
     document.getElementById('vchip').classList.add('show');
     if(code){
       document.getElementById('dlMeta').textContent='ملف APK · أندرويد · بناء '+code;
+      /* ?v=code يخلّي أي نسخة جديدة من الـAPK تتنزّل من السيرفر مش من الكاش */
+      document.getElementById('dlBtn').setAttribute('href',APK_URL+'?v='+encodeURIComponent(code));
     }
   }
 
