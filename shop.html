@@ -94,12 +94,6 @@ a{color:inherit;text-decoration:none}
 .btn-map svg{stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 
-.appbar{display:flex;gap:9px;margin-bottom:12px}
-.appbar .btn{flex:1;height:48px;font-size:13px;padding:0 10px}
-.btn-app{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--sh)}
-.btn-app svg{stroke:var(--navy3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn-dl{background:linear-gradient(180deg,#F3D793,#D9B45B);color:#3A2B06;box-shadow:0 10px 22px rgba(217,180,91,.32)}
-.btn-dl svg{stroke:#3A2B06;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .socials{display:flex;gap:9px;justify-content:center;margin-bottom:12px}
 .socials a{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
   background:#fff;box-shadow:var(--sh)}
@@ -113,6 +107,8 @@ a{color:inherit;text-decoration:none}
 .rate .of{font-size:13px;font-weight:800;color:var(--muted)}
 .rate .lbl{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:7px}
 .rate .stars{flex:0 0 auto}
+.rate.empty{justify-content:center;text-align:center}
+.rate.empty .lbl{margin:0;font-size:13px;font-weight:800;color:#5A6A8A}
 .rate .stars svg{width:15px;height:15px}
 .rate .stars .on{fill:var(--gold);stroke:var(--gold)}
 .rate .stars .off{fill:#E9EDF6;stroke:#DCE2EF}
@@ -167,8 +163,6 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
   var RATING_VIEW='business_ratings_summary';   /* نقطة التبديل: view التقييمات (مقروء للanon) */
-  var APP_SCHEME='dalilsamasta://shop?id=';
-  var DOWNLOAD_URL='';   /* لينك تحميل التطبيق — لو فاضي زرار التنزيل مش بيظهر */
 
   function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -186,28 +180,6 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     if(/^https?:\/\//i.test(v)) return v;
     v=v.replace(/^@/,'');
     return base+v;
-  }
-  function isMobile(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''); }
-  function openInApp(id){
-    if(!id) return;
-    var url=APP_SCHEME+encodeURIComponent(id);
-    try{ window.location.href=url; }catch(e){}
-  }
-  function tryAutoOpen(id){
-    if(!id||!isMobile()) return;
-    var tried=false;
-    try{ tried=sessionStorage.getItem('dl_app_try')==='1'; }catch(e){}
-    if(tried) return;
-    try{ sessionStorage.setItem('dl_app_try','1'); }catch(e){}
-    setTimeout(function(){ openInApp(id); },400);
-  }
-  function appBarHtml(){
-    var s='<div class="appbar">'+
-      '<button class="btn btn-app" id="openApp" type="button"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6"/><path d="M10.6 5.6h2.8"/><path d="M10.6 18.4h2.8"/></svg>افتح في التطبيق</button>';
-    if(DOWNLOAD_URL){
-      s+='<a class="btn btn-dl" href="'+esc(DOWNLOAD_URL)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.5 12 14.5l4-4"/><path d="M5 19h14"/></svg>نزّل تطبيق دليل سمسطا</a>';
-    }
-    return s+'</div>';
   }
   function starRow(){
     var s='';
@@ -311,14 +283,15 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     /* الرقم والنجوم من نفس المصدر ونفس القيمة بالظبط */
     var hasRate = Number(rating.count)>0 && Number(rating.avg)>0;
     var rateVal = hasRate ? rating.avg : (Number(rating.avg)>0?rating.avg:0);
-    /* أرقام لاتينية زي التطبيق بالظبط (4.5 من 5 / 4 تقييمات) */
-    var rateLbl = hasRate
-      ? rating.count+' تقييمات'
-      : 'لسه مفيش تقييمات';
-    out+='<div class="card rate">'+
-         '<div class="col"><div class="line"><span class="big">'+(rateVal?rateVal.toFixed(1):'—')+'</span><span class="of">من 5</span></div>'+
-         '<div class="lbl">'+rateLbl+'</div></div>'+
-         starsHtml(rateVal,'')+'</div>';
+    /* أرقام لاتينية زي التطبيق. لو مفيش تقييمات: نص بس في وسط الكارت */
+    if(!hasRate){
+      out+='<div class="card rate empty"><div class="lbl">لسه مفيش تقييمات</div></div>';
+    } else {
+      out+='<div class="card rate">'+
+           '<div class="col"><div class="line"><span class="big">'+rateVal.toFixed(1)+'</span><span class="of">من 5</span></div>'+
+           '<div class="lbl">'+rating.count+' تقييمات</div></div>'+
+           starsHtml(rateVal,'')+'</div>';
+    }
 
     if(products.length){
       var g='';
@@ -366,10 +339,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
         ]).then(function(res){
           var cat=(res[0]&&res[0][0])?res[0][0].name:'';
           headHtml(b,cat);
-          document.getElementById('body').innerHTML=appBarHtml()+bodyHtml(b,cat,res[1],res[2]||[]);
-          var oa=document.getElementById('openApp');
-          if(oa) oa.addEventListener('click',function(){ openInApp(id); });
-          tryAutoOpen(id);
+          document.getElementById('body').innerHTML=bodyHtml(b,cat,res[1],res[2]||[]);
           document.getElementById('shareBtn').addEventListener('click',function(){ share(b); });
           var meta=document.querySelector('meta[name="description"]');
           if(meta) meta.setAttribute('content',(b.description||b.name)+' — '+b.name+' على دليل سمسطا، سمسطا بني سويف.');
