@@ -166,6 +166,14 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
 
   /* أرقام لاتينية زي التطبيق بالظبط — مفيش تحويل لأرقام عربية */
   function ar(n){ return String(n==null?'':n); }
+  /* صيغة العدد بالعربي الصح: 1 / 2 / 3-10 / 11+ */
+  function plural(n,one,two,few,many){
+    n=Number(n)||0;
+    if(n===1) return one;
+    if(n===2) return two;
+    if(n>=3&&n<=10) return n+' '+few;
+    return n+' '+many;
+  }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function getId(){
@@ -290,7 +298,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     } else {
       out+='<div class="card rate">'+
            '<div class="col"><div class="line"><span class="big">'+rateVal.toFixed(1)+'</span><span class="of">من 5</span></div>'+
-           '<div class="lbl">'+rating.count+' تقييمات</div></div>'+
+           '<div class="lbl">'+plural(rating.count,'تقييم واحد','تقييمان','تقييمات','تقييم')+'</div></div>'+
            starsHtml(rateVal,'')+'</div>';
     }
 
@@ -303,7 +311,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
            (p.description?'<p class="ds">'+esc(p.description)+'</p>':'')+
            (p.price!=null?'<span class="pr">'+ar(Number(p.price).toFixed(0))+' ج.م</span>':'')+'</div></div>';
       }
-      out+='<div class="card"><h2 class="sect-h"><span class="bar"></span>المنتجات<span class="cnt">'+ar(products.length)+' منتج</span></h2><div class="grid">'+g+'</div></div>';
+      out+='<div class="card"><h2 class="sect-h"><span class="bar"></span>المنتجات<span class="cnt">'+plural(products.length,'منتج واحد','منتجان','منتجات','منتج')+'</span></h2><div class="grid">'+g+'</div></div>';
     }
     return out;
   }
