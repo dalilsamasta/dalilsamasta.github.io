@@ -169,6 +169,12 @@
   .searchrow{display:flex;gap:8px;margin-bottom:12px}
   .searchrow .i{flex:1}
   .navrow{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+
+  @media (max-width:560px){
+    .drvcard .pact .pill.busy{display:none}
+    .drvcard .pact .btn.sm{padding:7px 10px;font-size:11px}
+    .drvcard .pact .pill{font-size:10px;padding:2px 8px}
+  }
 </style>
 </head>
 <body>
@@ -635,7 +641,7 @@
       var box=$('drvAll');
       if(!state.drivers.length){ box.innerHTML='<div class="empty">مفيش سواقين لسه — اضغط «ضيف سواق جديد»</div>'; return; }
       box.innerHTML=state.drivers.map(function(d){
-        var busy=d.active_orders?('<span class="pill on">'+d.active_orders+' أوردر شغال</span>'):'';
+        var busy=d.active_orders?('<span class="pill on busy">'+d.active_orders+' أوردر شغال</span>'):'';
         return '<div class="drvcard '+(d.is_active?'':'off')+'">'+
           '<div><div class="nm">'+esc(d.name)+'</div><div class="ph">'+esc(d.phone)+'</div></div>'+
           '<div class="pact">'+busy+
