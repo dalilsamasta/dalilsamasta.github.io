@@ -206,6 +206,11 @@ body.sent-open .chips,body.sent-open .cta,body.sent-open .soc-title,body.sent-op
 .sent .tick svg{width:21px;height:21px;stroke:#0A3D24;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sent p{margin:0;font-size:15px;line-height:1.85;font-weight:700;color:rgba(255,255,255,.94)}
 .sent p b{color:#7FF0B4;font-weight:800}
+.sent .btn-grp{margin:16px 0 4px;width:100%;height:52px;border-radius:15px;font-size:14.5px;
+  background:linear-gradient(180deg,#FF934A,#F2740A);color:#fff;
+  box-shadow:0 14px 26px rgba(245,130,42,.34), inset 0 1px 0 rgba(255,255,255,.32)}
+.sent .btn-grp svg{width:19px;height:19px;fill:#fff}
+.sent .btn-grp:active{transform:scale(.98)}
 .sent .also{margin:13px 0 0;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.4)}
 .sent .also a{color:rgba(255,255,255,.72);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:1px}
 
@@ -432,6 +437,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
   <div class="sent" id="sent">
     <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg></div>
     <p>تم تسجيلك<br><b id="sentMsg">هنبعتلك أول نسخة تجربها.</b></p>
+    <a class="btn btn-grp" id="joinGroup" href="#" target="_blank" rel="noopener" aria-label="انضم لجروب المختبرين"><svg viewBox="0 0 24 24"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.2 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2zm0 1.8a7.9 7.9 0 1 1-4 14.7l-.4-.2-3 .8.8-2.9-.2-.4A7.9 7.9 0 0 1 12 4zm-3.1 4c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2s.8 2.2 1 2.4c.1.2 1.6 2.6 4 3.5 1.9.8 2.3.6 2.7.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.1-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.2-.4 0-.2 0-.3-.1-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5z"/></svg>انضم لجروب المختبرين</a>
     <p class="also"><a href="https://instagram.com/dalilsamasta" target="_blank" rel="noopener">إنستجرام</a> · <a href="https://tiktok.com/@dalilsamasta" target="_blank" rel="noopener">تيك توك</a> · <a href="https://t.me/DalilSamasta" target="_blank" rel="noopener">تليجرام</a></p>
   </div>
 
@@ -530,11 +536,27 @@ body.form-open .pill,body.sent-open .pill{display:none}
     err.textContent='';
     setTimeout(function(){ var t=(o&&o.name)?phoneI:nameI; try{ t.focus(); }catch(e){} },140);
   }
+  /* لينك دعوة جروب المختبرين — يتحط هنا لما يوصل */
+  var GROUP_URL='https://chat.whatsapp.com/ILdiLAALOQsIvDbDZUehjN?s=cl&p=a&iam=2';
+  (function(){
+    var g=document.getElementById('joinGroup');
+    if(!g) return;
+    if(GROUP_URL){ g.href=GROUP_URL; }
+    else { g.addEventListener('click',function(e){ e.preventDefault(); }); }
+  })();
   function showSent(t){
     if(t) setType(t);
     var m=document.getElementById('sentMsg');
     if(m) m.textContent=(leadType==='business')?'هنكلمك نجهز صفحة محلك.':'هنبعتلك أول نسخة تجربها.';
+    var g=document.getElementById('joinGroup');
+    if(g) g.style.display=(leadType==='business')?'none':'';
     body.classList.remove('form-open'); body.classList.add('sent-open');
+    setTimeout(function(){
+      var s=document.getElementById('sent');
+      if(!s||!s.scrollIntoView) return;
+      var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try{ s.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'}); }catch(e){ s.scrollIntoView(); }
+    },90);
   }
   function showHome(){ body.classList.remove('form-open'); body.classList.remove('sent-open'); }
 
