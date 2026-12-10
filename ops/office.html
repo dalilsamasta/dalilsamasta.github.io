@@ -34,7 +34,7 @@
   .login h1{margin:0 0 4px;font-size:18px;font-weight:900;text-align:center}
   .login p.sub{margin:0 0 18px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
   label.f{display:block;font-size:12px;font-weight:800;color:#41506B;margin:0 0 6px}
-  input.i{width:100%;height:48px;border-radius:13px;border:1.5px solid var(--line);background:#F8FAFE;
+  input.i,select.i{width:100%;height:48px;border-radius:13px;border:1.5px solid var(--line);background:#F8FAFE;
     padding:0 14px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);outline:none}
   input.i:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(245,130,42,.12)}
   .field{margin-bottom:12px}
@@ -49,6 +49,18 @@
   .err{margin:10px 0 0;font-size:12px;font-weight:800;color:var(--red);text-align:center;min-height:16px}
   .demo-tip{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FFF6EC;border:1px solid #F6DCBE;
     font-size:11.5px;font-weight:700;color:#8A5A22;line-height:1.8}
+  .altrow{margin-top:12px;text-align:center}
+  .lnk{background:none;border:0;color:#1B3A6B;font-size:12.5px;font-weight:800;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:6px}
+  .codebox{background:#F1F7FF;border:1.5px dashed #9CC0EE;border-radius:13px;padding:12px;margin-top:12px;text-align:center}
+  .codebox .lb{font-size:11.5px;font-weight:800;color:#2A4E86}
+  .codebox .pv{font-size:24px;font-weight:900;letter-spacing:4px;color:#12407F;margin-top:5px;direction:ltr;
+    font-family:ui-monospace,Menlo,monospace}
+  .codebox .exp{font-size:11px;font-weight:700;color:#5B6E8C;margin-top:5px}
+  .dbadges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px}
+  .badge.wait{background:#FFF3E3;color:#9A5A12;border:1px solid #F3D3A6}
+  .badge.code{background:#EAF2FF;color:#1F4B93;border:1px solid #C3D8F6}
 
   /* ============ app shell ============ */
   .topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#16264F,#14224A);color:#fff;
@@ -181,7 +193,7 @@
 
 <!-- ================= LOGIN ================= -->
 <div class="login-wrap" id="loginWrap">
-  <form class="login" id="loginForm" autocomplete="off">
+  <form class="login" id="loginForm" autocomplete="on">
     <div class="logo">
       <svg viewBox="0 0 24 24"><path d="M3 13.5 21 4l-4.5 16-4-5.5-3.5 3.5v-5z"/></svg>
     </div>
@@ -192,15 +204,49 @@
       <input class="i" id="phone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr">
     </div>
     <div class="field">
-      <label class="f" for="pin">الكود</label>
-      <input class="i" id="pin" type="password" inputmode="numeric" placeholder="••••" dir="ltr">
+      <label class="f" for="pwd">الباسورد</label>
+      <input class="i" id="pwd" type="password" autocomplete="current-password" placeholder="••••••" dir="ltr">
     </div>
     <button class="btn primary" type="submit" id="loginBtn">دخول</button>
     <p class="err" id="loginErr"></p>
-    <div class="demo-tip hide" id="demoTip">
-      قاعدة البيانات لسه مش متظبطة، فالصفحة شغالة <b>بوضع تجريبي</b> ببيانات للعرض.
-      دوس دخول بأي رقم وكود (مثلاً 01000000000 / 1234).
+    <div class="altrow"><button type="button" class="lnk" id="toClaim">أول مرة؟ اعمل حساب المكتب</button></div>
+  </form>
+
+  <form class="login hide" id="enrollForm" autocomplete="off">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
     </div>
+    <h1>فعّل حسابك</h1>
+    <p class="sub">اكتب كود التفعيل اللي المكتب بعتهولك، واختار باسورد ليك</p>
+    <div class="field"><label class="f" for="ephone">رقم التليفون</label>
+      <input class="i" id="ephone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label class="f" for="ecode">كود التفعيل</label>
+      <input class="i" id="ecode" dir="ltr" maxlength="8" placeholder="XXXXXXXX"
+        style="letter-spacing:3px;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace"></div>
+    <div class="field"><label class="f" for="epwd">الباسورد الجديد</label>
+      <input class="i" id="epwd" type="password" dir="ltr" placeholder="6 حروف أو أرقام على الأقل"></div>
+    <div class="field"><label class="f" for="epwd2">الباسورد تاني</label>
+      <input class="i" id="epwd2" type="password" dir="ltr"></div>
+    <button class="btn primary" type="submit" id="enrollBtn">فعّل الحساب</button>
+    <p class="err" id="enrollErr"></p>
+    <div class="altrow"><button type="button" class="lnk" id="backToLogin">رجوع لتسجيل الدخول</button></div>
+  </form>
+
+  <form class="login hide" id="claimForm" autocomplete="off">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 8-4.5-.5-8-3-8-8V7z"/></svg>
+    </div>
+    <h1>أول حساب للمكتب</h1>
+    <p class="sub">بيتعمل مرة واحدة على رقم صاحب النظام</p>
+    <div class="field"><label class="f" for="cphone">رقم صاحب النظام</label>
+      <input class="i" id="cphone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label class="f" for="cpwd">اختار باسورد</label>
+      <input class="i" id="cpwd" type="password" dir="ltr" placeholder="6 حروف أو أرقام على الأقل"></div>
+    <div class="field"><label class="f" for="cpwd2">الباسورد تاني</label>
+      <input class="i" id="cpwd2" type="password" dir="ltr"></div>
+    <button class="btn primary" type="submit" id="claimBtn">اعمل الحساب</button>
+    <p class="err" id="claimErr"></p>
+    <div class="altrow"><button type="button" class="lnk" id="backToLogin2">رجوع لتسجيل الدخول</button></div>
   </form>
 </div>
 
@@ -225,10 +271,7 @@
   </div>
 
   <div class="main">
-    <div class="banner hide" id="demoBanner">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7h.01"/></svg>
-      <span>وضع تجريبي: دي أوردرات للعرض بس. أول ما جداول الأوردرات تتظبط في سوبابيز، الصفحة هتشتغل على البيانات الحقيقية لوحدها.</span>
-    </div>
+
 
     <div class="stats">
       <div class="stat s1"><b id="cNew">0</b><span>أوردر جديد</span></div>
@@ -272,6 +315,24 @@
   </div>
 </div>
 
+<!-- ================= CODE SHEET ================= -->
+<div class="modal" id="codeModal">
+  <div class="sheet">
+    <h3>كود تفعيل جديد</h3>
+    <p class="h" id="codeWho"></p>
+    <div class="codebox">
+      <div class="lb">ابعت الكود للسواق — صالح مرة واحدة</div>
+      <div class="pv" id="codeVal"></div>
+      <div class="exp" id="codeExp"></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn ghost" id="codeClose" style="flex:1">تمام</button>
+      <button class="btn primary" id="codeCopy" style="flex:1">انسخ الكود</button>
+    </div>
+    <p class="err" id="codeErr"></p>
+  </div>
+</div>
+
 <!-- ================= DRIVER SHEET ================= -->
 <div class="modal" id="drvModal">
   <div class="sheet">
@@ -279,7 +340,6 @@
     <p class="h" id="drvSub">اكتب بيانات السواق، والنظام هيعملّه كود دخول</p>
     <div class="fld"><label class="lbl" for="dName">اسم السواق</label><input class="i" id="dName"></div>
     <div class="fld"><label class="lbl" for="dPhone">رقم التليفون</label><input class="i" id="dPhone" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="fld"><label class="lbl" for="dPin">كود الدخول (سيبه فاضي والنظام يعمل واحد)</label><input class="i" id="dPin" dir="ltr" inputmode="numeric" placeholder="تلقائي"></div>
     <div class="fld"><label class="lbl" for="dNotes">ملاحظات (اختياري)</label><input class="i" id="dNotes" placeholder="مثلاً: بيشتغل بعد العصر"></div>
     <div class="fld"><label class="lbl" for="dActive">الحالة</label>
       <select class="i" id="dActive"><option value="1">نشط</option><option value="0">موقوف</option></select>
@@ -288,9 +348,10 @@
       <button class="btn ghost" id="drvCancel" style="flex:1">إلغاء</button>
       <button class="btn primary" id="drvSave" style="flex:1">حفظ</button>
     </div>
-    <div class="pinbox hide" id="drvPinBox">
-      <div class="lb">كود دخول السواق — ابعتهوله أو قولهوله</div>
+    <div class="codebox hide" id="drvPinBox">
+      <div class="lb">كود تفعيل السواق — ابعتهوله، بيدخل بيه مرة واحدة ويحطّ باسورده</div>
       <div class="pv" id="drvPinText"></div>
+      <div class="exp" id="drvPinExp"></div>
     </div>
     <p class="err" id="drvErr"></p>
   </div>
@@ -303,7 +364,7 @@
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_office_session';
 
-  var state={token:null,name:'',tab:'new',demo:false,orders:[],drivers:[],assign:null,drvPick:null};
+  var state={token:null,name:'',tab:'new',orders:[],drivers:[],assign:null,drvPick:null};
 
   /* ---------------- helpers ---------------- */
   function $(id){ return document.getElementById(id); }
@@ -328,6 +389,28 @@
   }
   function tel(p){ return String(p||'').replace(/[^\d+]/g,''); }
 
+  function expText(iso){
+    if(!iso) return '';
+    var d=new Date(String(iso).replace(/([+-]\d{2})$/,'$1:00'));
+    if(isNaN(d.getTime())) return 'صالح 48 ساعة';
+    return 'صالح لحد '+d.toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  }
+  function showCode(who,code,exp){
+    $('codeWho').textContent=who?'لـ '+who:'';
+    $('codeVal').textContent=code||'';
+    $('codeExp').textContent=expText(exp);
+    $('codeErr').textContent='';
+    $('codeModal').classList.add('on');
+  }
+  $('codeClose').addEventListener('click',function(){ $('codeModal').classList.remove('on'); });
+  $('codeCopy').addEventListener('click',function(){
+    var t=$('codeVal').textContent||'';
+    function ok(){ $('codeErr').textContent='اتنسخ ✓'; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok).catch(function(){ $('codeErr').textContent='انسخه بإيدك'; });
+    } else { $('codeErr').textContent='انسخه بإيدك'; }
+  });
+
   function rpc(name,body){
     return fetch(API+'/rest/v1/rpc/'+name,{
       method:'POST',
@@ -340,75 +423,18 @@
     });
   }
 
-  /* ---------------- demo data ---------------- */
-  function demoOrders(tab){
-    var now=Date.now();
-    var all=[
-      {id:'d1',code:'S-1210-4821',status:'new',created_at:new Date(now-4*60000).toISOString(),
-       customer_name:'أحمد سيد',customer_phone:'01012345678',address:'شارع الجمهورية، جنب صيدلية العزبي، الدور التالت — سمسطا',
-       notes:'من غير بصلة، والجرس مش شغال فكلمني قبل ما تطلع',
-       subtotal:520,delivery_fee:null,total:null,business_name:'أحذية السلام',driver_name:null,
-       items:[{name:'حذاء رياضي أبيض',qty:1,price:450},{name:'شراب قطني',qty:2,price:35}]},
-      {id:'d2',code:'S-1210-4790',status:'new',created_at:new Date(now-17*60000).toISOString(),
-       customer_name:'منى عبد الحميد',customer_phone:'01198765432',address:'ميدان المحطة، عمارة النور، الدور الأول — سمسطا',
-       notes:'',subtotal:280,delivery_fee:null,total:null,business_name:'مطعم البركة',driver_name:null,
-       items:[{name:'وجبة مشاوي',qty:1,price:220},{name:'كشري وسط',qty:1,price:60}]},
-      {id:'d3',code:'S-1210-4762',status:'accepted',created_at:new Date(now-26*60000).toISOString(),
-       customer_name:'محمود عبد الله',customer_phone:'01234567890',address:'شارع نجيب محفوظ، عمارة ١٢ — سمسطا',
-       notes:'',subtotal:150,delivery_fee:null,total:null,business_name:'أحذية السلام',driver_name:null,
-       items:[{name:'صندل جلد',qty:1,price:150}]},
-      {id:'d4',code:'S-1210-4701',status:'on_way',created_at:new Date(now-48*60000).toISOString(),
-       customer_name:'سارة إبراهيم',customer_phone:'01055558888',address:'الحي السادس، شارع المدارس — سمسطا',
-       notes:'اتصل قبل الوصول',subtotal:380,delivery_fee:25,total:405,business_name:'مطعم البركة',
-       driver_name:'مصطفى كامل',driver_phone:'01000000001',
-       items:[{name:'وجبة فراخ مشوية',qty:2,price:190}]},
-      {id:'d5',code:'S-1210-4655',status:'done',created_at:new Date(now-3*3600000).toISOString(),
-       customer_name:'خالد فتحي',customer_phone:'01555557777',address:'شارع المستشفى — سمسطا',
-       notes:'',subtotal:200,delivery_fee:20,total:220,business_name:'أحذية السلام',driver_name:'مصطفى كامل',
-       items:[{name:'حذاء كلاسيك',qty:1,price:200}]},
-      {id:'d6',code:'S-1210-4600',status:'done',created_at:new Date(now-5*3600000).toISOString(),
-       customer_name:'هبة سامي',customer_phone:'01277779999',address:'كفر سليمان — سمسطا',
-       notes:'',subtotal:95,delivery_fee:30,total:125,business_name:'سوبر ماركت النور',driver_name:'سيد علي',
-       items:[{name:'طلبات بقالة',qty:1,price:95}]}
-    ];
-    if(tab==='new') return all.filter(function(o){return o.status==='new';});
-    if(tab==='active') return all.filter(function(o){return o.status==='accepted'||o.status==='on_way';});
-    if(tab==='done') return all.filter(function(o){return o.status==='done';});
-    return all;
-  }
-  var DEMO_DRIVERS=[{id:'dr1',name:'مصطفى كامل',phone:'01000000001'},
-                    {id:'dr2',name:'سيد علي',phone:'01000000002'},
-                    {id:'dr3',name:'رمضان حسن',phone:'01000000003'}];
-
-  /* ---------------- api wrappers (live or demo) ---------------- */
+  /* ---------------- api wrappers ---------------- */
   function loadOrders(){
-    if(state.demo){ state.orders=demoOrders(state.tab); render(); return Promise.resolve(); }
     return rpc('api_office_orders',{p_token:state.token,p_tab:state.tab})
       .then(function(rows){ state.orders=Array.isArray(rows)?rows:[]; render(); })
       .catch(function(e){ fail(e); });
   }
   function loadDrivers(){
-    if(state.demo){ state.drivers=DEMO_DRIVERS.slice(); return Promise.resolve(state.drivers); }
     return rpc('api_office_drivers',{p_token:state.token})
       .then(function(rows){ state.drivers=Array.isArray(rows)?rows:[]; return state.drivers; });
   }
   function call(fn,args){
-    if(state.demo){ demoAction(fn,args); return Promise.resolve({ok:true}); }
     return rpc(fn,args).then(function(r){ loadOrders(); return r; }).catch(function(e){ fail(e); });
-  }
-
-  function demoAction(fn,args){
-    var id=args.p_order_id;
-    state.orders.forEach(function(o){
-      if(o.id!==id) return;
-      if(fn==='api_office_accept') o.status='accepted';
-      if(fn==='api_office_reject') o.status='rejected';
-      if(fn==='api_office_assign'){
-        var d=DEMO_DRIVERS.filter(function(x){return x.id===args.p_driver_id;})[0];
-        o.status='on_way'; o.driver_name=d?d.name:''; o.driver_phone=d?d.phone:'';
-      }
-    });
-    setTimeout(loadOrders,120);
   }
 
   function fail(e){
@@ -471,13 +497,6 @@
   }
 
   function counts(){
-    if(state.demo){
-      var all=demoOrders('all');
-      $('cNew').textContent=all.filter(function(o){return o.status==='new';}).length;
-      $('cActive').textContent=all.filter(function(o){return o.status==='accepted'||o.status==='on_way';}).length;
-      $('cDone').textContent=all.filter(function(o){return o.status==='done';}).length;
-      return;
-    }
     ['new','active','done'].forEach(function(t){
       rpc('api_office_orders',{p_token:state.token,p_tab:t}).then(function(rows){
         var n=(rows||[]).length;
@@ -544,43 +563,94 @@
     $('loginWrap').classList.add('hide');
     $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
-    if(state.demo) $('demoBanner').classList.remove('hide');
     loadOrders().then(counts);
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
-    state.token=null; state.demo=false;
+    state.token=null;
     $('app').classList.add('hide'); $('loginWrap').classList.remove('hide');
   }
   $('logoutBtn').addEventListener('click',function(){
-    if(state.token && !state.demo) rpc('api_logout',{p_token:state.token}).catch(function(){});
+    if(state.token) rpc('api_logout',{p_token:state.token}).catch(function(){});
     logout();
   });
 
+  function onlyForm(id){
+    ['loginForm','enrollForm','claimForm'].forEach(function(f){ $(f).classList.toggle('hide', f!==id); });
+  }
+  $('toClaim').addEventListener('click',function(){ onlyForm('claimForm'); $('cphone').value=$('phone').value.trim(); });
+  $('backToLogin').addEventListener('click',function(){ onlyForm('loginForm'); });
+  $('backToLogin2').addEventListener('click',function(){ onlyForm('loginForm'); });
+
+  function startSession(r){
+    state.token=r.token; state.name=r.name;
+    try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
+    onlyForm('loginForm');
+    showApp();
+  }
+
   $('loginForm').addEventListener('submit',function(ev){
     ev.preventDefault();
-    var phone=$('phone').value.trim(), pin=$('pin').value.trim();
+    var phone=$('phone').value.trim(), pwd=$('pwd').value;
     $('loginErr').textContent='';
-    if(phone.length<8||pin.length<3){ $('loginErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(phone.length<8||pwd.length<4){ $('loginErr').textContent='اكتب رقم التليفون والباسورد'; return; }
     $('loginBtn').disabled=true; $('loginBtn').textContent='بيدخل…';
-    rpc('api_login',{p_phone:phone,p_pin:pin})
+    rpc('api_login',{p_phone:phone,p_password:pwd})
       .then(function(r){
-        if(!r||!r.ok){ throw new Error((r&&r.error)||'بيانات الدخول غلط'); }
-        if(r.role!=='office'&&r.role!=='admin') throw new Error('الحساب ده مش حساب مكتب');
-        state.token=r.token; state.name=r.name; state.demo=false;
-        try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
-        showApp();
-      })
-      .catch(function(e){
-        if(e&&e.code==='no_function'){
-          state.demo=true; state.name='وضع تجريبي';
-          $('demoTip').classList.remove('hide');
-          showApp();
+        if(r&&r.need_enroll){
+          onlyForm('enrollForm');
+          $('ephone').value=phone; $('ecode').value=''; $('epwd').value=''; $('epwd2').value='';
+          $('enrollErr').textContent='حسابك لسه محتاج كود تفعيل من المكتب';
           return;
         }
+        if(!r||!r.ok){ throw new Error((r&&r.error)||'بيانات الدخول غلط'); }
+        if(r.role!=='office'&&r.role!=='admin') throw new Error('الحساب ده مش حساب مكتب');
+        startSession(r);
+      })
+      .catch(function(e){
         $('loginErr').textContent=(e&&e.message)||'مش قادر أدخل';
       })
       .then(function(){ $('loginBtn').disabled=false; $('loginBtn').textContent='دخول'; });
+  });
+
+  $('enrollForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var phone=$('ephone').value.trim(), code=$('ecode').value.trim().toUpperCase();
+    var p1=$('epwd').value, p2=$('epwd2').value;
+    $('enrollErr').textContent='';
+    if(phone.length<8||!code){ $('enrollErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(p1.length<6){ $('enrollErr').textContent='الباسورد 6 حروف أو أرقام على الأقل'; return; }
+    if(p1!==p2){ $('enrollErr').textContent='الباسوردين مش زي بعض'; return; }
+    $('enrollBtn').disabled=true; $('enrollBtn').textContent='بيفعّل…';
+    rpc('api_enroll',{p_phone:phone,p_code:code,p_password:p1})
+      .then(function(r){
+        if(!r||!r.ok) throw new Error((r&&r.error)||'الكود مش صح');
+        if(r.role!=='office'&&r.role!=='admin') throw new Error('الحساب ده مش حساب مكتب');
+        startSession(r);
+      })
+      .catch(function(e){ $('enrollErr').textContent=(e&&e.message)||'مش قادر أفعّل'; })
+      .then(function(){ $('enrollBtn').disabled=false; $('enrollBtn').textContent='فعّل الحساب'; });
+  });
+
+  $('claimForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var phone=$('cphone').value.trim(), p1=$('cpwd').value, p2=$('cpwd2').value;
+    $('claimErr').textContent='';
+    if(phone.length<8){ $('claimErr').textContent='اكتب رقم صاحب النظام'; return; }
+    if(p1.length<6){ $('claimErr').textContent='الباسورد 6 حروف أو أرقام على الأقل'; return; }
+    if(p1!==p2){ $('claimErr').textContent='الباسوردين مش زي بعض'; return; }
+    $('claimBtn').disabled=true; $('claimBtn').textContent='بيعمل الحساب…';
+    rpc('api_claim_office',{p_phone:phone,p_password:p1})
+      .then(function(r){
+        if(!r||!r.ok) throw new Error((r&&r.error)||'مش قادر أعمل الحساب');
+        return rpc('api_login',{p_phone:phone,p_password:p1});
+      })
+      .then(function(r){
+        if(!r||!r.ok) throw new Error((r&&r.error)||'اتعمل الحساب، سجّل دخول');
+        startSession(r);
+      })
+      .catch(function(e){ $('claimErr').textContent=(e&&e.message)||'مش قادر أعمل الحساب'; })
+      .then(function(){ $('claimBtn').disabled=false; $('claimBtn').textContent='اعمل الحساب'; });
   });
 
 
@@ -607,11 +677,15 @@
       if(!state.drivers.length){ box.innerHTML='<div class="empty">مفيش سواقين لسه — اضغط «ضيف سواق جديد»</div>'; return; }
       box.innerHTML=state.drivers.map(function(d){
         var busy=d.active_orders?('<span class="pill on busy">'+d.active_orders+' أوردر شغال</span>'):'';
+        var badges=(d.must_set_password?'<span class="badge wait">لسه ما فعّلش حسابه</span>':'')+
+                   (d.has_open_code?'<span class="badge code">كود شغال</span>':'');
         return '<div class="drvcard '+(d.is_active?'':'off')+'">'+
-          '<div><div class="nm">'+esc(d.name)+'</div><div class="ph">'+esc(d.phone)+'</div></div>'+
+          '<div><div class="nm">'+esc(d.name)+'</div><div class="ph">'+esc(d.phone)+'</div>'+
+            (badges?'<div class="dbadges">'+badges+'</div>':'')+'</div>'+
           '<div class="pact">'+busy+
             '<span class="pill '+(d.is_active?'on':'off')+'">'+(d.is_active?'نشط':'موقوف')+'</span>'+
             '<button class="btn sm soft" data-dact="edit" data-id="'+d.id+'">تعديل</button>'+
+            '<button class="btn sm soft" data-dact="code" data-id="'+d.id+'">كود تفعيل</button>'+
             '<button class="btn sm soft" data-dact="toggle" data-id="'+d.id+'">'+(d.is_active?'إيقاف':'تشغيل')+'</button>'+
           '</div></div>';
       }).join('');
@@ -622,6 +696,18 @@
     var b=ev.target.closest('[data-dact]'); if(!b) return;
     var id=b.getAttribute('data-id'), act=b.getAttribute('data-dact');
     if(act==='edit'){ openDriver(id); return; }
+    if(act==='code'){
+      var d=state.drivers.filter(function(x){return x.id===id;})[0]||{};
+      if(!confirm('نعمل كود تفعيل جديد لـ '+(d.name||'السواق')+'؟ الكود القديم هيتلغي، وباسورده القديم هيقف.')) return;
+      b.disabled=true;
+      rpc('api_office_driver_reset',{p_token:state.token,p_id:id}).then(function(r){
+        b.disabled=false;
+        if(!r||!r.ok){ alert((r&&r.error)||'مش قادر أعمل كود'); return; }
+        showCode(d.name||'', r.enroll_code, r.expires_at);
+        loadAllDrivers();
+      }).catch(function(e){ b.disabled=false; fail(e); });
+      return;
+    }
     b.disabled=true;
     rpc('api_office_driver_toggle',{p_token:state.token,p_id:id})
       .then(loadAllDrivers).catch(function(e){ b.disabled=false; fail(e); });
@@ -631,10 +717,9 @@
     state.editing=id||null;
     var d=id?state.drivers.filter(function(x){return x.id===id;})[0]:null;
     $('drvTitle').textContent=id?'تعديل سواق':'ضيف سواق';
-    $('drvSub').textContent=id?'سيب الكود فاضي لو مش عايز تغيّره':'اكتب بيانات السواق، والنظام هيعملّه كود دخول';
+    $('drvSub').textContent=id?'تعديل بيانات السواق':'اكتب بيانات السواق، والنظام هيعملّه كود تفعيل';
     $('dName').value=d?d.name:'';
     $('dPhone').value=d?d.phone:'';
-    $('dPin').value='';
     $('dNotes').value=d&&d.notes?d.notes:'';
     $('dActive').value=d&&!d.is_active?'0':'1';
     $('drvErr').textContent='';
@@ -648,14 +733,17 @@
     if(!name||phone.length<8){ $('drvErr').textContent='اكتب الاسم ورقم تليفون صح'; return; }
     $('drvSave').disabled=true;
     rpc('api_office_driver_save',{p_token:state.token,p_id:state.editing,p_name:name,p_phone:phone,
-      p_pin:$('dPin').value.trim()||null,p_notes:$('dNotes').value.trim()||null,
+      p_notes:$('dNotes').value.trim()||null,
       p_is_active:$('dActive').value==='1'})
       .then(function(r){
         $('drvSave').disabled=false;
         if(!r||!r.ok){ $('drvErr').textContent='مش قادر أحفظ'; return; }
         loadAllDrivers();
-        if(r.pin){ $('drvPinText').textContent=r.pin; $('drvPinBox').classList.remove('hide'); }
-        else { $('drvModal').classList.remove('on'); }
+        if(r.enroll_code){
+          $('drvPinText').textContent=r.enroll_code;
+          $('drvPinExp').textContent=expText(r.expires_at);
+          $('drvPinBox').classList.remove('hide');
+        } else { $('drvModal').classList.remove('on'); }
       })
       .catch(function(e){
         $('drvSave').disabled=false;
@@ -674,11 +762,6 @@
       rpc('api_office_orders',{p_token:state.token,p_tab:'new'})
         .then(function(){ showApp(); })
         .catch(function(){ logout(); });
-    } else {
-      /* لو الدوال مش موجودة، نوضّح للمستخدم إن فيه وضع تجريبي */
-      rpc('api_login',{p_phone:'0',p_pin:'0'}).then(function(){}).catch(function(e){
-        if(e&&e.code==='no_function') $('demoTip').classList.remove('hide');
-      });
     }
   })();
 })();
