@@ -94,6 +94,13 @@
     font-size:14px;font-weight:900;box-shadow:0 10px 24px rgba(245,130,42,.34)}
   .appcta svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
+  .appcta .soon{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:15px;
+    background:#fff;border:1.5px solid var(--line);color:var(--navy);font-size:13.5px;font-weight:900;
+    box-shadow:0 8px 20px rgba(14,26,51,.10)}
+  .appcta .soon svg{width:19px;height:19px;stroke:var(--navy3);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .appcta .soon .soon-tag{background:#FFF1E4;color:#B4611A;border:1px solid #F7D2AF;border-radius:999px;
+    padding:2px 9px;font-size:10.5px;font-weight:900}
+
   .state{text-align:center;padding:70px 22px;color:var(--muted);font-weight:800;font-size:13.5px;line-height:2}
   .state svg{width:44px;height:44px;stroke:#C3CDE0;fill:none;stroke-width:1.7;display:block;margin:0 auto 12px}
   .brandline{text-align:center;font-size:11px;font-weight:800;color:#94A1B8;padding:6px 0 10px}
@@ -175,10 +182,11 @@
   </div>
 
   <div class="appcta">
-    <a href="https://dalilsamasta.github.io/download/" id="appDl">
+    <div class="soon" id="appDl">
       <svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
-      حمّل تطبيق دليل سمسطا
-    </a>
+      <span>حمّل التطبيق</span>
+      <span class="soon-tag">قريب على جوجل بلاي</span>
+    </div>
   </div>
 </div>
 
