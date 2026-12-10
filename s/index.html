@@ -74,7 +74,7 @@
   .closed .prods .prod{position:relative}
 
   .ratebox{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-  .ratebox .big{font-size:34px;font-weight:900;line-height:1;color:var(--navy)}
+  .ratebox .big{font-size:34px;font-weight:900;line-height:1;color:var(--navy);direction:ltr}
   .ratebox .big small{font-size:12px;font-weight:800;color:var(--muted)}
   .stars{display:flex;gap:2px;margin-top:5px}
   .stars svg{width:15px;height:15px;fill:#DDE3EE}
@@ -168,7 +168,7 @@
       <div class="card">
         <h2>التقييمات</h2>
         <div class="ratebox">
-          <div class="big" id="rAvg">—<small>/5</small></div>
+          <div class="big" id="rAvg">—</div>
           <div>
             <div style="font-size:12px;font-weight:800;color:var(--muted)" id="rCount">مفيش تقييمات لسه</div>
             <div id="rStars"></div>
@@ -338,7 +338,7 @@
     }
 
     var cnt=Number(b.rating_count||0), avg=b.rating_avg;
-    $('rAvg').innerHTML=(avg==null?'—':Number(avg).toFixed(1))+'<small>/5</small>';
+    $('rAvg').innerHTML=(avg==null?'—':Number(avg).toFixed(1)+'<small>/5</small>');
     $('rCount').textContent=cnt?(cnt===1?'تقييم واحد':(cnt===2?'تقييمين':cnt+' تقييم')):'مفيش تقييمات لسه';
     $('rStars').innerHTML=cnt?starRow(Math.round(Number(avg)||0)):'';
     var rr=Array.isArray(b.recent_ratings)?b.recent_ratings:[];
