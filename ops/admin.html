@@ -612,6 +612,7 @@
       return '<option value="'+a.id+'">'+esc(a.name)+'</option>'; }).join('');
     if(s&&s.category_id) $('shopCat').value=s.category_id;
     if(s&&s.area_id) $('shopArea').value=s.area_id;
+    else if(!s && $('shopArea').options.length>1) $('shopArea').selectedIndex=1;
     $('shopModal').classList.add('on');
   }
   $('shopCancel').addEventListener('click',function(){ $('shopModal').classList.remove('on'); });
