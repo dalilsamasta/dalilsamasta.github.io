@@ -24,7 +24,8 @@ self.addEventListener('notificationclick', function(e){
   e.notification.close();
   var url=(e.notification.data&&e.notification.data.url)||'/ops/office.html';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
-    for(var i=0;i<list.length;i++){ if(list[i].url.indexOf('/ops/office.html')>=0){ return list[i].focus(); } }
+    var path=url.split('?')[0];
+    for(var i=0;i<list.length;i++){ if(list[i].url.indexOf(path)>=0){ return list[i].focus(); } }
     return self.clients.openWindow(url);
   }));
 });
