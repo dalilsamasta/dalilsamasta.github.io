@@ -104,6 +104,17 @@
   .notes{background:#FFFBEF;border:1px solid #F5E6BE;border-radius:11px;padding:8px 11px;font-size:12px;font-weight:700;color:#7A5B18;line-height:1.7;margin-top:8px}
   .ofoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
   .ofoot .wide{grid-column:1/-1}
+  .pushrow{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:11px;font-weight:800;color:#7A8496}
+  .pushrow.hide{display:none}
+  .pushrow.on #pushBtn{background:#EAF8F0;color:#12764A;border:1px solid #C9EBD8}
+  .steps{display:flex;flex-direction:column;gap:7px;margin-top:11px;padding-top:11px;border-top:1px dashed #E3E8F0}
+  .steps .stp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#9AA3B2}
+  .steps .stp i{width:14px;height:14px;border-radius:50%;border:2px solid #CBD3E1;flex:0 0 auto}
+  .steps .stp.done{color:#12764A}
+  .steps .stp.done i{background:#1B9C63;border-color:#1B9C63}
+  .steps .stp.now{color:#B45E12}
+  .steps .stp.now i{border-color:#F5822A;background:#FFF3E8}
+  .steps .stp b{margin-inline-start:auto;font-weight:700;color:#8A93A5;font-size:11px}
   .arrived{display:flex;align-items:center;gap:7px;background:#EAF8F0;border:1px solid #C9EBD8;color:#1B7A4B;
     border-radius:11px;padding:8px 11px;font-size:12px;font-weight:800;margin-top:8px}
   .empty{background:#fff;border-radius:17px;padding:34px 20px;text-align:center;color:#8A98B0;font-size:13px;font-weight:800;
@@ -185,6 +196,11 @@
       <div><b id="cDone">0</b><span>سلّمت</span></div>
     </div>
 
+    <div class="pushrow hide" id="pushRow">
+      <button class="btn sm soft" id="pushBtn">تفعيل إشعارات الموبايل</button>
+      <span id="pushState"></span>
+    </div>
+
     <div class="list" id="list"></div>
   </div>
 </div>
@@ -195,6 +211,7 @@
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_driver_session';
+  var VAPID_PUBLIC='BNReUqXGqqgq0RqbbLZ278-LOA0H0sHsWphRnN96-aR7KcO4YjEWZQz-ov3AE2J4nNBrpqIRLdfgUz-_KGpWsjA';
 
   var state={token:null,name:'',orders:[]};
   function $(id){ return document.getElementById(id); }
@@ -257,6 +274,68 @@
     empty:'<svg viewBox="0 0 24 24"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>'
   };
 
+  function b64ToBytes(b64){
+    var pad='='.repeat((4-b64.length%4)%4);
+    var s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');
+    var raw=atob(s), arr=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+    return arr;
+  }
+  function pushUI(on){
+    var row=$('pushRow'); if(!row) return;
+    row.classList.remove('hide');
+    row.classList.toggle('on', !!on);
+    $('pushState').textContent = on ? 'الإشعارات مفعّلة على الجهاز ده' : '';
+    $('pushBtn').textContent = on ? 'الإشعارات مفعّلة ✓' : 'تفعيل إشعارات الموبايل';
+  }
+  function enablePush(){
+    if(!('serviceWorker' in navigator) || !('PushManager' in window)){
+      alert('المتصفح ده مش بيدعم إشعارات الموبايل. على الآيفون لازم تضيف الصفحة للشاشة الرئيسية الأول.');
+      return;
+    }
+    Notification.requestPermission().then(function(perm){
+      if(perm!=='granted'){ alert('لازم توافق على الإشعارات من إعدادات المتصفح'); return; }
+      navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          if(sub) return sub;
+          return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+        });
+      }).then(function(sub){
+        var j=sub.toJSON();
+        return rpc('api_push_subscribe',{p_token:state.token,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:(navigator.userAgent||'').slice(0,120)});
+      }).then(function(){
+        pushUI(true);
+        alert('تم تفعيل إشعارات الموبايل. هيوصلك إشعار أول ما يتسندلك أوردر.');
+      }).catch(function(e){
+        alert('مش قادر أفعل الإشعارات: '+((e&&e.message)||''));
+      });
+    });
+  }
+  function pushCheck(){
+    if(!state.token) return;
+    rpc('api_push_count',{p_token:state.token}).then(function(r){
+      pushUI(!!(r&&r.count>0));
+    }).catch(function(){ pushUI(false); });
+  }
+
+  function stageLabel(o){
+    if(o.status==='done') return 'تم التوصيل';
+    if(o.arrived_at) return 'معاك الأوردر';
+    if(o.to_shop_at) return 'في الطريق للمحل';
+    return 'اتسند ليك';
+  }
+  function stepBar(o){
+    var s1=o.to_shop_at, s2=o.arrived_at, s3=o.delivered_at||(o.status==='done'?'':null);
+    var d1=!!s1, d2=!!s2, d3=!!s3;
+    var live=o.status==='on_way';
+    function row(lbl,ts,cls){ return '<span class="stp '+cls+'"><i></i>'+lbl+(ts?'<b>'+timeAgo(ts)+'</b>':'')+'</span>'; }
+    return '<div class="steps">'+
+      row('في الطريق للمحل',s1, d1?'done':(live?'now':''))+
+      row('استلمت الأوردر',s2, d2?'done':(d1&&live?'now':''))+
+      row('تم التوصيل',s3, d3?'done':(d2&&live?'now':''))+
+    '</div>';
+  }
+
   function render(){
     var list=$('list');
     var on=state.orders.filter(function(o){return o.status==='on_way';}).length;
@@ -281,17 +360,20 @@
       }).join('');
       var foot='';
       if(o.status==='on_way'){
+        var mainBtn='';
+        if(!o.to_shop_at) mainBtn='<button class="btn sm arrive" data-act="toshop" data-id="'+o.id+'">في الطريق للمحل</button>';
+        else if(!o.arrived_at) mainBtn='<button class="btn sm arrive" data-act="arrived" data-id="'+o.id+'">استلمت الأوردر</button>';
+        else mainBtn='<button class="btn sm ok" data-act="delivered" data-id="'+o.id+'">تم التوصيل</button>';
         foot='<div class="ofoot">'+
              '<a class="btn sm go" href="'+esc(mapsUrl(o))+'" target="_blank" rel="noopener">'+ICON.map+' افتح الخريطة</a>'+
              '<a class="btn sm ghost" href="tel:'+esc(tel(o.customer_phone))+'">'+ICON.phone+' اتصل بالعميل</a>'+
-             (o.arrived_at?'':'<button class="btn sm arrive" data-act="arrived" data-id="'+o.id+'">استلمت</button>')+
-             '<button class="btn sm ok" data-act="delivered" data-id="'+o.id+'">سلّمت</button>'+
+             mainBtn+
              '</div>';
       }
       return '<article class="order '+(o.status==='on_way'?'onway':'')+'">'+
         '<div class="ohead">'+
           '<span class="ocode">'+esc(o.code||'—')+'</span>'+
-          '<span class="chip '+o.status+'">'+(o.status==='done'?'تم التسليم':(o.arrived_at?'استلم الأوردر':'في الطريق'))+'</span>'+
+          '<span class="chip '+o.status+'">'+stageLabel(o)+'</span>'+
           '<span class="otime">'+timeAgo(o.assigned_at)+'</span>'+
           '<span class="oamount">'+money(o.total)+'<small>'+(o.delivery_fee!=null?'توصيل '+money(o.delivery_fee)+' · ':'')+'كاش عند الاستلام</small></span>'+
         '</div>'+
@@ -301,7 +383,7 @@
           '<div class="kv">'+ICON.shop+'<span>من: '+esc(o.business_name||'المحل')+'</span></div>'+
           (items?'<div class="items">'+items+'</div>':'')+
           (o.notes?'<div class="notes">ملاحظات: '+esc(o.notes)+'</div>':'')+
-          (o.arrived_at?'<div class="arrived">'+ICON.check+' استلمت الأوردر '+timeAgo(o.arrived_at)+'</div>':'')+
+          stepBar(o)+
         '</div>'+
         foot+
       '</article>';
@@ -311,6 +393,7 @@
   document.addEventListener('click',function(ev){
     var b=ev.target.closest('[data-act]'); if(!b) return;
     var act_=b.getAttribute('data-act'), id=b.getAttribute('data-id');
+    if(act_==='toshop') act('api_driver_to_shop',id,b);
     if(act_==='arrived') act('api_driver_arrived',id,b);
     if(act_==='delivered'){
       if(!confirm('تأكد إنك سلّمت الأوردر واستلمت المبلغ؟')) return;
@@ -319,6 +402,7 @@
   });
 
   $('refreshBtn').addEventListener('click',load);
+  $('pushBtn').addEventListener('click',function(){ enablePush(); });
   var POLL=null;
   function startPoll(){
     if(POLL) clearInterval(POLL);
@@ -329,6 +413,7 @@
     $('whoName').textContent=state.name||'';
     load();
     startPoll();
+    pushCheck();
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
