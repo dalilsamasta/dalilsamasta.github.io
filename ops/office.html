@@ -330,6 +330,7 @@
     <div class="notihint hide" id="notiHint">
       <span id="notiHintTxt">دوس في أي حتة في الصفحة عشان تسمع تنبيه الأوردرات</span>
       <button class="btn sm soft" id="notiHintBtn">فعّل الإشعارات</button>
+      <button class="btn sm ghost" id="notiHintClose" aria-label="إغلاق">✕</button>
     </div>
 
     <div class="tabs" id="tabs">
@@ -607,23 +608,28 @@
     document.title = n>0 ? '('+n+') مكتب مشواري — دليل سمسطا' : 'مكتب مشواري — دليل سمسطا';
   }
 
+  function notiHintOff(){ try{ return localStorage.getItem('ds_noti_hint_off')==='1'; }catch(e){ return false; } }
+  function notiHintDone(){ try{ localStorage.setItem('ds_noti_hint_off','1'); }catch(e){} var el=$('notiHint'); if(el) el.classList.add('hide'); }
   function notiHint(){
     var el=$('notiHint'); if(!el) return;
     var perm=(window.Notification && window.Notification.permission)||'default';
-    var ac=NOTI.audio;
-    var needAudio=!ac || ac.state!=='running';
-    if(perm==='granted' && !needAudio){ el.classList.add('hide'); return; }
+    if(perm==='granted'){ notiHintDone(); return; }
+    if(notiHintOff()){ el.classList.add('hide'); return; }
     el.classList.remove('hide');
-    $('notiHintTxt').textContent = perm==='granted'
-      ? 'دوس في أي حتة في الصفحة عشان تسمع تنبيه الأوردرات'
-      : 'فعّل الإشعارات + دوس في أي حتة عشان تسمع صوت تنبيه الأوردرات';
   }
   document.addEventListener('pointerdown',function(){
     var ac=ensureAudio();
     if(ac){ try{ if(ac.state==='suspended') ac.resume().then(notiHint); }catch(e){} }
     setTimeout(notiHint,300);
   },{once:false});
-  $('notiHintBtn').addEventListener('click',function(){ $('notifBtn').click(); setTimeout(notiHint,900); });
+  $('notiHintBtn').addEventListener('click',function(){
+    $('notifBtn').click();
+    setTimeout(function(){
+      var perm=(window.Notification && window.Notification.permission)||'default';
+      if(perm==='granted') notiHintDone(); else notiHint();
+    },900);
+  });
+  $('notiHintClose').addEventListener('click',function(){ notiHintDone(); });
 
   function ensureAudio(){
     if(NOTI.audio) return NOTI.audio;
@@ -679,7 +685,7 @@
     ensureAudio(); beep(1);
     if(window.Notification && Notification.permission!=='granted'){
       Notification.requestPermission().then(function(p){
-        if(p==='granted'){ b.classList.add('on'); try{ new Notification('التنبيهات شغالة ✅',{body:'هيوصلك صوت وإشعار مع كل أوردر جديد'}); }catch(e){} }
+        if(p==='granted'){ b.classList.add('on'); try{ notiHintDone(); }catch(e){} try{ new Notification('التنبيهات شغالة ✅',{body:'هيوصلك صوت وإشعار مع كل أوردر جديد'}); }catch(e){} }
       });
     } else {
       b.classList.add('on');
