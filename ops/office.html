@@ -360,7 +360,7 @@
 <!-- ================= ASSIGN SHEET ================= -->
 <div class="modal" id="assignModal">
   <div class="sheet">
-    <h3>حدد سواق</h3>
+    <h3 id="assignTitle">حدد سواق</h3>
     <p class="h" id="assignFor"></p>
     <div id="drvList"></div>
     <div class="row2">
@@ -763,12 +763,21 @@
     if(act==='assign'){ openAssign(id); }
   });
 
-  function openAssign(id){
+  function openAssign(id,order,opts){
     state.assign=id; state.drvPick=null;
-    var o=state.orders.filter(function(x){return x.id===id;})[0]||{};
+    opts=opts||{};
+    var o=order||state.orders.filter(function(x){return x.id===id;})[0]||{};
+    state.assignOrder=o;
     var head=o.code?('أوردر '+o.code+' — '+o.customer_name):'';
+    if(opts.postAccept){
+      var f=parseFloat(opts.fee||0);
+      head+='\nاتقبل · توصيل '+money(f)+' — اختار السواق دلوقتي';
+    }
     if(o.driver_name) head+='\nمع السواق دلوقتي: '+o.driver_name;
     $('assignFor').textContent=head;
+    $('assignTitle').textContent=opts.postAccept?'اختار سواق للأوردر':'حدد سواق';
+    $('assignCancel').textContent=opts.postAccept?'بعدين':'إلغاء';
+    state.assignPost=!!opts.postAccept;
     $('assignFor').style.whiteSpace='pre-line';
     $('assignModal').classList.add('on');
     loadDrivers().then(function(list){
@@ -834,14 +843,14 @@
     [].forEach.call(document.querySelectorAll('.drv'),function(x){x.classList.remove('on');});
     d.classList.add('on');
   });
-  $('assignCancel').addEventListener('click',function(){ $('assignModal').classList.remove('on'); });
+  $('assignCancel').addEventListener('click',function(){ $('assignModal').classList.remove('on'); state.assignPost=false; state.assignOrder=null; });
   $('assignOk').addEventListener('click',function(){
     if(!state.drvPick){ alert('اختار سواق الأول'); return; }
     var el=document.querySelector('.drv[data-drv="'+state.drvPick+'"]');
     var busy=el?parseInt(el.getAttribute('data-busy')||'0',10):0;
     var nm=el?el.getAttribute('data-name'):'';
     var cur=el?el.getAttribute('data-current')==='1':false;
-    var o=state.orders.filter(function(x){return x.id===state.assign;})[0]||{};
+    var o=state.assignOrder||state.orders.filter(function(x){return x.id===state.assign;})[0]||{};
     if(cur){ alert('الأوردر ده مع '+nm+' بالفعل. اختار سواق تاني.'); return; }
     var msg='';
     if(o.driver_name) msg+='الأوردر ده مع '+o.driver_name+' دلوقتي، وهيتحوّل لـ '+nm+'.\n';
@@ -852,6 +861,7 @@
     rpc('api_office_assign',{p_token:state.token,p_order_id:id,p_driver_id:state.drvPick})
       .then(function(r){
         if(r&&r.ok===false){ alert('مش قادر أسند الأوردر'); }
+        state.assignPost=false; state.assignOrder=null;
         if(state.view==='drivers') loadAllDrivers();
         loadOrders(); counts();
       })
@@ -892,15 +902,21 @@
     if(isNaN(f)||f<0){ alert('مبلغ التوصيل لازم يكون رقم من صفر وأكبر'); return; }
     if(f===0 && !confirm('متأكد إن التوصيل ببلاش (0 ج.م) للأوردر ده؟')) return;
     var id=state.acceptId;
+    var ord=state.orders.filter(function(x){return x.id===id;})[0]||{};
     $('feeModal').classList.remove('on'); state.acceptId=null;
     rpc('api_office_accept',{p_token:state.token,p_order_id:id,p_delivery_fee:f})
-      .then(function(r){ if(r&&r.ok===false) alert('مش قادر أقبل الأوردر'); counts(); loadOrders(); })
+      .then(function(r){
+        if(r&&r.ok===false){ alert('مش قادر أقبل الأوردر'); return; }
+        counts(); loadOrders();
+        openAssign(id,ord,{postAccept:true,fee:f});
+      })
       .catch(function(){
         // السيرفر لسه على النسخة القديمة (من غير مبلغ) — نقبل من غير أجرة عشان الشغل مايقفش
         rpc('api_office_accept',{p_token:state.token,p_order_id:id}).then(function(r){
           if(r&&r.ok===false){ alert('مش قادر أقبل الأوردر'); return; }
           alert('اتقبل الأوردر من غير أجرة توصيل — حفظ المبلغ لسه مش مفعّل على السيرفر.');
           counts(); loadOrders();
+          openAssign(id,ord,{postAccept:true,fee:0});
         }).catch(function(){ alert('مش قادر أقبل الأوردر'); });
       });
   });
