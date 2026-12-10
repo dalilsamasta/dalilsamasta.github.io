@@ -177,6 +177,37 @@
   .ok{background:#EAF8F0;border:1px solid #C9EBD8;color:#1B7A4B;border-radius:11px;padding:9px 12px;
     font-size:12px;font-weight:800;margin-top:10px}
   .hide{display:none!important}
+
+  /* ---- dashboard additions ---- */
+  textarea.i{height:auto;min-height:86px;padding:11px 14px;line-height:1.8;resize:vertical}
+  .imgbox{display:flex;align-items:center;gap:11px;background:#F8FAFE;border:1.5px dashed #D8E1F0;border-radius:13px;padding:10px}
+  .imgbox img{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#EEF3FB;border:1px solid #E7EDF7}
+  .imgbox .ph{width:58px;height:58px;border-radius:12px;background:#EEF3FB;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .imgbox .ph svg{width:24px;height:24px;stroke:#A9B6CC;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .imgbox .txt{font-size:11px;font-weight:800;color:#6B7A96;line-height:1.7}
+  .filebtn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);color:var(--navy);font-size:11.5px;font-weight:900;cursor:pointer}
+  .pthumb{width:46px;height:46px;border-radius:11px;object-fit:cover;background:#EEF3FB;flex:0 0 auto;border:1px solid #E7EDF7}
+  .ratecard{background:linear-gradient(160deg,#1B3A6B,#14224A);color:#fff;border-radius:18px;padding:17px 16px;
+    box-shadow:var(--sh);display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  .ratecard .big{font-size:38px;font-weight:900;line-height:1;letter-spacing:-1px}
+  .ratecard .big small{font-size:13px;font-weight:800;opacity:.6}
+  .ratecard .meta{font-size:12px;font-weight:800;opacity:.85;line-height:1.9}
+  .stars{display:flex;gap:2px;margin-top:5px}
+  .stars svg{width:15px;height:15px;fill:#DDE3EE}
+  .stars svg.on{fill:var(--orange)}
+  .ratecard .stars svg{fill:rgba(255,255,255,.25)}
+  .ratecard .stars svg.on{fill:var(--orange2)}
+  .rrow{background:#fff;border-radius:14px;box-shadow:var(--sh);padding:11px 13px;margin-bottom:8px;
+    display:flex;align-items:center;gap:10px;border:1.5px solid #EDF1F8}
+  .rrow .when{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:#94A1B8;white-space:nowrap}
+  .slugrow{display:flex;gap:8px;align-items:center}
+  .slugrow input{flex:1;direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .publink{margin-top:10px;background:#EAF1FD;border:1px solid #CFE0FA;border-radius:12px;padding:9px 12px;
+    font-size:11.5px;font-weight:800;color:#1E4C9A;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .publink a{color:#1E4C9A;direction:ltr;word-break:break-all;text-decoration:none}
+  .sect{font-size:12px;font-weight:900;color:#41506B;margin:2px 0 9px;display:flex;align-items:center;gap:7px}
+  .sect:before{content:'';width:4px;height:15px;border-radius:3px;background:var(--orange)}
 </style>
 </head>
 
@@ -258,6 +289,7 @@
     <div class="tabs" id="tabs">
       <button class="tab on" data-view="orders">الأوردرات</button>
       <button class="tab" data-view="products">المنتجات</button>
+      <button class="tab" data-view="ratings">التقييمات</button>
       <button class="tab" data-view="info">بيانات المحل</button>
     </div>
 
@@ -276,16 +308,60 @@
       <div id="prodList"></div>
     </div>
 
+    <div id="ratingsView" class="hide">
+      <div class="ratecard">
+        <div class="big" id="rAvg">—<small>/5</small></div>
+        <div>
+          <div class="meta" id="rCount">مفيش تقييمات لسه</div>
+          <div id="rStars"></div>
+        </div>
+      </div>
+      <div id="rList"></div>
+    </div>
+
     <div id="infoView" class="hide">
       <div class="formcard">
+        <div class="sect">صورة المحل / اللوجو</div>
+        <div class="fld">
+          <div class="imgbox">
+            <img id="bLogoPrev" class="hide" alt="">
+            <span class="ph" id="bLogoPh"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17.5 4.6-4.2 3.2 2.9 3-2.6 4.2 3.9"/></svg></span>
+            <div style="flex:1">
+              <div class="txt" id="bLogoHint">صورة مربعة واضحة أحسن — بتظهر في التطبيق وفي صفحة المحل</div>
+            </div>
+            <label class="filebtn" for="bLogoFile">اختار صورة</label>
+            <input type="file" id="bLogoFile" accept="image/*" class="hide">
+          </div>
+        </div>
+        <div class="sect" style="margin-top:14px">بيانات المحل</div>
         <div class="fld"><label class="lbl" for="bName">اسم المحل</label><input class="i" id="bName"></div>
+        <div class="fld"><label class="lbl" for="bDesc">وصف المحل</label><textarea class="i" id="bDesc" placeholder="اكتب سطرين عن المحل — بيظهروا في التطبيق وصفحة المحل"></textarea></div>
         <div class="fld"><label class="lbl" for="bPhone">تليفون المحل</label><input class="i" id="bPhone" dir="ltr" inputmode="tel"></div>
         <div class="fld"><label class="lbl" for="bWa">واتساب</label><input class="i" id="bWa" dir="ltr" inputmode="tel"></div>
         <div class="fld"><label class="lbl" for="bAddr">العنوان</label><input class="i" id="bAddr"></div>
         <div class="fld"><label class="lbl" for="bHours">مواعيد العمل</label><input class="i" id="bHours" placeholder="مثلاً: من 10 ص إلى 11 م"></div>
         <button class="btn primary" id="saveBizBtn">حفظ البيانات</button>
-        <div class="ok hide" id="bizOk">اتحفظت ✓</div>
+        <div class="ok hide" id="bizOk">اتحفظت</div>
       </div>
+
+      <div class="formcard" style="margin-top:12px">
+        <div class="sect">لينك صفحة المحل</div>
+        <div class="fld">
+          <label class="lbl" for="bSlug">اللينك القصير (حروف إنجليزي وأرقام وشرطة)</label>
+          <div class="slugrow">
+            <input class="i" id="bSlug" placeholder="dar-elqamar">
+            <button class="btn sm soft" id="slugGenBtn" type="button">من الاسم</button>
+          </div>
+        </div>
+        <button class="btn primary" id="slugSaveBtn">حفظ اللينك</button>
+        <div class="ok hide" id="slugOk">اتحفظ اللينك</div>
+        <div class="publink hide" id="pubLinkBox">
+          <span>صفحة المحل:</span>
+          <a id="pubLink" href="#" target="_blank" rel="noopener"></a>
+          <button class="btn sm soft" id="pubCopyBtn" type="button" style="margin-inline-start:auto">انسخ</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -303,7 +379,17 @@
       </div>
     </div>
     <div class="fld"><label class="lbl" for="pDesc">وصف قصير (اختياري)</label><input class="i" id="pDesc"></div>
-    <div class="fld"><label class="lbl" for="pImg">لينك صورة (اختياري)</label><input class="i" id="pImg" dir="ltr"></div>
+    <div class="fld">
+      <label class="lbl">صورة المنتج (اختياري)</label>
+      <div class="imgbox">
+        <img id="pImgPrev" class="hide" alt="">
+        <span class="ph" id="pImgPh"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17.5 4.6-4.2 3.2 2.9 3-2.6 4.2 3.9"/></svg></span>
+        <div style="flex:1"><div class="txt">صورة واضحة للمنتج</div></div>
+        <label class="filebtn" for="pImgFile">اختار صورة</label>
+        <input type="file" id="pImgFile" accept="image/*" class="hide">
+      </div>
+    </div>
+    <div class="fld"><label class="lbl" for="pImg">أو لينك صورة</label><input class="i" id="pImg" dir="ltr"></div>
     <div class="sheet row2">
       <button class="btn ghost" id="prodCancel" style="flex:1">إلغاء</button>
       <button class="btn primary" id="prodSave" style="flex:1">حفظ</button>
@@ -317,13 +403,53 @@
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='ds_shop_session';
-  var state={token:null,name:'',bizName:'',view:'orders',tab:'new',orders:[],products:[],b:null,editing:null};
+  var state={token:null,name:'',bizName:'',view:'orders',tab:'new',orders:[],products:[],ratings:null,b:null,editing:null,logoFile:null,prodFile:null};
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function money(n){ return (n==null||n==='')?'—':Number(n).toLocaleString('en-US')+' ج.م'; }
   function tel(p){ return String(p||'').replace(/[^\d+]/g,''); }
+
+  /* ---------- uploads ---------- */
+  var BUCKET='business-images';
+  function uploadImage(file,prefix){
+    if(!file) return Promise.resolve(null);
+    var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+    if(['jpg','jpeg','png','webp'].indexOf(ext)<0) ext='jpg';
+    var path='pending/shops/'+(prefix||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+    return fetch(API+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg'},
+      body:file}).then(function(r){
+        if(!r.ok) return r.text().then(function(t){ throw new Error('رفع الصورة فشل: '+String(t).slice(0,110)); });
+        return API+'/storage/v1/object/public/'+BUCKET+'/'+path;
+      });
+  }
+  function bindFile(inputId,imgId,phId,onPick){
+    $(inputId).addEventListener('change',function(){
+      var f=this.files&&this.files[0]; if(!f) return;
+      var u=URL.createObjectURL(f);
+      $(imgId).src=u; $(imgId).classList.remove('hide');
+      if(phId) $(phId).classList.add('hide');
+      onPick(f);
+    });
+  }
+
+  /* ---------- slug + stars ---------- */
+  var AR2EN={'ا':'a','أ':'a','إ':'e','آ':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'o','ي':'i','ى':'a','ة':'a','ء':'','ئ':'e','ؤ':'o'};
+  function slugify(s){
+    var out=''; s=String(s||'').replace(/[\u064B-\u0652\u0640]/g,'');
+    for(var i=0;i<s.length;i++){ var c=s.charAt(i); out+=(AR2EN[c]!==undefined?AR2EN[c]:c); }
+    return out.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+  }
+  var PUBBASE='https://dalilsamasta.github.io/s/?b=';
+  function starRow(n){
+    var out='';
+    for(var i=1;i<=5;i++){
+      out+='<svg viewBox="0 0 24 24" class="'+(i<=n?'on':'')+'"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>';
+    }
+    return '<div class="stars">'+out+'</div>';
+  }
 
   function ago(n,one,two,many,base){
     if(n===1) return one; if(n===2) return two;
@@ -408,6 +534,7 @@
     if(!state.products.length){ box.innerHTML='<div class="empty">مفيش منتجات لسه — اضغط «ضيف منتج جديد»</div>'; return; }
     box.innerHTML=state.products.map(function(p){
       return '<div class="prod '+(p.is_active?'':'off')+'">'+
+        (p.image_url?'<img class="pthumb" src="'+esc(p.image_url)+'" alt="">':'')+
         '<div><div class="pn">'+esc(p.name)+'</div>'+
         '<div class="pp">'+money(p.price)+(p.is_active?'':' · مخفي')+'</div></div>'+
         '<div class="pact">'+
@@ -424,13 +551,44 @@
   /* ---------- business ---------- */
   function loadBiz(){
     return rpc('api_shop_business_get',{p_token:state.token}).then(function(b){
-      state.b=b||{};
+      state.b=b||{}; state.logoFile=null;
       $('bName').value=state.b.name||'';
+      $('bDesc').value=state.b.description||'';
       $('bPhone').value=state.b.phone||'';
       $('bWa').value=state.b.whatsapp||'';
       $('bAddr').value=state.b.address||'';
       $('bHours').value=state.b.opening_hours||'';
+      setLogoPreview(state.b.image_url);
+      $('bSlug').value=state.b.slug||'';
+      setPubLink(state.b.slug);
       if(state.b.name){ $('brandName').innerHTML=esc(state.b.name)+'<small>دليل سمسطا</small>'; }
+    });
+  }
+  function setPubLink(slug){
+    if(slug){ $('pubLinkBox').classList.remove('hide');
+      $('pubLink').href=PUBBASE+encodeURIComponent(slug);
+      $('pubLink').textContent=PUBBASE+slug; }
+    else $('pubLinkBox').classList.add('hide');
+  }
+  function setLogoPreview(url){
+    if(url){ $('bLogoPrev').src=url; $('bLogoPrev').classList.remove('hide'); $('bLogoPh').classList.add('hide');
+      $('bLogoHint').textContent='دوس «اختار صورة» لتغيير الصورة'; }
+    else { $('bLogoPrev').classList.add('hide'); $('bLogoPh').classList.remove('hide');
+      $('bLogoHint').textContent='صورة مربعة واضحة أحسن — بتظهر في التطبيق وفي صفحة المحل'; }
+  }
+
+  /* ---------- ratings ---------- */
+  function loadRatings(){
+    return rpc('api_shop_ratings',{p_token:state.token}).then(function(r){
+      state.ratings=r||{};
+      var avg=state.ratings.avg, cnt=Number(state.ratings.count||0);
+      $('rAvg').innerHTML=(avg==null?'—':Number(avg).toFixed(1))+'<small>/5</small>';
+      $('rCount').textContent=cnt? (cnt===1?'تقييم واحد':(cnt===2?'تقييمين':cnt+' تقييم')) : 'مفيش تقييمات لسه';
+      $('rStars').innerHTML=cnt?starRow(Math.round(Number(avg)||0)):'';
+      var rows=Array.isArray(state.ratings.ratings)?state.ratings.ratings:[];
+      $('rList').innerHTML=rows.length?rows.map(function(x){
+        return '<div class="rrow">'+starRow(x.stars)+'<span class="when">'+timeAgo(x.created_at)+'</span></div>';
+      }).join(''):'<div class="empty">أول ما العملاء يقيّموا المحل، التقييمات هتظهر هنا</div>';
     });
   }
 
@@ -446,9 +604,11 @@
     [].forEach.call(document.querySelectorAll('.tab'),function(t){ t.classList.toggle('on',t.getAttribute('data-view')===v); });
     $('ordersView').classList.toggle('hide',v!=='orders');
     $('productsView').classList.toggle('hide',v!=='products');
+    $('ratingsView').classList.toggle('hide',v!=='ratings');
     $('infoView').classList.toggle('hide',v!=='info');
     if(v==='orders'){ loadOrders(); loadCounts(); }
     if(v==='products'){ loadProducts(); }
+    if(v==='ratings'){ loadRatings().catch(fail); }
     if(v==='info'){ loadBiz(); }
   }
 
@@ -497,30 +657,39 @@
   });
 
   function openProd(id){
-    state.editing=id||null;
+    state.editing=id||null; state.prodFile=null;
     var p=id?state.products.filter(function(x){return x.id===id;})[0]:null;
     $('prodTitle').textContent=id?'تعديل منتج':'ضيف منتج';
     $('pName').value=p?p.name:'';
     $('pPrice').value=p?p.price:'';
     $('pDesc').value=p&&p.description?p.description:'';
     $('pImg').value=p&&p.image_url?p.image_url:'';
+    try{ $('pImgFile').value=''; }catch(e){}
+    if(p&&p.image_url){ $('pImgPrev').src=p.image_url; $('pImgPrev').classList.remove('hide'); $('pImgPh').classList.add('hide'); }
+    else { $('pImgPrev').classList.add('hide'); $('pImgPh').classList.remove('hide'); }
     $('pActive').value=p&&!p.is_active?'0':'1';
     $('prodErr').textContent='';
     $('prodModal').classList.add('on');
   }
+  bindFile('pImgFile','pImgPrev','pImgPh',function(f){ state.prodFile=f; $('pImg').value=''; });
   $('addProdBtn').addEventListener('click',function(){ openProd(null); });
   $('prodCancel').addEventListener('click',function(){ $('prodModal').classList.remove('on'); });
   $('prodSave').addEventListener('click',function(){
     var name=$('pName').value.trim(), price=parseFloat($('pPrice').value);
     if(!name){ $('prodErr').textContent='اكتب اسم المنتج'; return; }
     if(isNaN(price)||price<0){ $('prodErr').textContent='اكتب سعر صح'; return; }
-    $('prodSave').disabled=true;
-    rpc('api_shop_product_save',{p_token:state.token,p_id:state.editing,p_name:name,p_price:price,
-      p_description:$('pDesc').value.trim()||null,p_image_url:$('pImg').value.trim()||null,
-      p_is_active:$('pActive').value==='1'})
+    $('prodSave').disabled=true; $('prodErr').textContent='';
+    var up=state.prodFile?uploadImage(state.prodFile,'products'):Promise.resolve(null);
+    up.then(function(url){
+      var img=url||$('pImg').value.trim()||null;
+      return rpc('api_shop_product_save',{p_token:state.token,p_id:state.editing,p_name:name,p_price:price,
+        p_description:$('pDesc').value.trim()||null,p_image_url:img,
+        p_is_active:$('pActive').value==='1'});
+    })
       .then(function(r){
         $('prodSave').disabled=false;
         if(!r||!r.ok){ $('prodErr').textContent='مش قادر أحفظ'; return; }
+        state.prodFile=null;
         $('prodModal').classList.remove('on'); loadProducts();
       })
       .catch(function(e){ $('prodSave').disabled=false; $('prodErr').textContent=(e&&e.message)||'مش قادر أحفظ'; });
@@ -528,20 +697,58 @@
 
   $('saveBizBtn').addEventListener('click',function(){
     $('saveBizBtn').disabled=true;
-    rpc('api_shop_business_save',{p_token:state.token,p_name:$('bName').value.trim(),
-      p_phone:$('bPhone').value.trim(),p_address:$('bAddr').value.trim(),
-      p_whatsapp:$('bWa').value.trim()||null,p_opening_hours:$('bHours').value.trim()||null})
+    var up=state.logoFile?uploadImage(state.logoFile,'logo'):Promise.resolve(null);
+    up.then(function(url){
+      return rpc('api_shop_business_save',{p_token:state.token,p_name:$('bName').value.trim(),
+        p_phone:$('bPhone').value.trim(),p_address:$('bAddr').value.trim(),
+        p_whatsapp:$('bWa').value.trim()||null,p_opening_hours:$('bHours').value.trim()||null,
+        p_description:$('bDesc').value.trim()||null,p_image_url:url});
+    })
       .then(function(r){
         $('saveBizBtn').disabled=false;
-        if(r&&r.ok){ $('bizOk').classList.remove('hide'); setTimeout(function(){ $('bizOk').classList.add('hide'); },2500); }
+        if(r&&r.ok){
+          if(state.logoFile){ state.b.image_url=null; }
+          state.logoFile=null;
+          $('bizOk').classList.remove('hide'); setTimeout(function(){ $('bizOk').classList.add('hide'); },2500);
+          loadBiz().catch(function(){});
+        }
         else fail(new Error('مش قادر أحفظ البيانات'));
       })
       .catch(function(e){ $('saveBizBtn').disabled=false; fail(e); });
   });
 
+  bindFile('bLogoFile','bLogoPrev','bLogoPh',function(f){ state.logoFile=f; });
+
+  $('slugGenBtn').addEventListener('click',function(){
+    var s=slugify($('bName').value||'');
+    if(s) $('bSlug').value=s;
+  });
+  $('slugSaveBtn').addEventListener('click',function(){
+    var s=($('bSlug').value||'').trim().toLowerCase();
+    if(!s){ fail(new Error('اكتب اللينك الأول')); return; }
+    $('slugSaveBtn').disabled=true;
+    rpc('api_shop_slug_set',{p_token:state.token,p_slug:s})
+      .then(function(r){
+        $('slugSaveBtn').disabled=false;
+        if(!r||!r.ok){ fail(new Error((r&&r.error)||'مش قادر أحفظ اللينك')); return; }
+        $('bSlug').value=r.slug; state.b.slug=r.slug; setPubLink(r.slug);
+        $('slugOk').classList.remove('hide'); setTimeout(function(){ $('slugOk').classList.add('hide'); },2500);
+      })
+      .catch(function(e){ $('slugSaveBtn').disabled=false; fail(e); });
+  });
+  $('pubCopyBtn').addEventListener('click',function(){
+    var url=PUBBASE+($('bSlug').value||'');
+    var done=function(){ $('pubCopyBtn').textContent='اتنسخ'; setTimeout(function(){ $('pubCopyBtn').textContent='انسخ'; },2000); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,function(){});
+    else { var t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select();
+      try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(t); }
+  });
+
+
   $('refreshBtn').addEventListener('click',function(){
     if(state.view==='orders'){ loadOrders().catch(fail); loadCounts().catch(fail); }
     if(state.view==='products') loadProducts().catch(fail);
+    if(state.view==='ratings') loadRatings().catch(fail);
     if(state.view==='info') loadBiz().catch(fail);
   });
   $('logoutBtn').addEventListener('click',function(){
