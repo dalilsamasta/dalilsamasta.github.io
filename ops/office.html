@@ -181,6 +181,7 @@
   .doRow .c{font-size:12px;font-weight:900;color:var(--navy);direction:ltr}
   .doRow .t{font-size:11px;font-weight:700;color:var(--muted)}
   .doRow .m{margin-inline-start:auto;font-size:12px;font-weight:900;color:#12764A}
+  .drv .busyTag,.drv .freeTag{display:inline-block;margin-inline-start:7px;vertical-align:middle}
   .drv .busyTag{font-size:10px;font-weight:900;color:#B42318;background:#FDECEC;border:1px solid #F5C2C0;
     border-radius:999px;padding:2px 7px;margin-inline-start:6px}
   .drv .freeTag{font-size:10px;font-weight:900;color:#12764A;background:#E7F7EE;border:1px solid #BFE9D2;
@@ -658,7 +659,7 @@
           : (n>0 ? '<span class="busyTag">مشغول · '+n+' أوردر</span>' : '<span class="freeTag">متاح</span>');
         return '<div class="drv" data-drv="'+d.id+'" data-busy="'+n+'" data-current="'+(isCur?'1':'0')+'" data-name="'+esc(d.name)+'">'+
                '<span class="av">'+esc((d.name||'؟').trim().charAt(0))+'</span>'+
-               '<span><span class="nm">'+esc(d.name)+tag+'</span><br><span class="ph">'+esc(d.phone||'')+'</span></span>'+
+               '<span><span class="nm">'+esc(d.name)+'</span>'+tag+'<br><span class="ph">'+esc(d.phone||'')+'</span></span>'+
                '<span class="ck"></span></div>';
       }).join('') || '<div class="empty" style="box-shadow:none;padding:18px">مفيش سواقين شغالين — شغّل حد الأول</div>';
     });
