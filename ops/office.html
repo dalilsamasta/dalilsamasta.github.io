@@ -825,7 +825,16 @@
     if(f===0 && !confirm('متأكد إن التوصيل ببلاش (0 ج.م) للأوردر ده؟')) return;
     var id=state.acceptId;
     $('feeModal').classList.remove('on'); state.acceptId=null;
-    call('api_office_accept',{p_token:state.token,p_order_id:id,p_delivery_fee:f}).then(counts);
+    rpc('api_office_accept',{p_token:state.token,p_order_id:id,p_delivery_fee:f})
+      .then(function(r){ if(r&&r.ok===false) alert('مش قادر أقبل الأوردر'); counts(); loadOrders(); })
+      .catch(function(){
+        // السيرفر لسه على النسخة القديمة (من غير مبلغ) — نقبل من غير أجرة عشان الشغل مايقفش
+        rpc('api_office_accept',{p_token:state.token,p_order_id:id}).then(function(r){
+          if(r&&r.ok===false){ alert('مش قادر أقبل الأوردر'); return; }
+          alert('اتقبل الأوردر من غير أجرة توصيل — حفظ المبلغ لسه مش مفعّل على السيرفر.');
+          counts(); loadOrders();
+        }).catch(function(){ alert('مش قادر أقبل الأوردر'); });
+      });
   });
 
   /* ---------------- tabs / session ---------------- */
