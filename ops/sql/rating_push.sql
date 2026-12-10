@@ -20,7 +20,7 @@ begin
   v_shop := coalesce(v_shop,'المحل');
 
   v_title := 'شكرًا لتقييمك';
-  v_body  := 'تقييمك لمحل ' || v_shop || ' اتسجل. رأيك بيساعد الناس تختار صح.';
+  v_body  := 'تقييمك ل' || v_shop || ' اتسجل. رأيك بيساعد الناس تختار صح.';
 
   begin
     insert into public.notifications(title,body,is_active,created_by,device_id,kind,push_sent,push_error)
