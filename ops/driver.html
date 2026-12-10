@@ -77,6 +77,12 @@
   .sum div{flex:1;background:#fff;border-radius:14px;padding:11px 8px;text-align:center;box-shadow:var(--sh)}
   .sum b{display:block;font-size:20px;font-weight:900;color:var(--navy3);line-height:1.2}
   .sum span{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .dstat{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:11px 13px;
+    box-shadow:var(--sh);margin-bottom:11px;font-size:12.5px;font-weight:900;color:var(--navy3)}
+  .dstat .dot{width:9px;height:9px;border-radius:50%;background:#1FA463;flex:0 0 auto}
+  .dstat.busy{color:#B42318}
+  .dstat.busy .dot{background:#E5484D}
+  .dstat small{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:var(--muted)}
 
   .list{display:flex;flex-direction:column;gap:12px}
   .order{background:#fff;border-radius:17px;box-shadow:var(--sh);overflow:hidden;border:1.5px solid #EDF1F8}
@@ -171,6 +177,9 @@
   <div class="main">
     
 
+    <div class="dstat" id="dStat"><span class="dot"></span><span id="dStatTxt">متاح</span>
+      <small id="dSync">بيتحدّث لوحده</small></div>
+
     <div class="sum">
       <div><b id="cOn">0</b><span>في الطريق</span></div>
       <div><b id="cDone">0</b><span>سلّمت</span></div>
@@ -253,6 +262,16 @@
     var on=state.orders.filter(function(o){return o.status==='on_way';}).length;
     var done=state.orders.filter(function(o){return o.status==='done';}).length;
     $('cOn').textContent=on; $('cDone').textContent=done;
+    var ds=$('dStat');
+    if(on>0){
+      ds.classList.add('busy');
+      $('dStatTxt').textContent='شغال على '+ago(on,'أوردر واحد','أوردرين','أوردرات','أوردر');
+    } else {
+      ds.classList.remove('busy');
+      $('dStatTxt').textContent='متاح — مفيش أوردرات معاك دلوقتي';
+    }
+    var now=new Date();
+    $('dSync').textContent='آخر تحديث '+now.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
     if(!state.orders.length){
       list.innerHTML='<div class="empty">'+ICON.empty+'مفيش أوردرات معاك دلوقتي</div>'; return;
     }
@@ -265,7 +284,7 @@
         foot='<div class="ofoot">'+
              '<a class="btn sm go" href="'+esc(mapsUrl(o))+'" target="_blank" rel="noopener">'+ICON.map+' افتح الخريطة</a>'+
              '<a class="btn sm ghost" href="tel:'+esc(tel(o.customer_phone))+'">'+ICON.phone+' اتصل بالعميل</a>'+
-             (o.arrived_at?'':'<button class="btn sm arrive" data-act="arrived" data-id="'+o.id+'">وصلت</button>')+
+             (o.arrived_at?'':'<button class="btn sm arrive" data-act="arrived" data-id="'+o.id+'">استلمت</button>')+
              '<button class="btn sm ok" data-act="delivered" data-id="'+o.id+'">سلّمت</button>'+
              '</div>';
       }
@@ -282,7 +301,7 @@
           '<div class="kv">'+ICON.shop+'<span>من: '+esc(o.business_name||'المحل')+'</span></div>'+
           (items?'<div class="items">'+items+'</div>':'')+
           (o.notes?'<div class="notes">ملاحظات: '+esc(o.notes)+'</div>':'')+
-          (o.arrived_at?'<div class="arrived">'+ICON.check+' اتسجل إنك وصلت '+timeAgo(o.arrived_at)+'</div>':'')+
+          (o.arrived_at?'<div class="arrived">'+ICON.check+' استلمت الأوردر '+timeAgo(o.arrived_at)+'</div>':'')+
         '</div>'+
         foot+
       '</article>';
@@ -300,13 +319,20 @@
   });
 
   $('refreshBtn').addEventListener('click',load);
+  var POLL=null;
+  function startPoll(){
+    if(POLL) clearInterval(POLL);
+    POLL=setInterval(function(){ if(state.token) load(); },20000);
+  }
   function showApp(){
     $('loginWrap').classList.add('hide'); $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
     load();
+    startPoll();
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
+    if(POLL){ clearInterval(POLL); POLL=null; }
     state.token=null;
     $('app').classList.add('hide'); $('loginWrap').classList.remove('hide');
   }
