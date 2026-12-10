@@ -1085,6 +1085,24 @@
 })();
 </script>
 <script>
+/* تحديث تلقائي: لو الملف على السيرفر اتغير، الصفحة تعيد تحميل نفسها مرة واحدة بنسخة جديدة */
+(function(){
+  var CUR=document.currentScript?document.currentScript.getAttribute('data-v'):null;
+  function check(){
+    fetch('/ops/stamp.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      var v=j&&j.v; if(!v) return;
+      var cur=null; try{ cur=new URLSearchParams(location.search).get('v'); }catch(e){}
+      if(v && v!==cur){
+        var done=null; try{ done=sessionStorage.getItem('ds_ops_reloaded'); }catch(e){}
+        if(done===v) return;
+        try{ sessionStorage.setItem('ds_ops_reloaded',v); }catch(e){}
+        location.replace(location.pathname+'?v='+encodeURIComponent(v));
+      }
+    }).catch(function(){});
+  }
+  setTimeout(check,1500);
+  setInterval(check,60000);
+})();
 if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('/ops/sw.js',{scope:'/ops/'}).catch(function(){}); }); }
 </script>
 </body>
