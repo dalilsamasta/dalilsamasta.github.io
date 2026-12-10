@@ -25,6 +25,10 @@
   .hide{display:none!important}
 
   /* ============ login ============ */
+  .altrow{margin-top:12px;text-align:center}
+  .lnk{background:none;border:0;color:#1B3A6B;font-size:12.5px;font-weight:800;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:6px}
+
   .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;
     background:radial-gradient(120% 80% at 85% 0%,#1E3B6E 0%,rgba(30,59,110,0) 55%),linear-gradient(165deg,#1B3A6B,#14224A 50%,#0E1A3C)}
   .login{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:24px 20px;box-shadow:0 26px 60px rgba(0,0,0,.35)}
@@ -34,7 +38,7 @@
   .login h1{margin:0 0 4px;font-size:18px;font-weight:900;text-align:center}
   .login p.sub{margin:0 0 18px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
   label.f{display:block;font-size:12px;font-weight:800;color:#41506B;margin:0 0 6px}
-  input.i{width:100%;height:48px;border-radius:13px;border:1.5px solid var(--line);background:#F8FAFE;
+  input.i,select.i{width:100%;height:48px;border-radius:13px;border:1.5px solid var(--line);background:#F8FAFE;
     padding:0 14px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);outline:none}
   input.i:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(245,130,42,.12)}
   .field{margin-bottom:12px}
@@ -191,11 +195,31 @@
       <input class="i" id="phone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr">
     </div>
     <div class="field">
-      <label class="f" for="pin">الكود</label>
-      <input class="i" id="pin" type="password" inputmode="numeric" placeholder="••••" dir="ltr">
+      <label class="f" for="pwd">الباسورد</label>
+      <input class="i" id="pwd" type="password" autocomplete="current-password" placeholder="••••••" dir="ltr">
     </div>
     <button class="btn primary" type="submit" id="loginBtn">دخول</button>
     <p class="err" id="loginErr"></p>
+  </form>
+
+  <form class="login hide" id="enrollForm" autocomplete="off">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h1>فعّل حساب المحل</h1>
+    <p class="sub">اكتب كود التفعيل اللي جالك من المكتب، واختار باسورد</p>
+    <div class="field"><label class="f" for="ephone">رقم التليفون</label>
+      <input class="i" id="ephone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label class="f" for="ecode">كود التفعيل</label>
+      <input class="i" id="ecode" dir="ltr" maxlength="8" placeholder="XXXXXXXX"
+        style="letter-spacing:3px;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace"></div>
+    <div class="field"><label class="f" for="epwd">الباسورد الجديد</label>
+      <input class="i" id="epwd" type="password" dir="ltr" placeholder="6 حروف أو أرقام على الأقل"></div>
+    <div class="field"><label class="f" for="epwd2">الباسورد تاني</label>
+      <input class="i" id="epwd2" type="password" dir="ltr"></div>
+    <button class="btn primary" type="submit" id="enrollBtn">فعّل الحساب</button>
+    <p class="err" id="enrollErr"></p>
+    <div class="altrow"><button type="button" class="lnk" id="backToLogin">رجوع لتسجيل الدخول</button></div>
   </form>
 </div>
 
@@ -525,25 +549,59 @@
     logout();
   });
 
+  function onlyForm(id){
+    ['loginForm','enrollForm'].forEach(function(f){ $(f).classList.toggle('hide', f!==id); });
+  }
+  $('backToLogin').addEventListener('click',function(){ onlyForm('loginForm'); });
+  function startSession(r){
+    state.token=r.token; state.name=r.name||'';
+    try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
+    onlyForm('loginForm');
+    showApp();
+  }
+
   $('loginForm').addEventListener('submit',function(ev){
     ev.preventDefault();
-    var phone=$('phone').value.trim(), pin=$('pin').value.trim();
+    var phone=$('phone').value.trim(), pwd=$('pwd').value;
     $('loginErr').textContent='';
-    if(phone.length<8||pin.length<3){ $('loginErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(phone.length<8||pwd.length<4){ $('loginErr').textContent='اكتب رقم التليفون والباسورد'; return; }
     $('loginBtn').disabled=true; $('loginBtn').textContent='بيدخل…';
-    rpc('api_login',{p_phone:phone,p_pin:pin})
+    rpc('api_login',{p_phone:phone,p_password:pwd})
       .then(function(r){
+        if(r&&r.need_enroll){
+          onlyForm('enrollForm');
+          $('ephone').value=phone; $('ecode').value=''; $('epwd').value=''; $('epwd2').value='';
+          $('enrollErr').textContent='حساب المحل لسه محتاج كود تفعيل من المكتب';
+          return;
+        }
         if(!r||!r.ok) throw new Error((r&&r.error)||'بيانات الدخول غلط');
         if(r.role!=='shop'&&r.role!=='admin') throw new Error('الحساب ده مش حساب محل');
-        state.token=r.token; state.name=r.name||'';
-        try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
-        showApp();
+        startSession(r);
       })
       .catch(function(e){
         if(e&&e.code==='no_function'){ $('loginErr').textContent='السيستم لسه مش متظبط على السيرفر.'; return; }
         $('loginErr').textContent=(e&&e.message)||'مش قادر أدخل';
       })
       .then(function(){ $('loginBtn').disabled=false; $('loginBtn').textContent='دخول'; });
+  });
+
+  $('enrollForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var phone=$('ephone').value.trim(), code=$('ecode').value.trim().toUpperCase();
+    var p1=$('epwd').value, p2=$('epwd2').value;
+    $('enrollErr').textContent='';
+    if(phone.length<8||!code){ $('enrollErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(p1.length<6){ $('enrollErr').textContent='الباسورد 6 حروف أو أرقام على الأقل'; return; }
+    if(p1!==p2){ $('enrollErr').textContent='الباسوردين مش زي بعض'; return; }
+    $('enrollBtn').disabled=true; $('enrollBtn').textContent='بيفعّل…';
+    rpc('api_enroll',{p_phone:phone,p_code:code,p_password:p1})
+      .then(function(r){
+        if(!r||!r.ok) throw new Error((r&&r.error)||'الكود مش صح');
+        if(r.role!=='shop'&&r.role!=='admin') throw new Error('الحساب ده مش حساب محل');
+        startSession(r);
+      })
+      .catch(function(e){ $('enrollErr').textContent=(e&&e.message)||'مش قادر أفعّل'; })
+      .then(function(){ $('enrollBtn').disabled=false; $('enrollBtn').textContent='فعّل الحساب'; });
   });
 
   (function(){
