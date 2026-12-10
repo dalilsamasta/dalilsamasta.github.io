@@ -665,6 +665,13 @@
     for(var i=1;i<=5;i++){ s+= (i<=n?'\u2605':'\u2606'); }
     return s;
   }
+  function countText(n){
+    if(n===0) return 'مفيش تقييمات لسه';
+    if(n===1) return 'تقييم واحد على التطبيق';
+    if(n===2) return 'تقييمين على التطبيق';
+    if(n<=10) return num(n)+' تقييمات على التطبيق';
+    return num(n)+' تقييم على التطبيق';
+  }
   function loadRate(){
     var box=$('vRate');
     box.innerHTML='<div class="empty">بيحمّل…</div>';
@@ -692,7 +699,7 @@
               '</div>';
             }).join('')+'</div>'+
           '</div>'+
-          '<p class="muted" style="margin:10px 2px 0">'+num(total)+' تقييم على التطبيق</p></div>'+
+          '<p class="muted" style="margin:10px 2px 0">'+countText(total)+'</p></div>'+
         '<div class="card"><h3>آخر التقييمات</h3>'+
           (rows.length? rows.map(function(r){
             return '<div class="row" style="padding:9px 0;border-bottom:1px solid #F1F4F9;align-items:center">'+
