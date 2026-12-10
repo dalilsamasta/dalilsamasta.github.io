@@ -196,6 +196,14 @@
     border-radius:12px;padding:8px 10px;margin:0 2px 10px;font-size:11.5px;font-weight:800;color:#8A5A1E}
   .notihint span{flex:1}
   .notihint.hide{display:none}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:9px;border-top:1px dashed #E3E8F0}
+  .steps .stp{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#A6AEBD;background:#F4F6FA;border:1px solid #E6EAF2;border-radius:999px;padding:3px 8px}
+  .steps .stp i{width:8px;height:8px;border-radius:50%;background:#CBD3E1;flex:0 0 auto}
+  .steps .stp.done{color:#12764A;background:#EAF8F0;border-color:#C9EBD8}
+  .steps .stp.done i{background:#1B9C63}
+  .steps .stp.now{color:#B45E12;background:#FFF3E8;border-color:#F7DCC2}
+  .steps .stp.now i{background:#F5822A}
+  .steps .stp b{font-weight:700;color:inherit;opacity:.8}
   .pushrow{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:11px;font-weight:800;color:var(--muted)}
   .pushrow.hide{display:none}
   .pushrow.on #pushBtn{background:#EAF8F0;color:#12764A;border:1px solid #C9EBD8}
@@ -544,6 +552,22 @@
     empty:'<svg viewBox="0 0 24 24"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>'
   };
   var STL={new:'جديد',accepted:'مقبول',on_way:'في الطريق',done:'تم',rejected:'مرفوض'};
+  function chipLabel(o){
+    if(o.status==='on_way') return o.arrived_at ? 'مع السواق' : (o.to_shop_at ? 'في الطريق للمحل' : 'اتسند');
+    return STL[o.status]||o.status;
+  }
+
+  function orderSteps(o){
+    if(o.status!=='on_way' && o.status!=='done') return '';
+    var s1=o.to_shop_at, s2=o.arrived_at, s3=o.delivered_at||(o.status==='done'?'':null);
+    var d1=!!s1,d2=!!s2,d3=!!s3, live=o.status==='on_way';
+    function row(lbl,ts,cls){ return '<span class="stp '+cls+'"><i></i>'+lbl+(ts?'<b>'+timeAgo(ts)+'</b>':'')+'</span>'; }
+    return '<div class="steps full">'+
+      row('في الطريق للمحل',s1,d1?'done':(live?'now':''))+
+      row('استلم الأوردر',s2,d2?'done':(d1&&live?'now':''))+
+      row('تم التوصيل',s3,d3?'done':(d2&&live?'now':''))+
+    '</div>';
+  }
 
   function render(){
     var list=$('list');
@@ -569,7 +593,7 @@
       h+='<article class="order '+(o.status==='new'?'new':'')+'">'+
           '<div class="ohead">'+
             '<span class="ocode">'+esc(o.code||'—')+'</span>'+
-            '<span class="chip '+o.status+'">'+STL[o.status]+'</span>'+
+            '<span class="chip '+o.status+'">'+chipLabel(o)+'</span>'+
             '<span class="otime">'+timeAgo(o.created_at)+'</span>'+
             '<span class="oamount">'+money(o.total!=null?o.total:o.subtotal)+'<small>الدفع كاش</small></span>'+
           '</div>'+
@@ -582,6 +606,7 @@
             (o.notes?'<div class="notes full">ملاحظات: '+esc(o.notes)+'</div>':'')+
             (o.delivery_fee!=null?'<div class="feeline full">'+ICON.shop+'<span>التوصيل: '+money(o.delivery_fee)+' · الإجمالي: '+money(o.total)+'</span></div>':'')+
             (o.driver_name?'<div class="driverline full">'+ICON.user+'<span>السواق: '+esc(o.driver_name)+' — <a href="tel:'+esc(tel(o.driver_phone))+'">'+esc(o.driver_phone||'')+'</a></span></div>':'')+
+            orderSteps(o)+
           '</div>'+
           (acts?'<div class="ofoot">'+acts+'</div>':'')+
         '</article>';
