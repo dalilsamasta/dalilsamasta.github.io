@@ -263,12 +263,16 @@
 
 <div class="toast" id="toast"><span></span></div>
 
+<script src="admin-send-push.js"></script>
 <script>
 (function(){
   'use strict';
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  window.SUPABASE_ANON_KEY=KEY;
   var SKEY='smasta_admin_session';
+  // إرسال الإشعارات للموبايل عن طريق push-fcm — متوقف لحد ما يتأكد إن الإرسال شغال.
+  var PUSH_FCM_LIVE=false;
   var BUCKET='business-images';
   var state={token:null,name:'',tab:'home',shops:[],ads:[],tax:null,editShop:null,editAd:null,shopId:null};
 
@@ -616,7 +620,15 @@
       if(!t||!b){ alert('اكتب العنوان والنص'); return; }
       var btn=$('ntSend'); btn.disabled=true; btn.textContent='بيبعت…';
       rpc('api_admin_notify_send',{p_token:state.token,p_title:t,p_body:b})
-        .then(function(){ toast('اتبعت'); $('ntTitle').value=''; $('ntBody').value=''; loadNotifList(); loadHome(); })
+        .then(function(){
+          if(!PUSH_FCM_LIVE || typeof window.sendPushToAll!=='function') return null;
+          return window.sendPushToAll(t,b).catch(function(){ return null; });
+        })
+        .then(function(push){
+          if(push && push.ok) toast('اتبعت لـ'+num(push.sent||0)+' جهاز');
+          else toast('اتبعت');
+          $('ntTitle').value=''; $('ntBody').value=''; loadNotifList(); loadHome();
+        })
         .catch(function(e){ alert(e.message); })
         .then(function(){ btn.disabled=false; btn.textContent='إرسال الإشعار'; });
     });
