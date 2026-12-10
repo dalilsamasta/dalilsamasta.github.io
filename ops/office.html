@@ -186,6 +186,15 @@
     border-radius:999px;padding:2px 7px;margin-inline-start:6px}
   .drv .freeTag{font-size:10px;font-weight:900;color:#12764A;background:#E7F7EE;border:1px solid #BFE9D2;
     border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+  .notihint{display:flex;align-items:center;gap:8px;background:#FFF8F1;border:1.5px dashed #F3B981;
+    border-radius:12px;padding:8px 10px;margin:0 2px 10px;font-size:11.5px;font-weight:800;color:#8A5A1E}
+  .notihint span{flex:1}
+  .notihint.hide{display:none}
+  .feeline{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#12764A;
+    background:#EAF8F0;border:1px solid #C9EBD8;border-radius:10px;padding:6px 9px;margin-top:6px}
+  .feeline svg{width:13px;height:13px;stroke:#12764A;fill:none}
+  .feerow{display:flex;gap:7px}
+  .feerow .btn{flex:1;justify-content:center}
   .pinbox{background:#FFF8F1;border:1.5px dashed #F3B981;border-radius:13px;padding:12px;margin-top:12px;text-align:center}
   .pinbox .lb{font-size:11.5px;font-weight:800;color:#8A5A1E}
   .pinbox .pv{font-size:26px;font-weight:900;letter-spacing:5px;color:#B4611A;margin-top:5px;direction:ltr}
@@ -312,6 +321,10 @@
       <span><span class="dotl"></span>بيتحدّث لوحده كل 20 ثانية</span>
       <span id="lastSync">—</span>
     </div>
+    <div class="notihint hide" id="notiHint">
+      <span id="notiHintTxt">دوس في أي حتة في الصفحة عشان تسمع تنبيه الأوردرات</span>
+      <button class="btn sm soft" id="notiHintBtn">فعّل الإشعارات</button>
+    </div>
 
     <div class="tabs" id="tabs">
       <button class="tab on" data-tab="new">جديد</button>
@@ -339,6 +352,29 @@
     <div class="row2">
       <button class="btn ghost" id="assignCancel" style="flex:1">إلغاء</button>
       <button class="btn assign" id="assignOk" style="flex:1">تأكيد وتعيين</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DELIVERY FEE SHEET ================= -->
+<div class="modal" id="feeModal">
+  <div class="sheet">
+    <h3>مبلغ التوصيل</h3>
+    <p class="h" id="feeFor"></p>
+    <div class="fld">
+      <label class="lbl">أجرة التوصيل بالجنيه</label>
+      <input class="i" id="feeAmt" type="number" inputmode="decimal" min="0" step="1" placeholder="مثال: 15">
+    </div>
+    <div class="feerow">
+      <button class="btn sm soft feeq" data-fee="10">10</button>
+      <button class="btn sm soft feeq" data-fee="15">15</button>
+      <button class="btn sm soft feeq" data-fee="20">20</button>
+      <button class="btn sm soft feeq" data-fee="25">25</button>
+    </div>
+    <p class="h" id="feeSum" style="margin-top:8px"></p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn accept" id="feeOk" style="flex:1">تأكيد القبول</button>
+      <button class="btn ghost" id="feeCancel" style="flex:1">إلغاء</button>
     </div>
   </div>
 </div>
@@ -530,6 +566,7 @@
             '<div class="kv">'+ICON.pin+'<span>'+esc(o.address)+'</span></div>'+
             (items?'<div class="items full">'+items+'</div>':'')+
             (o.notes?'<div class="notes full">ملاحظات: '+esc(o.notes)+'</div>':'')+
+            (o.delivery_fee!=null?'<div class="feeline full">'+ICON.shop+'<span>التوصيل: '+money(o.delivery_fee)+' · الإجمالي: '+money(o.total)+'</span></div>':'')+
             (o.driver_name?'<div class="driverline full">'+ICON.user+'<span>السواق: '+esc(o.driver_name)+' — <a href="tel:'+esc(tel(o.driver_phone))+'">'+esc(o.driver_phone||'')+'</a></span></div>':'')+
           '</div>'+
           (acts?'<div class="ofoot">'+acts+'</div>':'')+
@@ -563,6 +600,24 @@
   function setTitle(n){
     document.title = n>0 ? '('+n+') مكتب مشوار — دليل سمسطا' : 'مكتب مشوار — دليل سمسطا';
   }
+
+  function notiHint(){
+    var el=$('notiHint'); if(!el) return;
+    var perm=(window.Notification && window.Notification.permission)||'default';
+    var ac=NOTI.audio;
+    var needAudio=!ac || ac.state!=='running';
+    if(perm==='granted' && !needAudio){ el.classList.add('hide'); return; }
+    el.classList.remove('hide');
+    $('notiHintTxt').textContent = perm==='granted'
+      ? 'دوس في أي حتة في الصفحة عشان تسمع تنبيه الأوردرات'
+      : 'فعّل الإشعارات + دوس في أي حتة عشان تسمع صوت تنبيه الأوردرات';
+  }
+  document.addEventListener('pointerdown',function(){
+    var ac=ensureAudio();
+    if(ac){ try{ if(ac.state==='suspended') ac.resume().then(notiHint); }catch(e){} }
+    setTimeout(notiHint,300);
+  },{once:false});
+  $('notiHintBtn').addEventListener('click',function(){ $('notifBtn').click(); setTimeout(notiHint,900); });
 
   function ensureAudio(){
     if(NOTI.audio) return NOTI.audio;
@@ -632,7 +687,7 @@
     var b=ev.target.closest('[data-act]');
     if(!b) return;
     var id=b.getAttribute('data-id'), act=b.getAttribute('data-act');
-    if(act==='accept'){ b.disabled=true; call('api_office_accept',{p_token:state.token,p_order_id:id}).then(counts); }
+    if(act==='accept'){ openFee(id); return; }
     if(act==='reject'){
       if(!confirm('متأكد إنك عايز ترفض الأوردر ده؟')) return;
       call('api_office_reject',{p_token:state.token,p_order_id:id}).then(counts);
@@ -739,6 +794,40 @@
       });
   });
 
+  /* ---------------- أجرة التوصيل عند القبول ---------------- */
+  state.acceptId=null;
+  function openFee(id){
+    var o=state.orders.filter(function(x){return x.id===id;})[0]||{};
+    state.acceptId=id;
+    $('feeFor').textContent=(o.code?('أوردر '+o.code+' — '):'')+(o.customer_name||'');
+    $('feeAmt').value='';
+    $('feeSum').textContent='إجمالي الأصناف: '+money(o.subtotal);
+    $('feeModal').classList.add('on');
+    setTimeout(function(){ try{ $('feeAmt').focus(); }catch(e){} },150);
+  }
+  function feePreview(){
+    var o=state.orders.filter(function(x){return x.id===state.acceptId;})[0]||{};
+    var f=parseFloat($('feeAmt').value||'0'); if(isNaN(f)) f=0;
+    var sub=parseFloat(o.subtotal||0);
+    $('feeSum').textContent='إجمالي الأصناف: '+money(sub)+' + توصيل '+money(f)+' = '+money(sub+f);
+  }
+  $('feeAmt').addEventListener('input',feePreview);
+  $('feeModal').addEventListener('click',function(ev){
+    var q=ev.target.closest('.feeq');
+    if(q){ $('feeAmt').value=q.getAttribute('data-fee'); feePreview(); }
+  });
+  $('feeCancel').addEventListener('click',function(){ $('feeModal').classList.remove('on'); state.acceptId=null; });
+  $('feeOk').addEventListener('click',function(){
+    var raw=$('feeAmt').value;
+    if(raw===''||raw===null){ alert('اكتب مبلغ التوصيل الأول'); return; }
+    var f=parseFloat(raw);
+    if(isNaN(f)||f<0){ alert('مبلغ التوصيل لازم يكون رقم من صفر وأكبر'); return; }
+    if(f===0 && !confirm('متأكد إن التوصيل ببلاش (0 ج.م) للأوردر ده؟')) return;
+    var id=state.acceptId;
+    $('feeModal').classList.remove('on'); state.acceptId=null;
+    call('api_office_accept',{p_token:state.token,p_order_id:id,p_delivery_fee:f}).then(counts);
+  });
+
   /* ---------------- tabs / session ---------------- */
   $('tabs').addEventListener('click',function(ev){
     var t=ev.target.closest('.tab'); if(!t) return;
@@ -755,6 +844,7 @@
     $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
     loadOrders().then(counts);
+    notiHint();
     if(POLL) clearInterval(POLL);
     POLL=setInterval(function(){
       if(!state.token) return;
