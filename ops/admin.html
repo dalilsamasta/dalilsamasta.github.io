@@ -163,6 +163,7 @@
     <button class="tab" data-tab="shops">المحلات</button>
     <button class="tab" data-tab="notif">الإشعارات</button>
     <button class="tab" data-tab="tax">الأقسام والمناطق</button>
+    <button class="tab" data-tab="rate">التقييمات</button>
   </div>
 
   <div class="main">
@@ -171,6 +172,7 @@
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
     <div id="vTax" class="hide"></div>
+    <div id="vRate" class="hide"></div>
   </div>
 </div>
 
@@ -361,7 +363,7 @@
     show();
   });
   function show(){
-    ['home','ads','shops','notif','tax'].forEach(function(k){
+    ['home','ads','shops','notif','tax','rate'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -369,6 +371,7 @@
     if(state.tab==='ads') loadAds();
     if(state.tab==='notif') loadNotif();
     if(state.tab==='tax') loadTax();
+    if(state.tab==='rate') loadRate();
   }
 
   /* ---------- home ---------- */
@@ -653,6 +656,55 @@
           '</div><span class="pill '+(n.is_active?'on':'off')+'">'+(n.is_active?'ظاهر':'مخفي')+'</span></div></div>';
       }).join('');
     }).catch(function(e){ box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+
+  /* ---------- ratings ---------- */
+  function starsRow(n){
+    n=Math.max(0,Math.min(5,Math.round(Number(n)||0)));
+    var s='';
+    for(var i=1;i<=5;i++){ s+= (i<=n?'\u2605':'\u2606'); }
+    return s;
+  }
+  function loadRate(){
+    var box=$('vRate');
+    box.innerHTML='<div class="empty">بيحمّل…</div>';
+    Promise.all([rpc('app_ratings_summary',{}), rpc('app_ratings_list',{p_token:state.token})])
+    .then(function(res){
+      var s=res[0]||{}, rows=res[1]||[];
+      var total=Number(s.ratings_count||0), avg=Number(s.avg_rating||0);
+      var dist=[['five',5],['four',4],['three',3],['two',2],['one',1]];
+      box.innerHTML=
+        '<div class="card"><h3>تقييمات التطبيق</h3>'+
+          '<div class="row" style="align-items:center;gap:16px">'+
+            '<div style="text-align:center;min-width:96px">'+
+              '<div style="font-size:36px;font-weight:800;color:var(--navy);line-height:1.15">'+avg.toFixed(1)+'</div>'+
+              '<div style="color:var(--orange);font-size:17px;letter-spacing:2px;direction:ltr">'+starsRow(avg)+'</div>'+
+              '<div class="muted">من ٥</div>'+
+            '</div>'+
+            '<div class="grow">'+dist.map(function(d){
+              var c=Number(s[d[0]]||0), pct=total?Math.round(c*100/total):0;
+              return '<div class="row" style="align-items:center;gap:8px;padding:3px 0">'+
+                '<span class="muted" style="width:54px;font-size:12px">'+num(d[1])+' نجوم</span>'+
+                '<div class="grow" style="height:8px;background:#EEF2F9;border-radius:99px;overflow:hidden">'+
+                  '<div style="height:100%;width:'+pct+'%;background:var(--orange);border-radius:99px"></div>'+
+                '</div>'+
+                '<span style="width:24px;text-align:left;font-size:12px;font-weight:700">'+num(c)+'</span>'+
+              '</div>';
+            }).join('')+'</div>'+
+          '</div>'+
+          '<p class="muted" style="margin:10px 2px 0">'+num(total)+' تقييم على التطبيق</p></div>'+
+        '<div class="card"><h3>آخر التقييمات</h3>'+
+          (rows.length? rows.map(function(r){
+            return '<div class="row" style="padding:9px 0;border-bottom:1px solid #F1F4F9;align-items:center">'+
+              '<div class="grow"><div class="nm">'+esc(r.user_name||'زائر')+'</div>'+
+              '<div class="meta">'+new Date(r.created_at).toLocaleString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})+'</div></div>'+
+              '<span style="color:var(--orange);font-size:15px;letter-spacing:1px;direction:ltr">'+starsRow(r.stars)+'</span>'+
+            '</div>';
+          }).join('') : '<div class="empty">مفيش تقييمات لسه</div>')+
+        '</div>';
+    }).catch(function(e){
+      box.innerHTML='<div class="empty">مش قادر أجيب التقييمات<br><small>'+esc(e.message)+'</small></div>';
+    });
   }
 
   /* ---------- taxonomy ---------- */
