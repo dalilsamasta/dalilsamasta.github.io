@@ -159,16 +159,14 @@
 
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="home">نظرة عامة</button>
-    <button class="tab" data-tab="banners">البنرات</button>
+    <button class="tab" data-tab="ads">البنرات والإعلانات</button>
     <button class="tab" data-tab="shops">المحلات</button>
-    <button class="tab" data-tab="ads">الإعلانات</button>
     <button class="tab" data-tab="notif">الإشعارات</button>
     <button class="tab" data-tab="tax">الأقسام والمناطق</button>
   </div>
 
   <div class="main">
     <div id="vHome"></div>
-    <div id="vBanners" class="hide"></div>
     <div id="vShops" class="hide"></div>
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
@@ -177,54 +175,6 @@
 </div>
 
 <!-- ===== modals ===== -->
-<div class="modal" id="bannerModal">
-  <div class="sheet">
-    <h3 id="bannerTitle">بنر جديد</h3>
-    <p class="sub">صورة البنر + الوجهة اللي تفتح لما العميل يدوس</p>
-    <label>صورة البنر</label>
-    <div class="upl" id="bannerUpl">
-      <img id="bannerPrev" class="hide" alt="">
-      <span id="bannerUplTxt">دوس لاختيار صورة (JPG/PNG/WebP)</span>
-      <input type="file" id="bannerFile" accept="image/*">
-    </div>
-    <label>عنوان البنر (اختياري)</label>
-    <input id="bannerName" placeholder="مثال: عروض رمضان">
-    <div class="grid2">
-      <div>
-        <label>نوع الوجهة</label>
-        <select id="bannerType">
-          <option value="none">بدون رابط</option>
-          <option value="url">رابط خارجي</option>
-          <option value="business">محل</option>
-          <option value="category">قسم</option>
-        </select>
-      </div>
-      <div>
-        <label>الترتيب</label>
-        <input id="bannerSort" type="number" value="0" inputmode="numeric">
-      </div>
-    </div>
-    <div id="bannerUrlWrap">
-      <label>الرابط</label>
-      <input id="bannerUrl" placeholder="https://…" dir="ltr">
-    </div>
-    <div id="bannerBizWrap" class="hide">
-      <label>المحل</label>
-      <select id="bannerBiz"></select>
-    </div>
-    <div id="bannerCatWrap" class="hide">
-      <label>القسم</label>
-      <select id="bannerCat"></select>
-    </div>
-    <label>مفعّل</label>
-    <select id="bannerActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select>
-    <div class="foot">
-      <button class="btn soft" id="bannerCancel">إلغاء</button>
-      <button class="btn primary" id="bannerSave">حفظ</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal" id="shopModal">
   <div class="sheet">
     <h3 id="shopTitle">محل جديد</h3>
@@ -280,8 +230,8 @@
 
 <div class="modal" id="adModal">
   <div class="sheet">
-    <h3 id="adTitle">إعلان جديد</h3>
-    <p class="sub">الإعلانات بتظهر في التطبيق حسب الترتيب والتشغيل</p>
+    <h3 id="adTitle">بنر / إعلان جديد</h3>
+    <p class="sub">الصورة والوجهة والترتيب ومدة العرض</p>
     <label>صورة الإعلان</label>
     <div class="upl" id="adUpl">
       <img id="adPrev" class="hide" alt="">
@@ -296,6 +246,10 @@
     </div>
     <label>الرابط (اختياري)</label>
     <input id="adUrl" dir="ltr" placeholder="https://…">
+    <div class="grid2">
+      <div><label>يبدأ من</label><input id="adStart" type="date" dir="ltr"></div>
+      <div><label>لحد</label><input id="adEnd" type="date" dir="ltr"></div>
+    </div>
     <div class="grid2">
       <div><label>الترتيب</label><input id="adSort" type="number" value="0" inputmode="numeric"></div>
       <div><label>مفعّل</label><select id="adActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select></div>
@@ -316,7 +270,7 @@
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_admin_session';
   var BUCKET='business-images';
-  var state={token:null,name:'',tab:'home',banners:[],shops:[],ads:[],tax:null,editBanner:null,editShop:null,editAd:null,shopId:null};
+  var state={token:null,name:'',tab:'home',shops:[],ads:[],tax:null,editShop:null,editAd:null,shopId:null};
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -363,7 +317,6 @@
       $(boxId).setAttribute('data-file','1');
     });
   }
-  wireUpload('bannerUpl','bannerFile','bannerPrev','bannerUplTxt');
   wireUpload('shopUpl','shopFile','shopPrev','shopUplTxt');
   wireUpload('adUpl','adFile','adPrev','adUplTxt');
 
@@ -404,11 +357,10 @@
     show();
   });
   function show(){
-    ['home','banners','shops','ads','notif','tax'].forEach(function(k){
+    ['home','ads','shops','notif','tax'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
-    if(state.tab==='banners') loadBanners();
     if(state.tab==='shops') loadShops();
     if(state.tab==='ads') loadAds();
     if(state.tab==='notif') loadNotif();
@@ -424,7 +376,7 @@
         ['shops_active','محل منشور',1],['shops_total','إجمالي المحلات',0],
         ['products','منتج',0],['ratings','تقييم',0],
         ['views','مشاهدة للمحلات',0],['visits_7d','زيارة آخر 7 أيام',1],
-        ['banners','بنر',0],['ads','إعلان مفعّل',0],
+        ['ads','بنر / إعلان مفعّل',0],
         ['notifications','إشعار مرسل',0],['categories','قسم',0],['areas','منطقة',0]
       ];
       $('vHome').innerHTML='<div class="stats">'+cards.map(function(c){
@@ -432,7 +384,7 @@
       }).join('')+'</div>'+
       '<div class="card" style="margin-top:12px"><h3>اختصارات</h3>'+
         '<div class="row wrap">'+
-          '<button class="btn soft" data-go="banners">إضافة بنر</button>'+
+          '<button class="btn soft" data-go="ads">إضافة بنر/إعلان</button>'+
           '<button class="btn soft" data-go="shops">إضافة محل</button>'+
           '<button class="btn soft" data-go="notif">إرسال إشعار</button>'+
         '</div></div>';
@@ -446,99 +398,6 @@
     [].forEach.call(document.querySelectorAll('.tab'),function(x){ x.classList.toggle('on', x.getAttribute('data-tab')===t); });
     state.tab=t; show();
   });
-
-  /* ---------- banners ---------- */
-  function loadBanners(){
-    $('vBanners').innerHTML='<div class="empty">بيحمّل…</div>';
-    rpc('api_admin_banners',{p_token:state.token}).then(function(rows){
-      state.banners=rows||[];
-      var h='<div class="row" style="margin-bottom:10px"><button class="btn orange" id="addBanner" style="flex:1">+ بنر جديد</button></div>';
-      if(!state.banners.length){ h+='<div class="empty">مفيش بنرات لسه — ابدأ بإضافة بنر</div>'; }
-      h+=state.banners.map(function(b){
-        var target=b.link_type==='business'?(b.business_name||'محل'):(b.link_type==='category'?'قسم':(b.link_url||'بدون رابط'));
-        return '<div class="banner">'+
-          '<img src="'+esc(b.image_url)+'" alt="">'+
-          '<div class="b"><b>'+esc(b.title||'بدون عنوان')+'</b>'+
-            '<small>'+esc(target)+' · ترتيب '+num(b.sort_order)+'</small></div>'+
-          '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
-            '<span class="pill '+(b.is_active?'on':'off')+'">'+(b.is_active?'مفعّل':'موقوف')+'</span>'+
-            '<div class="row" style="gap:5px">'+
-              '<button class="btn sm soft" data-bed="'+b.id+'">تعديل</button>'+
-              '<button class="btn sm danger" data-bdel="'+b.id+'">حذف</button>'+
-            '</div></div></div>';
-      }).join('');
-      $('vBanners').innerHTML=h;
-    }).catch(function(e){ $('vBanners').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
-  }
-  $('vBanners').addEventListener('click',function(ev){
-    if(ev.target.closest('#addBanner')){ openBanner(null); return; }
-    var e1=ev.target.closest('[data-bed]'); if(e1){ openBanner(e1.getAttribute('data-bed')); return; }
-    var e2=ev.target.closest('[data-bdel]');
-    if(e2){
-      var id=e2.getAttribute('data-bdel');
-      if(!confirm('تحذف البنر ده؟')) return;
-      rpc('api_admin_banner_delete',{p_token:state.token,p_id:Number(id)})
-        .then(function(){ toast('اتحذف'); loadBanners(); })
-        .catch(function(e){ alert(e.message); });
-    }
-  });
-  function openBanner(id){
-    state.editBanner=id?Number(id):null;
-    var b=id?state.banners.filter(function(x){ return String(x.id)===String(id); })[0]:null;
-    $('bannerTitle').textContent=b?'تعديل البنر':'بنر جديد';
-    $('bannerName').value=b?(b.title||''):'';
-    $('bannerSort').value=b?(b.sort_order||0):0;
-    $('bannerType').value=b?(b.link_type||'none'):'none';
-    $('bannerUrl').value=b?(b.link_url||''):'';
-    $('bannerActive').value=b?(b.is_active?'1':'0'):'1';
-    $('bannerPrev').classList.toggle('hide', !(b&&b.image_url));
-    if(b&&b.image_url) $('bannerPrev').src=b.image_url;
-    $('bannerUplTxt').textContent=(b&&b.image_url)?'دوس لتغيير الصورة':'دوس لاختيار صورة (JPG/PNG/WebP)';
-    $('bannerFile').value='';
-    $('bannerUpl').setAttribute('data-file','0');
-    fillSelects();
-    if(b&&b.business_id) $('bannerBiz').value=b.business_id;
-    if(b&&b.category_id) $('bannerCat').value=b.category_id;
-    bannerTypeChange();
-    $('bannerModal').classList.add('on');
-  }
-  function bannerTypeChange(){
-    var t=$('bannerType').value;
-    $('bannerUrlWrap').classList.toggle('hide', t!=='url');
-    $('bannerBizWrap').classList.toggle('hide', t!=='business');
-    $('bannerCatWrap').classList.toggle('hide', t!=='category');
-  }
-  $('bannerType').addEventListener('change',bannerTypeChange);
-  $('bannerCancel').addEventListener('click',function(){ $('bannerModal').classList.remove('on'); });
-  $('bannerSave').addEventListener('click',function(){
-    var f=$('bannerFile').files&&$('bannerFile').files[0];
-    var btn=$('bannerSave'); btn.disabled=true; btn.textContent='بيحفظ…';
-    var p=(f?uploadImage(f,'banners'):Promise.resolve(null)).then(function(url){
-      var type=$('bannerType').value;
-      return rpc('api_admin_banner_save',{
-        p_token:state.token, p_id:state.editBanner, p_title:$('bannerName').value.trim()||null,
-        p_image_url:url||($('bannerPrev').classList.contains('hide')?null:$('bannerPrev').src),
-        p_link_type:type,
-        p_link_url:type==='url'?($('bannerUrl').value.trim()||null):null,
-        p_business_id:type==='business'?($('bannerBiz').value||null):null,
-        p_category_id:type==='category'?Number($('bannerCat').value)||null:null,
-        p_sort:Number($('bannerSort').value)||0, p_active:$('bannerActive').value==='1'
-      });
-    });
-    p.then(function(){
-      $('bannerModal').classList.remove('on'); toast('اتحفظ');
-      loadBanners(); loadHome();
-    }).catch(function(e){ alert(e.message); })
-      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
-  });
-
-  function fillSelects(){
-    if(!state.tax) return;
-    $('bannerBiz').innerHTML=(state.shops||[]).map(function(s){
-      return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'; }).join('');
-    $('bannerCat').innerHTML=(state.tax.categories||[]).map(function(c){
-      return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join('');
-  }
 
   /* ---------- shops ---------- */
   function loadShops(){
@@ -676,13 +535,16 @@
     $('vAds').innerHTML='<div class="empty">بيحمّل…</div>';
     rpc('api_admin_ads',{p_token:state.token}).then(function(rows){
       state.ads=rows||[];
-      var h='<div class="row" style="margin-bottom:10px"><button class="btn orange" id="addAd" style="flex:1">+ إعلان جديد</button></div>';
-      if(!state.ads.length) h+='<div class="empty">مفيش إعلانات</div>';
+      var h='<div class="row" style="margin-bottom:10px"><button class="btn orange" id="addAd" style="flex:1">+ بنر / إعلان جديد</button></div>';
+      h+='<p class="muted" style="margin:0 2px 10px">البنرات والإعلانات اللي بتظهر في التطبيق — اللي مفعّل ولسه في مدة العرض هو اللي بيظهر.</p>';
+      if(!state.ads.length) h+='<div class="empty">مفيش بنرات أو إعلانات لسه</div>';
       h+=state.ads.map(function(a){
+        var dates='';
+        if(a.start_date||a.end_date){ dates=' · '+(a.start_date?('من '+a.start_date):'')+(a.end_date?(' لحد '+a.end_date):''); }
         return '<div class="banner">'+
           (a.image_url?'<img src="'+esc(a.image_url)+'" alt="">':'<div style="width:92px;height:58px;border-radius:10px;background:#EEF1F7"></div>')+
           '<div class="b"><b>'+esc(a.title||'بدون عنوان')+'</b><small>'+esc(a.brand||'')+
-            (a.discount_percent?' · خصم '+a.discount_percent+'%':'')+' · ترتيب '+num(a.sort_order)+'</small></div>'+
+            (a.discount_percent?' · خصم '+a.discount_percent+'%':'')+' · ترتيب '+num(a.sort_order)+esc(dates)+'</small></div>'+
           '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
             '<span class="pill '+(a.is_active?'on':'off')+'">'+(a.is_active?'مفعّل':'موقوف')+'</span>'+
             '<div class="row" style="gap:5px">'+
@@ -705,13 +567,15 @@
   function openAd(id){
     state.editAd=id?Number(id):null;
     var a=id?state.ads.filter(function(x){ return String(x.id)===String(id); })[0]:null;
-    $('adTitle').textContent=a?'تعديل الإعلان':'إعلان جديد';
+    $('adTitle').textContent=a?'تعديل البنر / الإعلان':'بنر / إعلان جديد';
     $('adName').value=a?(a.title||''):'';
     $('adBrand').value=a?(a.brand||''):'';
     $('adDiscount').value=a&&a.discount_percent!=null?a.discount_percent:'';
     $('adUrl').value=a?(a.link_url||''):'';
     $('adSort').value=a?(a.sort_order||0):0;
     $('adActive').value=a?(a.is_active?'1':'0'):'1';
+    $('adStart').value=a&&a.start_date?String(a.start_date).slice(0,10):'';
+    $('adEnd').value=a&&a.end_date?String(a.end_date).slice(0,10):'';
     $('adPrev').classList.toggle('hide', !(a&&a.image_url));
     if(a&&a.image_url) $('adPrev').src=a.image_url;
     $('adUplTxt').textContent=(a&&a.image_url)?'دوس لتغيير الصورة':'دوس لاختيار صورة';
@@ -728,7 +592,8 @@
         p_token:state.token, p_id:state.editAd, p_title:$('adName').value.trim()||null,
         p_brand:$('adBrand').value.trim()||null, p_image_url:url||(($('adPrev').classList.contains('hide'))?null:$('adPrev').src),
         p_link_url:$('adUrl').value.trim()||null, p_sort:Number($('adSort').value)||0,
-        p_active:$('adActive').value==='1', p_discount:d?Number(d):null
+        p_active:$('adActive').value==='1', p_discount:d?Number(d):null,
+        p_start_date:$('adStart').value||null, p_end_date:$('adEnd').value||null
       });
     });
     p.then(function(){ $('adModal').classList.remove('on'); toast('اتحفظ'); loadAds(); loadHome(); })
