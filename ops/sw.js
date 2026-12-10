@@ -1,4 +1,4 @@
-/* مكتب مشوار — service worker */
+/* مكتب مشواري — service worker */
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 /* شبكة أولاً — الصفحات محتاجة داتا لايف */
@@ -10,7 +10,7 @@ self.addEventListener('fetch', function(e){
 self.addEventListener('push', function(e){
   var d={};
   try{ d=e.data?e.data.json():{}; }catch(_){ d={body:e.data&&e.data.text()}; }
-  e.waitUntil(self.registration.showNotification(d.title||'أوردر جديد في مكتب مشوار', {
+  e.waitUntil(self.registration.showNotification(d.title||'أوردر جديد في مكتب مشواري', {
     body: d.body||'افتح اللوحة عشان تشوف الأوردر',
     icon: '/ops/icon-192.png',
     badge: '/ops/icon-192.png',
