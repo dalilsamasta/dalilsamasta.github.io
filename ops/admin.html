@@ -348,7 +348,7 @@
     if(['jpg','jpeg','png','webp'].indexOf(ext)<0) ext='jpg';
     var path='pending/'+(prefix||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
     return fetch(API+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',
-      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg','x-upsert':'true'},
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg'},
       body:file}).then(function(r){
         if(!r.ok) return r.text().then(function(t){ throw new Error('الرفع فشل: '+t.slice(0,120)); });
         return API+'/storage/v1/object/public/'+BUCKET+'/'+path;
