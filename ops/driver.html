@@ -291,7 +291,7 @@
       return '<article class="order '+(o.status==='on_way'?'onway':'')+'">'+
         '<div class="ohead">'+
           '<span class="ocode">'+esc(o.code||'—')+'</span>'+
-          '<span class="chip '+o.status+'">'+(o.status==='done'?'تم التسليم':'في الطريق')+'</span>'+
+          '<span class="chip '+o.status+'">'+(o.status==='done'?'تم التسليم':(o.arrived_at?'استلم الأوردر':'في الطريق'))+'</span>'+
           '<span class="otime">'+timeAgo(o.assigned_at)+'</span>'+
           '<span class="oamount">'+money(o.total)+'<small>كاش عند الاستلام</small></span>'+
         '</div>'+
