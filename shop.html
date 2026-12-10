@@ -181,6 +181,20 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     var id=p.get('id')||p.get('business_id')||'';
     return /^[0-9a-fA-F-]{20,40}$/.test(id)?id:'';
   }
+  /* رقم جهاز العميل: التطبيق بيفتح الصفحة بـ ?device=UUID، وبنحفظه عشان يفضل موجود
+     لو العميل اتنقل بين الصفحات. لو مفيش باراميتر بنستخدم المحفوظ، ولو مفيش حاجة يبقى null. */
+  var DEVICE_KEY='dalil_device_id';
+  function getDevice(){
+    var p=new URLSearchParams(location.search);
+    var d=(p.get('device')||p.get('device_id')||'').trim();
+    if(!/^[A-Za-z0-9_-]{8,100}$/.test(d)) d='';
+    if(d){ try{ localStorage.setItem(DEVICE_KEY,d); }catch(e){} return d; }
+    try{ d=localStorage.getItem(DEVICE_KEY)||''; }catch(e){ d=''; }
+    return /^[A-Za-z0-9_-]{8,100}$/.test(d)?d:'';
+  }
+  var DEVICE_ID=getDevice();
+  try{ window.DALIL_DEVICE_ID=DEVICE_ID; }catch(e){}
+  /* لما يتضاف زرار الطلب في الصفحة: api_order_create لازم يتبعت معاه p_device_id: DEVICE_ID */
   function get(path){ return fetch(API+path,{headers:H}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
 
   function socUrl(v,base){
