@@ -170,6 +170,21 @@
   .pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
   .pill.on{background:#EAF8F0;color:#1B7A4B;border:1px solid #C9EBD8}
   .pill.off{background:#F3F5F9;color:#8A98B0;border:1px solid #E3E9F4}
+  .pill.free{background:#E7F7EE;color:#12764A;border:1px solid #BFE9D2}
+  .pill.busy{background:#FDECEC;color:#B42318;border:1px solid #F5C2C0}
+  .pill.free b,.pill.busy b{font-weight:900}
+  .icon-btn.on{background:rgba(245,130,42,.28);color:#FFE0C6}
+  .livebar{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;
+    color:var(--muted);margin:0 2px 9px}
+  .livebar .dotl{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1FA463;margin-inline-end:5px}
+  .doRow{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid #EDF1F8;border-radius:12px;margin-bottom:8px}
+  .doRow .c{font-size:12px;font-weight:900;color:var(--navy);direction:ltr}
+  .doRow .t{font-size:11px;font-weight:700;color:var(--muted)}
+  .doRow .m{margin-inline-start:auto;font-size:12px;font-weight:900;color:#12764A}
+  .drv .busyTag{font-size:10px;font-weight:900;color:#B42318;background:#FDECEC;border:1px solid #F5C2C0;
+    border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+  .drv .freeTag{font-size:10px;font-weight:900;color:#12764A;background:#E7F7EE;border:1px solid #BFE9D2;
+    border-radius:999px;padding:2px 7px;margin-inline-start:6px}
   .pinbox{background:#FFF8F1;border:1.5px dashed #F3B981;border-radius:13px;padding:12px;margin-top:12px;text-align:center}
   .pinbox .lb{font-size:11.5px;font-weight:800;color:#8A5A1E}
   .pinbox .pv{font-size:26px;font-weight:900;letter-spacing:5px;color:#B4611A;margin-top:5px;direction:ltr}
@@ -260,6 +275,9 @@
       </div>
       <div class="who">
         <span class="nm" id="whoName"></span>
+        <button class="icon-btn" id="notifBtn" title="تنبيه الأوردرات الجديدة">
+          <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.6 5.6 2 6H4c.4-.4 2-2 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        </button>
         <button class="icon-btn" id="refreshBtn" title="تحديث">
           <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         </button>
@@ -285,6 +303,11 @@
     </div>
 
     <div id="ordersView">
+    <div class="livebar">
+      <span><span class="dotl"></span>بيتحدّث لوحده كل 20 ثانية</span>
+      <span id="lastSync">—</span>
+    </div>
+
     <div class="tabs" id="tabs">
       <button class="tab on" data-tab="new">جديد</button>
       <button class="tab" data-tab="active">شغال</button>
@@ -312,6 +335,20 @@
       <button class="btn ghost" id="assignCancel" style="flex:1">إلغاء</button>
       <button class="btn assign" id="assignOk" style="flex:1">تأكيد وتعيين</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= DRIVER ORDERS SHEET ================= -->
+<div class="modal" id="drvOrdersModal">
+  <div class="sheet">
+    <h3 id="doTitle">أوردرات السواق</h3>
+    <p class="h" id="doSub"></p>
+    <div class="tabs" id="doTabs" style="margin-bottom:10px">
+      <button class="tab on" data-dtab="open">شغال معاه</button>
+      <button class="tab" data-dtab="done">سلّمها</button>
+    </div>
+    <div id="doList"></div>
+    <button class="btn ghost" id="doClose" style="width:100%;margin-top:8px">تمام</button>
   </div>
 </div>
 
@@ -499,13 +536,91 @@
   function counts(){
     ['new','active','done'].forEach(function(t){
       rpc('api_office_orders',{p_token:state.token,p_tab:t}).then(function(rows){
-        var n=(rows||[]).length;
-        if(t==='new') $('cNew').textContent=n;
+        rows=rows||[];
+        var n=rows.length;
+        if(t==='new'){
+          $('cNew').textContent=n;
+          onNewCount(n,rows);
+        }
         if(t==='active') $('cActive').textContent=n;
         if(t==='done') $('cDone').textContent=n;
+        if(t==='done'){
+          var d=new Date();
+          $('lastSync').textContent='آخر تحديث '+d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+        }
       }).catch(function(){});
     });
   }
+
+  /* ---------------- تنبيه الأوردر الجديد (صوت + إشعار + عدّاد التاب) ---------------- */
+  var NOTI={last:-1, audio:null, ready:false};
+
+  function setTitle(n){
+    document.title = n>0 ? '('+n+') مكتب مشوار — دليل سمسطا' : 'مكتب مشوار — دليل سمسطا';
+  }
+
+  function ensureAudio(){
+    if(NOTI.audio) return NOTI.audio;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      NOTI.audio=new AC();
+    }catch(e){ NOTI.audio=null; }
+    return NOTI.audio;
+  }
+
+  function beep(times){
+    var ac=ensureAudio();
+    if(!ac) return;
+    try{ if(ac.state==='suspended') ac.resume(); }catch(e){}
+    var n=times||2;
+    for(var i=0;i<n;i++){
+      var t0=ac.currentTime+i*0.42;
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(880,t0);
+      o.frequency.setValueAtTime(1180,t0+0.12);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(0.35,t0+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+0.32);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t0); o.stop(t0+0.34);
+    }
+  }
+
+  function browserNotify(n){
+    try{
+      if(window.Notification && Notification.permission==='granted'){
+        var t = n===1 ? 'أوردر جديد في مكتب مشوار' : (n+' أوردرات جديدة في مكتب مشوار');
+        var nt=new Notification(t,{body:'افتح اللوحة عشان تشوف الأوردر وتحدد سواق', tag:'ds-new-order', renotify:true});
+        nt.onclick=function(){ try{ window.focus(); }catch(e){} nt.close(); };
+      }
+    }catch(e){}
+  }
+
+  function onNewCount(n,rows){
+    setTitle(n);
+    if(NOTI.last>=0 && n>NOTI.last){
+      beep(2);
+      browserNotify(n-NOTI.last);
+      if(state.tab==='new' && state.view==='orders'){ state.orders=rows.slice(); render(); }
+    }
+    NOTI.last=n;
+  }
+
+  $('notifBtn').addEventListener('click',function(){
+    var b=$('notifBtn');
+    ensureAudio(); beep(1);
+    if(window.Notification && Notification.permission!=='granted'){
+      Notification.requestPermission().then(function(p){
+        if(p==='granted'){ b.classList.add('on'); try{ new Notification('التنبيهات شغالة ✅',{body:'هيوصلك صوت وإشعار مع كل أوردر جديد'}); }catch(e){} }
+      });
+    } else {
+      b.classList.add('on');
+      alert('التنبيهات شغالة ✅\nهيوصلك صوت وإشعار مع كل أوردر جديد، وعدّاد على عنوان التاب.');
+    }
+  });
+  if(window.Notification && Notification.permission==='granted') $('notifBtn').classList.add('on');
 
   /* ---------------- actions ---------------- */
   document.addEventListener('click',function(ev){
@@ -523,17 +638,67 @@
   function openAssign(id){
     state.assign=id; state.drvPick=null;
     var o=state.orders.filter(function(x){return x.id===id;})[0]||{};
-    $('assignFor').textContent=o.code?('أوردر '+o.code+' — '+o.customer_name):'';
+    var head=o.code?('أوردر '+o.code+' — '+o.customer_name):'';
+    if(o.driver_name) head+='\nمع السواق دلوقتي: '+o.driver_name;
+    $('assignFor').textContent=head;
+    $('assignFor').style.whiteSpace='pre-line';
     $('assignModal').classList.add('on');
     loadDrivers().then(function(list){
+      state.assignDrivers=list;
       if(!list.length){ $('drvList').innerHTML='<div class="empty" style="box-shadow:none;padding:18px">مفيش سواقين متسجلين</div>'; return; }
-      $('drvList').innerHTML=list.map(function(d){
-        return '<div class="drv" data-drv="'+d.id+'"><span class="av">'+esc((d.name||'؟').trim().charAt(0))+'</span>'+
-               '<span><span class="nm">'+esc(d.name)+'</span><br><span class="ph">'+esc(d.phone||'')+'</span></span>'+
+      $('drvList').innerHTML=list.filter(function(d){return d.is_active;}).map(function(d){
+        var n=d.open_orders||0;
+        var isCur = o.driver_name && o.driver_name===d.name;
+        var tag=isCur
+          ? '<span class="busyTag">معاه الأوردر ده</span>'
+          : (n>0 ? '<span class="busyTag">مشغول · '+n+' أوردر</span>' : '<span class="freeTag">متاح</span>');
+        return '<div class="drv" data-drv="'+d.id+'" data-busy="'+n+'" data-current="'+(isCur?'1':'0')+'" data-name="'+esc(d.name)+'">'+
+               '<span class="av">'+esc((d.name||'؟').trim().charAt(0))+'</span>'+
+               '<span><span class="nm">'+esc(d.name)+tag+'</span><br><span class="ph">'+esc(d.phone||'')+'</span></span>'+
                '<span class="ck"></span></div>';
-      }).join('');
+      }).join('') || '<div class="empty" style="box-shadow:none;padding:18px">مفيش سواقين شغالين — شغّل حد الأول</div>';
     });
   }
+
+  /* ---------- أوردرات سواق ---------- */
+  state.doDriver=null; state.doTab='open';
+  function openDriverOrders(id){
+    var d=state.drivers.filter(function(x){return x.id===id;})[0]||{};
+    state.doDriver=id; state.doTab='open';
+    $('doTitle').textContent='أوردرات '+esc(d.name||'السواق');
+    $('doSub').textContent=d.phone?esc(d.phone):'';
+    [].forEach.call(document.querySelectorAll('#doTabs .tab'),function(t){ t.classList.toggle('on', t.getAttribute('data-dtab')==='open'); });
+    $('drvOrdersModal').classList.add('on');
+    loadDriverOrders();
+  }
+  function loadDriverOrders(){
+    if(!state.doDriver) return;
+    $('doList').innerHTML='<div class="empty" style="box-shadow:none;padding:16px">بيحمّل…</div>';
+    rpc('api_office_driver_orders',{p_token:state.token,p_driver_id:state.doDriver,p_tab:state.doTab})
+      .then(function(rows){
+        rows=Array.isArray(rows)?rows:[];
+        if(!rows.length){
+          $('doList').innerHTML='<div class="empty" style="box-shadow:none;padding:16px">'+
+            (state.doTab==='open'?'مفيش أوردر شغال معاه دلوقتي':'مفيش أوردرات مسلّمة')+'</div>';
+          return;
+        }
+        $('doList').innerHTML=rows.map(function(o){
+          var st=o.status==='done'?'تم التسليم':(o.arrived_at?'استلم الأوردر':'في الطريق');
+          return '<div class="doRow">'+
+            '<span class="c">'+esc(o.code||'—')+'</span>'+
+            '<span class="t">'+esc(o.customer_name)+' · '+st+' · '+timeAgo(o.status==='done'?o.delivered_at:o.assigned_at)+'</span>'+
+            '<span class="m">'+money(o.total)+'</span>'+
+          '</div>';
+        }).join('');
+      })
+      .catch(function(e){ $('doList').innerHTML='<div class="empty" style="box-shadow:none;padding:16px">مش قادر أجيب الأوردرات</div>'; });
+  }
+  $('doTabs').addEventListener('click',function(ev){
+    var t=ev.target.closest('.tab'); if(!t) return;
+    [].forEach.call(document.querySelectorAll('#doTabs .tab'),function(x){x.classList.remove('on');});
+    t.classList.add('on'); state.doTab=t.getAttribute('data-dtab'); loadDriverOrders();
+  });
+  $('doClose').addEventListener('click',function(){ $('drvOrdersModal').classList.remove('on'); });
   document.addEventListener('click',function(ev){
     var d=ev.target.closest('[data-drv]');
     if(!d) return;
@@ -544,9 +709,29 @@
   $('assignCancel').addEventListener('click',function(){ $('assignModal').classList.remove('on'); });
   $('assignOk').addEventListener('click',function(){
     if(!state.drvPick){ alert('اختار سواق الأول'); return; }
+    var el=document.querySelector('.drv[data-drv="'+state.drvPick+'"]');
+    var busy=el?parseInt(el.getAttribute('data-busy')||'0',10):0;
+    var nm=el?el.getAttribute('data-name'):'';
+    var cur=el?el.getAttribute('data-current')==='1':false;
+    var o=state.orders.filter(function(x){return x.id===state.assign;})[0]||{};
+    if(cur){ alert('الأوردر ده مع '+nm+' بالفعل. اختار سواق تاني.'); return; }
+    var msg='';
+    if(o.driver_name) msg+='الأوردر ده مع '+o.driver_name+' دلوقتي، وهيتحوّل لـ '+nm+'.\n';
+    if(busy>0) msg+='⚠ '+nm+' مشغول على '+busy+' أوردر دلوقتي.\nتحب تسندله الأوردر ده كمان؟';
+    if(msg && !confirm(msg)) return;
     var id=state.assign;
     $('assignModal').classList.remove('on');
-    call('api_office_assign',{p_token:state.token,p_order_id:id,p_driver_id:state.drvPick}).then(counts);
+    rpc('api_office_assign',{p_token:state.token,p_order_id:id,p_driver_id:state.drvPick})
+      .then(function(r){
+        if(r&&r.ok===false){ alert('مش قادر أسند الأوردر'); }
+        if(state.view==='drivers') loadAllDrivers();
+        loadOrders(); counts();
+      })
+      .catch(function(e){
+        var m=(e&&e.message)||'مش قادر أسند';
+        try{ var j=JSON.parse(m.replace(/^HTTP \d+: /,'')); if(j&&j.message) m=j.message; }catch(_){}
+        alert(m);
+      });
   });
 
   /* ---------------- tabs / session ---------------- */
@@ -559,14 +744,24 @@
   });
   $('refreshBtn').addEventListener('click',function(){ loadOrders().then(counts); });
 
+  var POLL=null;
   function showApp(){
     $('loginWrap').classList.add('hide');
     $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
     loadOrders().then(counts);
+    if(POLL) clearInterval(POLL);
+    POLL=setInterval(function(){
+      if(!state.token) return;
+      counts();
+      if(state.view==='orders') loadOrders();
+      if(state.view==='drivers') loadAllDrivers();
+    },20000);
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
+    if(POLL){ clearInterval(POLL); POLL=null; }
+    setTitle(0);
     state.token=null;
     $('app').classList.add('hide'); $('loginWrap').classList.remove('hide');
   }
@@ -676,14 +871,20 @@
       var box=$('drvAll');
       if(!state.drivers.length){ box.innerHTML='<div class="empty">مفيش سواقين لسه — اضغط «ضيف سواق جديد»</div>'; return; }
       box.innerHTML=state.drivers.map(function(d){
-        var busy=d.active_orders?('<span class="pill on busy">'+d.active_orders+' أوردر شغال</span>'):'';
+        var n=d.open_orders||0;
+        var status=n>0
+          ? '<span class="pill busy">شغال على <b>'+n+'</b> أوردر</span>'
+          : '<span class="pill free">متاح</span>';
         var badges=(d.must_set_password?'<span class="badge wait">لسه ما فعّلش حسابه</span>':'')+
-                   (d.has_open_code?'<span class="badge code">كود شغال</span>':'');
+                   (d.has_open_code?'<span class="badge code">كود شغال</span>':'')+
+                   (d.done_today?'<span class="badge">سلّم '+d.done_today+' النهاردة</span>':'');
         return '<div class="drvcard '+(d.is_active?'':'off')+'">'+
           '<div><div class="nm">'+esc(d.name)+'</div><div class="ph">'+esc(d.phone)+'</div>'+
+            '<div class="dbadges">'+status+'</div>'+
             (badges?'<div class="dbadges">'+badges+'</div>':'')+'</div>'+
-          '<div class="pact">'+busy+
+          '<div class="pact">'+
             '<span class="pill '+(d.is_active?'on':'off')+'">'+(d.is_active?'نشط':'موقوف')+'</span>'+
+            '<button class="btn sm soft" data-dact="orders" data-id="'+d.id+'">أوردراته'+(n?' ('+n+')':'')+'</button>'+
             '<button class="btn sm soft" data-dact="edit" data-id="'+d.id+'">تعديل</button>'+
             '<button class="btn sm soft" data-dact="code" data-id="'+d.id+'">كود تفعيل</button>'+
             '<button class="btn sm soft" data-dact="toggle" data-id="'+d.id+'">'+(d.is_active?'إيقاف':'تشغيل')+'</button>'+
@@ -696,6 +897,7 @@
     var b=ev.target.closest('[data-dact]'); if(!b) return;
     var id=b.getAttribute('data-id'), act=b.getAttribute('data-dact');
     if(act==='edit'){ openDriver(id); return; }
+    if(act==='orders'){ openDriverOrders(id); return; }
     if(act==='code'){
       var d=state.drivers.filter(function(x){return x.id===id;})[0]||{};
       if(!confirm('نعمل كود تفعيل جديد لـ '+(d.name||'السواق')+'؟ الكود القديم هيتلغي، وباسورده القديم هيقف.')) return;
