@@ -166,7 +166,7 @@ footer{margin-top:2px;text-align:center;font-size:10px;font-weight:700;color:rgb
 body.form-open .chips,body.form-open .cta,body.form-open .soc-title,body.form-open .socials{display:none}
 body.form-open .panel,body.sent-open .sent{display:block}
 body.form-open .wrap,body.sent-open .wrap{overflow:visible}
-body.form-open h1,body.form-open .tag{display:none}
+body.form-open h1,body.form-open .tag,body.sent-open h1,body.sent-open .tag{display:none}
 body.form-open .hero-box{--hs:clamp(96px,28vw,124px)}
 body.form-open .fh{margin-top:0}
 body.form-open .fs{margin:3px 0 10px}
@@ -431,6 +431,10 @@ body.form-open .pill,body.sent-open .pill{display:none}
       <label for="shop">اسم المحل / النشاط <b id="shopOpt">(مطلوب)</b></label>
       <input id="shop" type="text" maxlength="60" placeholder="مثال: صيدلية النور">
     </div>
+    <div class="fld" id="actFld" style="display:none">
+      <label for="activity">النشاط <span style="opacity:.6;font-weight:700">(اختياري)</span></label>
+      <input id="activity" type="text" maxlength="40" placeholder="مثال: كافيه / صيدلية / سوبر ماركت">
+    </div>
     <p class="err" id="err"></p>
     <button class="btn btn-pr btn-submit" type="submit" id="submitBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg>
@@ -498,6 +502,8 @@ body.form-open .pill,body.sent-open .pill{display:none}
   });
   var shopOpt=document.getElementById('shopOpt');
   var shopFld=document.getElementById('shopFld');
+  var actI=document.getElementById('activity');
+  var actFld=document.getElementById('actFld');
   var brandFld=document.getElementById('brandFld');
   var leadType='user';
   function setType(t){
@@ -510,6 +516,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
     }
     if(shopOpt) shopOpt.textContent='(مطلوب)';
     if(shopFld) shopFld.style.display=(leadType==='business')?'':'none';
+    if(actFld) actFld.style.display=(leadType==='business')?'':'none';
     if(brandFld) brandFld.style.display=(leadType==='business')?'none':'';
     var fh=document.getElementById('fh'), fs=document.getElementById('fs');
     if(fh) fh.textContent=(leadType==='business')?'سجّل محلك':'انضم كمختبر';
@@ -541,7 +548,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
       if(known){ brandSel.value=o.brand; brandOther.value=''; } else { brandSel.value='other'; brandOther.value=o.brand; } }
     else { brandSel.value=''; brandOther.value=''; }
     syncBrand();
-    if(o){ nameI.value=o.name||''; phoneI.value=o.phone||''; shopI.value=o.shop||''; }
+    if(o){ nameI.value=o.name||''; phoneI.value=o.phone||''; shopI.value=o.shop||''; if(actI) actI.value=o.activity||''; }
     err.textContent='';
     setTimeout(function(){ var t=(o&&o.name)?phoneI:nameI; try{ t.focus(); }catch(e){} },140);
   }
@@ -604,6 +611,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
     var name=(nameI.value||'').trim().replace(/\s+/g,' ');
     var phone=normPhone(phoneI.value);
     var shop=(leadType==='business')?((shopI.value||'').trim().replace(/\s+/g,' ')):'';
+    var activity=(leadType==='business')?((actI.value||'').trim().replace(/\s+/g,' ')):'';
     nameI.classList.remove('bad'); phoneI.classList.remove('bad');
     if(name.length<2){ err.textContent='اكتب اسمك الأول'; nameI.classList.add('bad'); nameI.focus(); return; }
     if(!/^01[0-9]{9}$/.test(phone)){ err.textContent='اكتب رقم موبايل مصري صحيح (11 رقم يبدأ ب 01)'; phoneI.classList.add('bad'); phoneI.focus(); return; }
@@ -612,7 +620,7 @@ body.form-open .pill,body.sent-open .pill{display:none}
     submitBtn.disabled=true; submitBtn.style.opacity='.7';
     var brand=(leadType!=='business')?((brandSel.value==='other')?((brandOther.value||'').trim().replace(/\s+/g,' ')):(brandSel.value||'')):'';
     LEADS.save({name:name, phone:phone, business_name:shop, lead_type:leadType, device_brand:brand}).then(function(){
-      persist({name:name, phone:phone, shop:shop, brand:brand, type:leadType, ts:Date.now()});
+      persist({name:name, phone:phone, shop:shop, activity:activity, brand:brand, type:leadType, ts:Date.now()});
       submitBtn.disabled=false; submitBtn.style.opacity='';
       showSent(leadType);
     }).catch(function(){
