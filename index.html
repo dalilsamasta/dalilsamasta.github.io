@@ -562,6 +562,11 @@ body.form-open .pill,body.sent-open .pill{display:none}
 
   if(load()) showSent(load().type);
 
+  /* لينك مباشر لتسجيل محل: https://dalilsamasta.github.io/#shop */
+  function hashShop(){ var h=(location.hash||'').toLowerCase(); return (h==='#shop'||h==='#business'||h==='#register'); }
+  if(hashShop()){ showForm(load(),'business'); }
+  window.addEventListener('hashchange',function(){ if(hashShop()) showForm(load(),'business'); });
+
   document.getElementById('joinTester').addEventListener('click',function(){ showForm(load(),'user'); });
   document.getElementById('registerShop').addEventListener('click',function(){ showForm(load(),'business'); });
   document.getElementById('cancelForm').addEventListener('click',function(){ if(load()) showSent(); else showHome(); });
