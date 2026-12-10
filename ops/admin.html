@@ -611,15 +611,22 @@
       '<div class="card"><h3>إشعار جديد</h3>'+
       '<label>العنوان</label><input id="ntTitle" placeholder="مثال: عروض النهاردة">'+
       '<label>النص</label><textarea id="ntBody" placeholder="اكتب نص الإشعار"></textarea>'+
+      '<label>نوع الإشعار</label><select id="ntKind">'+
+        '<option value="broadcast">عام</option>'+
+        '<option value="promo">عرض وخصم</option>'+
+        '<option value="shop">محل جديد</option>'+
+        '<option value="update">تحديث التطبيق</option>'+
+        '<option value="rating">تقييم</option>'+
+      '</select>'+
       '<div style="height:12px"></div>'+
       '<button class="btn primary" id="ntSend">إرسال الإشعار</button>'+
       '<p class="muted" style="margin:8px 2px 0">الإشعار بيتسجل هنا في اللوحة، وهيتابع للأجهزة أول ما تفعّلها.</p></div>'+
       '<div class="card"><h3>الإشعارات المرسلة</h3><div id="ntList"><div class="empty">بيحمّل…</div></div></div>';
     $('ntSend').addEventListener('click',function(){
-      var t=$('ntTitle').value.trim(), b=$('ntBody').value.trim();
+      var t=$('ntTitle').value.trim(), b=$('ntBody').value.trim(), k=$('ntKind').value;
       if(!t||!b){ alert('اكتب العنوان والنص'); return; }
       var btn=$('ntSend'); btn.disabled=true; btn.textContent='بيبعت…';
-      rpc('api_admin_notify_send',{p_token:state.token,p_title:t,p_body:b})
+      rpc('api_admin_notify_send',{p_token:state.token,p_title:t,p_body:b,p_kind:k})
         .then(function(){
           if(!PUSH_FCM_LIVE || typeof window.sendPushToAll!=='function') return null;
           return window.sendPushToAll(t,b).catch(function(){ return null; });
@@ -627,7 +634,7 @@
         .then(function(push){
           if(push && push.ok) toast('اتبعت لـ'+num(push.sent||0)+' جهاز');
           else toast('اتبعت');
-          $('ntTitle').value=''; $('ntBody').value=''; loadNotifList(); loadHome();
+          $('ntTitle').value=''; $('ntBody').value=''; $('ntKind').value='broadcast'; loadNotifList(); loadHome();
         })
         .catch(function(e){ alert(e.message); })
         .then(function(){ btn.disabled=false; btn.textContent='إرسال الإشعار'; });
