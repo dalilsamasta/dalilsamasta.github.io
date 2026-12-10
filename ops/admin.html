@@ -688,15 +688,25 @@
         (rows.length? rows.map(function(r){
           var shop=r.business_name||r.name||'محل';
           var wa='https://wa.me/'+waPhone(r.phone)+'?text='+encodeURIComponent(waMsg(shop));
-          return '<div class="shop"><div class="h">'+
-            '<div class="grow"><div class="nm">'+esc(shop)+'</div>'+
-            '<div class="meta">'+esc(r.name||'')+(r.phone?' · '+esc(r.phone):'')+'</div>'+
-            '<div class="meta">'+new Date(r.created_at).toLocaleString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})+(r.device_brand?' · '+esc(r.device_brand):'')+'</div></div>'+
-            (r.source==='admin-test'?'<span class="pill" style="background:#EEF1F7;color:#6B7488">تجربة</span>':(r.handled_at?'<span class="pill on">تم</span>':'<span class="pill" style="background:#FFF1E2;color:#B4610F">جديد</span>'))+
-          '</div><div class="acts">'+
-            '<a class="btn sm soft" href="'+wa+'" target="_blank" rel="noopener">ابعت واتساب</a>'+
-            ((r.handled_at||r.source==='admin-test')?'':'<button class="btn sm soft" data-done="'+esc(r.id)+'">تم</button>')+
-          '</div></div>';
+          var meta=[esc(r.name||''), r.phone?esc(r.phone):'', new Date(r.created_at).toLocaleString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})].filter(function(x){return x;}).join(' · ');
+          var badge = (r.source==='admin-test')
+            ? '<span class="pill" style="background:#EEF1F7;color:#6B7488">تجربة</span>'
+            : (r.handled_at ? '<span class="pill on">تم</span>' : '<span class="pill" style="background:#FFF1E2;color:#B4610F">جديد</span>');
+          var doneBtn = ((r.handled_at||r.source==='admin-test') ? ''
+            : '<button class="btn sm soft" style="padding:6px 10px;font-size:12px" data-done="'+esc(r.id)+'">تم</button>');
+          return '<div style="padding:10px 2px;border-bottom:1px solid #F1F4F9">'+
+            '<div class="row" style="gap:8px;align-items:center">'+
+              '<div class="grow" style="font-weight:800;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(shop)+'</div>'+
+              badge+
+            '</div>'+
+            '<div class="row" style="gap:8px;align-items:center;margin-top:6px">'+
+              '<div class="grow" style="font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+meta+'</div>'+
+              '<div style="display:flex;gap:6px;flex:0 0 auto">'+
+                '<a class="btn sm soft" style="padding:6px 10px;font-size:12px" href="'+wa+'" target="_blank" rel="noopener">واتساب</a>'+
+                doneBtn+
+              '</div>'+
+            '</div>'+
+          '</div>';
         }).join('') : '<div class="empty">مفيش طلبات محلات لسه</div>')+
         '</div>';
       box.innerHTML=h;
