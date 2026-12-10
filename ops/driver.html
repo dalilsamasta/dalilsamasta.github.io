@@ -48,6 +48,9 @@
   .btn.ok{background:linear-gradient(180deg,#2BC07A,var(--green));color:#fff;box-shadow:0 8px 18px rgba(31,164,99,.25)}
   .btn.arrive{background:#fff;color:var(--navy3);border:1.5px solid #CFE0FA}
   .err{margin:10px 0 0;font-size:12px;font-weight:800;color:var(--red);text-align:center;min-height:16px}
+  .altrow{margin-top:12px;text-align:center}
+  .lnk{background:none;border:0;color:#1B3A6B;font-size:12.5px;font-weight:800;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:6px}
   .demo-tip{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FFF6EC;border:1px solid #F6DCBE;
     font-size:11.5px;font-weight:700;color:#8A5A22;line-height:1.8}
 
@@ -118,15 +121,31 @@
       <input class="i" id="phone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr">
     </div>
     <div class="field">
-      <label class="f" for="pin">الكود</label>
-      <input class="i" id="pin" type="password" inputmode="numeric" placeholder="••••" dir="ltr">
+      <label class="f" for="pwd">الباسورد</label>
+      <input class="i" id="pwd" type="password" autocomplete="current-password" placeholder="••••••" dir="ltr">
     </div>
     <button class="btn primary" type="submit" id="loginBtn">دخول</button>
     <p class="err" id="loginErr"></p>
-    <div class="demo-tip hide" id="demoTip">
-      قاعدة البيانات لسه مش متظبطة، فالصفحة شغالة <b>بوضع تجريبي</b> بأوردرات للعرض.
-      دوس دخول بأي رقم وكود (مثلاً 01000000001 / 1234).
+  </form>
+
+  <form class="login hide" id="enrollForm" autocomplete="off">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
     </div>
+    <h1>فعّل حسابك</h1>
+    <p class="sub">اكتب كود التفعيل اللي المكتب بعتهولك، واختار باسورد ليك</p>
+    <div class="field"><label class="f" for="ephone">رقم التليفون</label>
+      <input class="i" id="ephone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label class="f" for="ecode">كود التفعيل</label>
+      <input class="i" id="ecode" dir="ltr" maxlength="8" placeholder="XXXXXXXX"
+        style="letter-spacing:3px;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace"></div>
+    <div class="field"><label class="f" for="epwd">الباسورد الجديد</label>
+      <input class="i" id="epwd" type="password" dir="ltr" placeholder="6 حروف أو أرقام على الأقل"></div>
+    <div class="field"><label class="f" for="epwd2">الباسورد تاني</label>
+      <input class="i" id="epwd2" type="password" dir="ltr"></div>
+    <button class="btn primary" type="submit" id="enrollBtn">فعّل الحساب</button>
+    <p class="err" id="enrollErr"></p>
+    <div class="altrow"><button type="button" class="lnk" id="backToLogin">رجوع لتسجيل الدخول</button></div>
   </form>
 </div>
 
@@ -150,10 +169,7 @@
   </div>
 
   <div class="main">
-    <div class="banner hide" id="demoBanner">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7h.01"/></svg>
-      <span>وضع تجريبي: دي أوردرات للعرض بس. أول ما النظام يتظبط، هتشوف أوردراتك الحقيقية لوحدك.</span>
-    </div>
+    
 
     <div class="sum">
       <div><b id="cOn">0</b><span>في الطريق</span></div>
@@ -171,7 +187,7 @@
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='smasta_driver_session';
 
-  var state={token:null,name:'',demo:false,orders:[]};
+  var state={token:null,name:'',orders:[]};
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -207,29 +223,7 @@
       });
   }
 
-  function demoOrders(){
-    var now=Date.now();
-    return [
-      {id:'a1',code:'S-1210-4701',status:'on_way',assigned_at:new Date(now-40*60000).toISOString(),
-       customer_name:'سارة إبراهيم',customer_phone:'01055558888',
-       address:'الحي السادس، شارع المدارس، عمارة ٧ — سمسطا',
-       notes:'اتصل قبل الوصول، الدور التالت',
-       delivery_fee:25,total:405,business_name:'مطعم البركة',
-       items:[{name:'وجبة فراخ مشوية',qty:2}]},
-      {id:'a2',code:'S-1210-4688',status:'on_way',assigned_at:new Date(now-12*60000).toISOString(),
-       customer_name:'محمود عبد الله',customer_phone:'01234567890',
-       address:'شارع نجيب محفوظ، عمارة ١٢ — سمسطا',
-       notes:'',delivery_fee:20,total:170,business_name:'أحذية السلام',
-       items:[{name:'صندل جلد',qty:1}]},
-      {id:'a3',code:'S-1210-4655',status:'done',assigned_at:new Date(now-3*3600000).toISOString(),
-       customer_name:'خالد فتحي',customer_phone:'01555557777',address:'شارع المستشفى — سمسطا',
-       notes:'',delivery_fee:20,total:220,business_name:'أحذية السلام',
-       items:[{name:'حذاء كلاسيك',qty:1}]}
-    ];
-  }
-
   function load(){
-    if(state.demo){ state.orders=demoOrders(); render(); return Promise.resolve(); }
     return rpc('api_driver_orders',{p_token:state.token})
       .then(function(rows){ state.orders=Array.isArray(rows)?rows:[]; render(); })
       .catch(fail);
@@ -241,14 +235,6 @@
   }
   function act(fn,id,btn){
     if(btn) btn.disabled=true;
-    if(state.demo){
-      state.orders.forEach(function(o){
-        if(o.id!==id) return;
-        if(fn==='api_driver_arrived') o.arrived_at=new Date().toISOString();
-        if(fn==='api_driver_delivered') o.status='done';
-      });
-      setTimeout(render,150); return Promise.resolve();
-    }
     return rpc(fn,{p_token:state.token,p_order_id:id}).then(load).catch(fail);
   }
 
@@ -317,42 +303,68 @@
   function showApp(){
     $('loginWrap').classList.add('hide'); $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
-    if(state.demo) $('demoBanner').classList.remove('hide');
     load();
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
-    state.token=null; state.demo=false;
+    state.token=null;
     $('app').classList.add('hide'); $('loginWrap').classList.remove('hide');
   }
   $('logoutBtn').addEventListener('click',function(){
-    if(state.token&&!state.demo) rpc('api_logout',{p_token:state.token}).catch(function(){});
+    if(state.token) rpc('api_logout',{p_token:state.token}).catch(function(){});
     logout();
   });
 
+  function onlyForm(id){
+    ['loginForm','enrollForm'].forEach(function(f){ $(f).classList.toggle('hide', f!==id); });
+  }
+  $('backToLogin').addEventListener('click',function(){ onlyForm('loginForm'); });
+  function startSession(r){
+    state.token=r.token; state.name=r.name;
+    try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
+    onlyForm('loginForm');
+    showApp();
+  }
+
   $('loginForm').addEventListener('submit',function(ev){
     ev.preventDefault();
-    var phone=$('phone').value.trim(), pin=$('pin').value.trim();
+    var phone=$('phone').value.trim(), pwd=$('pwd').value;
     $('loginErr').textContent='';
-    if(phone.length<8||pin.length<3){ $('loginErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(phone.length<8||pwd.length<4){ $('loginErr').textContent='اكتب رقم التليفون والباسورد'; return; }
     $('loginBtn').disabled=true; $('loginBtn').textContent='بيدخل…';
-    rpc('api_login',{p_phone:phone,p_pin:pin})
+    rpc('api_login',{p_phone:phone,p_password:pwd})
       .then(function(r){
+        if(r&&r.need_enroll){
+          onlyForm('enrollForm');
+          $('ephone').value=phone; $('ecode').value=''; $('epwd').value=''; $('epwd2').value='';
+          $('enrollErr').textContent='حسابك لسه محتاج كود تفعيل من المكتب';
+          return;
+        }
         if(!r||!r.ok) throw new Error((r&&r.error)||'بيانات الدخول غلط');
         if(r.role!=='driver') throw new Error('الحساب ده مش حساب سواق');
-        state.token=r.token; state.name=r.name; state.demo=false;
-        try{ localStorage.setItem(SKEY,JSON.stringify({t:r.token,n:r.name})); }catch(e){}
-        showApp();
+        startSession(r);
       })
-      .catch(function(e){
-        if(e&&e.code==='no_function'){
-          state.demo=true; state.name='وضع تجريبي';
-          $('demoTip').classList.remove('hide');
-          showApp(); return;
-        }
-        $('loginErr').textContent=(e&&e.message)||'مش قادر أدخل';
-      })
+      .catch(function(e){ $('loginErr').textContent=(e&&e.message)||'مش قادر أدخل'; })
       .then(function(){ $('loginBtn').disabled=false; $('loginBtn').textContent='دخول'; });
+  });
+
+  $('enrollForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var phone=$('ephone').value.trim(), code=$('ecode').value.trim().toUpperCase();
+    var p1=$('epwd').value, p2=$('epwd2').value;
+    $('enrollErr').textContent='';
+    if(phone.length<8||!code){ $('enrollErr').textContent='اكتب رقم التليفون والكود'; return; }
+    if(p1.length<6){ $('enrollErr').textContent='الباسورد 6 حروف أو أرقام على الأقل'; return; }
+    if(p1!==p2){ $('enrollErr').textContent='الباسوردين مش زي بعض'; return; }
+    $('enrollBtn').disabled=true; $('enrollBtn').textContent='بيفعّل…';
+    rpc('api_enroll',{p_phone:phone,p_code:code,p_password:p1})
+      .then(function(r){
+        if(!r||!r.ok) throw new Error((r&&r.error)||'الكود مش صح');
+        if(r.role!=='driver') throw new Error('الحساب ده مش حساب سواق');
+        startSession(r);
+      })
+      .catch(function(e){ $('enrollErr').textContent=(e&&e.message)||'مش قادر أفعّل'; })
+      .then(function(){ $('enrollBtn').disabled=false; $('enrollBtn').textContent='فعّل الحساب'; });
   });
 
   (function(){
@@ -361,10 +373,6 @@
     if(saved&&saved.t){
       state.token=saved.t; state.name=saved.n||'';
       rpc('api_driver_orders',{p_token:state.token}).then(function(){ showApp(); }).catch(function(){ logout(); });
-    } else {
-      rpc('api_login',{p_phone:'0',p_pin:'0'}).then(function(){}).catch(function(e){
-        if(e&&e.code==='no_function') $('demoTip').classList.remove('hide');
-      });
     }
   })();
 })();
