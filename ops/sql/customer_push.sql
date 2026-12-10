@@ -129,7 +129,7 @@ begin
 
   begin
     insert into public.notifications(title,body,is_active,created_by,device_id,order_id,order_code,kind,push_sent,push_error)
-    values (v_title, v_body, true, 'order:' || coalesce(NEW.status,''), v_dev, NEW.id, NEW.code, 'order_status',
+    values (v_title, v_body, true, 'order:' || coalesce(NEW.status,''), v_dev, NEW.id, NEW.code, 'order',
             (v_dev is not null), case when v_dev is null then 'no_device' else null end)
     returning id into v_nid;
   exception when others then
@@ -145,7 +145,7 @@ begin
     perform net.http_post(
       url := 'https://gqpaeycopasvkyqziivt.supabase.co/functions/v1/push-fcm',
       body := jsonb_build_object('title', v_title, 'body', v_body, 'device_id', v_dev,
-                                 'data', jsonb_build_object('order_id', NEW.id::text, 'code', coalesce(NEW.code,''), 'type','order_status')),
+                                 'data', jsonb_build_object('order_id', NEW.id::text, 'code', coalesce(NEW.code,''), 'type','order')),
       headers := hdrs, timeout_milliseconds := 5000);
   exception when others then
     update public.notifications set push_sent=false, push_error=sqlerrm where id = v_nid;
