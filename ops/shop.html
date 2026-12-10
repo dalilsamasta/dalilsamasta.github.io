@@ -208,6 +208,19 @@
   .publink a{color:#1E4C9A;direction:ltr;word-break:break-all;text-decoration:none}
   .sect{font-size:12px;font-weight:900;color:#41506B;margin:2px 0 9px;display:flex;align-items:center;gap:7px}
   .sect:before{content:'';width:4px;height:15px;border-radius:3px;background:var(--orange)}
+  .offer{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 13px;margin-bottom:9px;border:1.5px solid #EDF1F8}
+  .offer .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .offer .ot{font-size:13px;font-weight:900;color:var(--navy)}
+  .offer .od{font-size:11.5px;font-weight:700;color:#5B6B87;margin-top:5px;line-height:1.8}
+  .offer .oimg{width:100%;height:118px;object-fit:cover;border-radius:12px;margin-top:8px;background:#EEF3FB}
+  .offer .note{background:#FDECEC;border:1px solid #F7C9CA;color:#B03034;border-radius:10px;padding:7px 10px;font-size:11.5px;font-weight:800;margin-top:8px}
+  .offer .oa{display:flex;gap:6px;margin-top:9px}
+  .offer .when{font-size:10.5px;font-weight:700;color:#94A1B8;margin-inline-start:auto}
+  .statebar{display:flex;gap:8px;background:#fff;border-radius:14px;padding:8px;box-shadow:var(--sh);margin-bottom:12px}
+  .stbtn{flex:1;border:0;background:#F2F5FB;color:#5B6B87;border-radius:10px;padding:9px 0;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit}
+  .stbtn.on[data-state="open"]{background:#EAF8F0;color:#12764A}
+  .stbtn.on[data-state="busy"]{background:#FFF6EC;color:#8A5A22}
+  .stbtn.on[data-state="closed"]{background:#FDECEC;color:#B03034}
 </style>
 </head>
 
@@ -286,10 +299,17 @@
       <div class="stat s3"><b id="cDone">0</b><span>خلص النهاردة</span></div>
     </div>
 
+    <div class="statebar" id="stateBar">
+      <button class="stbtn on" data-state="open">مفتوح</button>
+      <button class="stbtn" data-state="busy">مشغول</button>
+      <button class="stbtn" data-state="closed">مقفول</button>
+    </div>
+
     <div class="tabs" id="tabs">
       <button class="tab on" data-view="orders">الأوردرات</button>
       <button class="tab" data-view="products">المنتجات</button>
       <button class="tab" data-view="ratings">التقييمات</button>
+      <button class="tab" data-view="offers">العروض</button>
       <button class="tab" data-view="info">بيانات المحل</button>
     </div>
 
@@ -317,6 +337,11 @@
         </div>
       </div>
       <div id="rList"></div>
+    </div>
+
+    <div id="offersView" class="hide">
+      <button class="btn primary" id="addOfferBtn" style="margin-bottom:12px">+ اعمل عرض جديد</button>
+      <div id="offerList"></div>
     </div>
 
     <div id="infoView" class="hide">
@@ -398,12 +423,45 @@
   </div>
 </div>
 
+<!-- ================= OFFER SHEET ================= -->
+<div class="modal" id="offerModal">
+  <div class="sheet">
+    <h3 id="offerTitleH">عرض جديد</h3>
+    <p class="h">العرض بيتبعت للإدارة للمراجعة، وبيظهر في البنرات بعد الموافقة</p>
+    <div class="fld"><label class="lbl" for="oTitle">عنوان العرض</label><input class="i" id="oTitle" placeholder="مثلاً: خصم 20% على كل الأحذية"></div>
+    <div class="fld"><label class="lbl" for="oDesc">تفاصيل العرض (اختياري)</label><textarea class="i" id="oDesc"></textarea></div>
+    <div class="two">
+      <div class="fld"><label class="lbl" for="oDisc">نسبة الخصم % (اختياري)</label><input class="i" id="oDisc" inputmode="numeric" dir="ltr" placeholder="20"></div>
+      <div class="fld"><label class="lbl" for="oStart">من تاريخ (اختياري)</label><input class="i" id="oStart" type="date" dir="ltr"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label class="lbl" for="oEnd">لـ تاريخ (اختياري)</label><input class="i" id="oEnd" type="date" dir="ltr"></div>
+      <div class="fld"></div>
+    </div>
+    <div class="fld">
+      <label class="lbl">صورة العرض (مطلوبة)</label>
+      <div class="imgbox">
+        <img id="oImgPrev" class="hide" alt="">
+        <span class="ph" id="oImgPh"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17.5 4.6-4.2 3.2 2.9 3-2.6 4.2 3.9"/></svg></span>
+        <div style="flex:1"><div class="txt">صورة العرض بتظهر في البنر</div></div>
+        <label class="filebtn" for="oImgFile">اختار صورة</label>
+        <input type="file" id="oImgFile" accept="image/*" class="hide">
+      </div>
+    </div>
+    <div class="sheet row2">
+      <button class="btn ghost" id="offerCancel" style="flex:1">إلغاء</button>
+      <button class="btn primary" id="offerSave" style="flex:1">إرسال للإدارة</button>
+    </div>
+    <p class="err" id="offerErr"></p>
+  </div>
+</div>
+
 <script>
 (function(){
   var API='https://gqpaeycopasvkyqziivt.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
   var SKEY='ds_shop_session';
-  var state={token:null,name:'',bizName:'',view:'orders',tab:'new',orders:[],products:[],ratings:null,b:null,editing:null,logoFile:null,prodFile:null};
+  var state={token:null,name:'',bizName:'',view:'orders',tab:'new',orders:[],products:[],ratings:null,offers:[],b:null,editing:null,logoFile:null,prodFile:null,offerFile:null,offerEditing:null};
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -540,6 +598,7 @@
         '<div class="pact">'+
           '<button class="btn sm soft" data-pact="edit" data-id="'+p.id+'">تعديل</button>'+
           '<button class="btn sm soft" data-pact="toggle" data-id="'+p.id+'">'+(p.is_active?'إخفاء':'إظهار')+'</button>'+
+          '<button class="btn sm soft" data-pact="del" data-id="'+p.id+'">مسح</button>'+
         '</div></div>';
     }).join('');
   }
@@ -559,6 +618,7 @@
       $('bAddr').value=state.b.address||'';
       $('bHours').value=state.b.opening_hours||'';
       setLogoPreview(state.b.image_url);
+      paintState(state.b.open_state);
       $('bSlug').value=state.b.slug||'';
       setPubLink(state.b.slug);
       if(state.b.name){ $('brandName').innerHTML=esc(state.b.name)+'<small>دليل سمسطا</small>'; }
@@ -592,6 +652,97 @@
     });
   }
 
+  function paintState(s){
+    [].forEach.call(document.querySelectorAll('.stbtn'),function(b){
+      b.classList.toggle('on', b.getAttribute('data-state')===(s||'open'));
+    });
+  }
+  $('stateBar').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-state]'); if(!b) return;
+    var s=b.getAttribute('data-state');
+    rpc('api_shop_business_set_state',{p_token:state.token,p_state:s})
+      .then(function(r){ if(r&&r.ok){ if(state.b) state.b.open_state=r.open_state; paintState(r.open_state); } })
+      .catch(fail);
+  });
+
+  /* ---------- offers ---------- */
+  var OFFCH={pending:['مستني المراجعة','new'],accepted:['مقبول وظاهر في البنرات','done'],rejected:['مرفوض','rejected']};
+  function renderOffers(){
+    var box=$('offerList');
+    if(!state.offers.length){ box.innerHTML='<div class="empty">مفيش عروض لسه — اعمل عرض وابعته للإدارة</div>'; return; }
+    box.innerHTML=state.offers.map(function(o){
+      var c=OFFCH[o.status]||['—',''];
+      var acts='';
+      if(o.status==='pending'){
+        acts='<div class="oa"><button class="btn sm soft" data-oact="edit" data-id="'+o.id+'">تعديل</button>'+
+             '<button class="btn sm soft" data-oact="del" data-id="'+o.id+'">مسح</button></div>';
+      }
+      return '<div class="offer">'+
+        '<div class="oh"><span class="ot">'+esc(o.title)+'</span>'+
+          '<span class="chip '+c[1]+'">'+c[0]+'</span>'+
+          '<span class="when">'+timeAgo(o.created_at)+'</span></div>'+
+        (o.description?'<div class="od">'+esc(o.description)+'</div>':'')+
+        (o.discount_percent?'<div class="od">خصم '+o.discount_percent+'%</div>':'')+
+        (o.image_url?'<img class="oimg" src="'+esc(o.image_url)+'" alt="">':'')+
+        (o.status==='rejected'&&o.admin_note?'<div class="note">ملاحظة الإدارة: '+esc(o.admin_note)+'</div>':'')+
+        acts+'</div>';
+    }).join('');
+  }
+  function loadOffers(){
+    return rpc('api_shop_offers',{p_token:state.token})
+      .then(function(rows){ state.offers=Array.isArray(rows)?rows:[]; renderOffers(); });
+  }
+  function openOffer(id){
+    state.offerEditing=id||null; state.offerFile=null;
+    var o=id?state.offers.filter(function(x){return x.id===id;})[0]:null;
+    $('offerTitleH').textContent=id?'تعديل العرض':'عرض جديد';
+    $('oTitle').value=o?o.title:'';
+    $('oDesc').value=o&&o.description?o.description:'';
+    $('oDisc').value=o&&o.discount_percent?o.discount_percent:'';
+    $('oStart').value=o&&o.start_date?String(o.start_date).slice(0,10):'';
+    $('oEnd').value=o&&o.end_date?String(o.end_date).slice(0,10):'';
+    try{ $('oImgFile').value=''; }catch(e){}
+    if(o&&o.image_url){ $('oImgPrev').src=o.image_url; $('oImgPrev').classList.remove('hide'); $('oImgPh').classList.add('hide'); }
+    else { $('oImgPrev').classList.add('hide'); $('oImgPh').classList.remove('hide'); }
+    $('offerErr').textContent='';
+    $('offerModal').classList.add('on');
+  }
+  bindFile('oImgFile','oImgPrev','oImgPh',function(f){ state.offerFile=f; });
+  $('addOfferBtn').addEventListener('click',function(){ openOffer(null); });
+  $('offerCancel').addEventListener('click',function(){ $('offerModal').classList.remove('on'); });
+  $('offerList').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-oact]'); if(!b) return;
+    var id=b.getAttribute('data-id'), act=b.getAttribute('data-oact');
+    if(act==='edit'){ openOffer(id); return; }
+    if(act==='del'){
+      if(!confirm('متأكد إنك عايز تمسح العرض؟')) return;
+      rpc('api_shop_offer_delete',{p_token:state.token,p_id:id}).then(loadOffers).catch(fail);
+    }
+  });
+  $('offerSave').addEventListener('click',function(){
+    var title=$('oTitle').value.trim();
+    var disc=$('oDisc').value.trim();
+    if(!title){ $('offerErr').textContent='اكتب عنوان العرض'; return; }
+    var o=state.offerEditing?state.offers.filter(function(x){return x.id===state.offerEditing;})[0]:null;
+    if(!state.offerFile && !(o&&o.image_url)){ $('offerErr').textContent='اختار صورة للعرض'; return; }
+    $('offerSave').disabled=true; $('offerErr').textContent='';
+    var up=state.offerFile?uploadImage(state.offerFile,'offers'):Promise.resolve(null);
+    up.then(function(url){
+      var img=url||(o?o.image_url:null);
+      return rpc('api_shop_offer_save',{p_token:state.token,p_id:state.offerEditing,p_title:title,
+        p_description:$('oDesc').value.trim()||null,p_image_url:img,
+        p_discount:disc?parseInt(disc,10):null,
+        p_start:$('oStart').value||null,p_end:$('oEnd').value||null});
+    })
+      .then(function(r){
+        $('offerSave').disabled=false;
+        if(!r||!r.ok){ $('offerErr').textContent='مش قادر أبعت العرض'; return; }
+        state.offerFile=null;
+        $('offerModal').classList.remove('on'); loadOffers();
+      })
+      .catch(function(e){ $('offerSave').disabled=false; $('offerErr').textContent=(e&&e.message)||'مش قادر أبعت العرض'; });
+  });
+
   var ICON={
     user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.4 7.5-5.4S18.6 16.4 19.5 20"/></svg>',
     phone:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>',
@@ -605,10 +756,12 @@
     $('ordersView').classList.toggle('hide',v!=='orders');
     $('productsView').classList.toggle('hide',v!=='products');
     $('ratingsView').classList.toggle('hide',v!=='ratings');
+    $('offersView').classList.toggle('hide',v!=='offers');
     $('infoView').classList.toggle('hide',v!=='info');
     if(v==='orders'){ loadOrders(); loadCounts(); }
     if(v==='products'){ loadProducts(); }
     if(v==='ratings'){ loadRatings().catch(fail); }
+    if(v==='offers'){ loadOffers().catch(fail); }
     if(v==='info'){ loadBiz(); }
   }
 
@@ -623,6 +776,7 @@
     $('loginWrap').classList.add('hide'); $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
     setView('orders');
+    loadBiz().catch(function(){});
   }
   function logout(){
     try{ localStorage.removeItem(SKEY); }catch(e){}
@@ -653,6 +807,11 @@
     var b=ev.target.closest('[data-pact]'); if(!b) return;
     var id=b.getAttribute('data-id'), act=b.getAttribute('data-pact');
     if(act==='edit'){ openProd(id); return; }
+    if(act==='del'){
+      if(!confirm('متأكد إنك عايز تمسح المنتج؟')) return;
+      rpc('api_shop_product_delete',{p_token:state.token,p_id:id}).then(loadProducts).catch(fail);
+      return;
+    }
     rpc('api_shop_product_toggle',{p_token:state.token,p_id:id}).then(loadProducts).catch(fail);
   });
 
@@ -749,6 +908,7 @@
     if(state.view==='orders'){ loadOrders().catch(fail); loadCounts().catch(fail); }
     if(state.view==='products') loadProducts().catch(fail);
     if(state.view==='ratings') loadRatings().catch(fail);
+    if(state.view==='offers') loadOffers().catch(fail);
     if(state.view==='info') loadBiz().catch(fail);
   });
   $('logoutBtn').addEventListener('click',function(){
