@@ -837,9 +837,9 @@
       var h='<div class="card"><h3>عروض مستنية موافقة ('+num(pend.length)+')</h3>'+
         '<p class="muted" style="margin:0 0 10px;font-size:12px">لو قبلت العرض بيتضاف بنر فعال على طول، ولو رفضت بيرجع للمحل ومعاه سبب الرفض</p>'+
         (pend.length?pend.map(function(o){
-          return offerCard(o,'<div class="row wrap" style="margin-top:9px">'+
-            '<button class="btn sm primary" data-oact="accept" data-id="'+o.id+'">قبول واعمله بنر</button>'+
-            '<button class="btn sm danger" data-oact="reject" data-id="'+o.id+'">رفض</button></div>');
+          return offerCard(o,'<div class="row" style="margin-top:9px;gap:8px;justify-content:flex-start">'+
+            '<button class="btn sm primary" style="flex:0 0 auto;min-width:150px" data-oact="accept" data-id="'+o.id+'">قبول واعمله بنر</button>'+
+            '<button class="btn sm danger" style="flex:0 0 auto;min-width:90px" data-oact="reject" data-id="'+o.id+'">رفض</button></div>');
         }).join(''):'<div class="empty">مفيش عروض مستنية</div>')+'</div>'+
         '<div class="card" style="margin-top:12px"><h3>عروض اتقررت</h3>'+
         (done.length?done.map(function(o){ return offerCard(o); }).join(''):'<div class="empty">مفيش</div>')+'</div>';
