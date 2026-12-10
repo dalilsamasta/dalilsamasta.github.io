@@ -9,6 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="/ops/manifest-driver.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السواق">
 <style>
   :root{
     --navy:#14224A; --navy2:#0E1A3C; --navy3:#1B3A6B;
@@ -487,6 +491,9 @@
     }
   })();
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('/ops/sw.js',{scope:'/ops/'}).catch(function(){}); }); }
 </script>
 </body>
 </html>
