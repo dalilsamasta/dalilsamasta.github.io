@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1A3C">
+<title>دليل سمسطا — صفحة المحل</title>
+<meta name="description" content="بيانات ومنتجات وتقييمات المحلات على دليل سمسطا">
+<meta property="og:type" content="website">
+<meta property="og:title" content="دليل سمسطا — صفحة المحل">
+<meta property="og:description" content="شوف بيانات المحل والمنتجات والتقييمات وحمّل تطبيق دليل سمسطا">
+<meta property="og:image" content="https://dalilsamasta.github.io/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14224A; --navy2:#0E1A3C; --navy3:#1B3A6B;
+    --orange:#F5822A; --orange2:#FFA45C;
+    --bg:#F2F5FB; --card:#fff; --ink:#0E1A33; --muted:#61708C; --line:#E4EAF4;
+    --green:#1FA463; --red:#E5484D; --amber:#E9A23B;
+    --sh:0 8px 24px rgba(14,26,51,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);
+       -webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit}
+  .hide{display:none!important}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px 90px}
+
+  .hero{background:radial-gradient(120% 90% at 85% 0%,#1E3B6E 0%,rgba(30,59,110,0) 55%),linear-gradient(165deg,#1B3A6B,#14224A 55%,#0E1A3C);
+    color:#fff;padding:calc(env(safe-area-inset-top,0px) + 26px) 16px 66px}
+  .hero .in{max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:flex-start}
+  .logo{width:82px;height:82px;border-radius:20px;object-fit:cover;background:rgba(255,255,255,.12);
+    border:1.5px solid rgba(255,255,255,.22);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .logo.ph svg{width:36px;height:36px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{margin:0;font-size:21px;font-weight:900;line-height:1.35}
+  .hero .meta{font-size:12px;font-weight:700;color:rgba(255,255,255,.62);margin-top:4px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .bdg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+  .bdg.open{background:rgba(31,164,99,.22);border-color:rgba(31,164,99,.45);color:#B7F0D0}
+  .bdg.busy{background:rgba(233,162,59,.22);border-color:rgba(233,162,59,.45);color:#FFE0B4}
+  .bdg.closed{background:rgba(229,72,77,.22);border-color:rgba(229,72,77,.45);color:#FFC9CA}
+
+  .sheet{background:var(--bg);border-radius:22px 22px 0 0;margin-top:-46px;padding-top:14px;position:relative}
+  .card{background:var(--card);border-radius:17px;box-shadow:var(--sh);border:1.5px solid #EDF1F8;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:7px}
+  .card h2:before{content:'';width:4px;height:15px;border-radius:3px;background:var(--orange)}
+  .kv{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:700;color:#2C3A55;line-height:1.85}
+  .kv+.kv{margin-top:6px}
+  .kv svg{width:16px;height:16px;flex:0 0 auto;margin-top:4px;stroke:#8A98B0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .kv a{color:var(--navy3);text-decoration:none;direction:ltr}
+  .desc{font-size:13px;font-weight:600;color:#41506B;line-height:1.95;margin:0;white-space:pre-line}
+
+  .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:70px;border-radius:15px;
+    background:#fff;box-shadow:var(--sh);border:1.5px solid #EDF1F8;text-decoration:none;font-size:11.5px;font-weight:900;color:var(--navy)}
+  .act svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .act.wa{background:#25D366;border-color:#1EB457;color:#fff}
+  .act.call{background:var(--navy3);border-color:#16305A;color:#fff}
+
+  .prods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .prod{background:#fff;border-radius:15px;border:1.5px solid #EDF1F8;box-shadow:var(--sh);overflow:hidden}
+  .prod img{width:100%;height:118px;object-fit:cover;background:#EEF3FB;display:block}
+  .prod .ph{width:100%;height:118px;background:#EEF3FB;display:flex;align-items:center;justify-content:center}
+  .prod .ph svg{width:30px;height:30px;stroke:#C3CDE0;fill:none;stroke-width:1.7}
+  .prod .b{padding:9px 11px}
+  .prod .n{font-size:12.5px;font-weight:900;color:var(--navy);line-height:1.5}
+  .prod .p{font-size:12px;font-weight:800;color:var(--orange);margin-top:3px}
+  .prod .d{font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;line-height:1.6}
+  .closed .prods{opacity:.45;filter:grayscale(.35)}
+  .closed .prods .prod{position:relative}
+
+  .ratebox{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .ratebox .big{font-size:34px;font-weight:900;line-height:1;color:var(--navy)}
+  .ratebox .big small{font-size:12px;font-weight:800;color:var(--muted)}
+  .stars{display:flex;gap:2px;margin-top:5px}
+  .stars svg{width:15px;height:15px;fill:#DDE3EE}
+  .stars svg.on{fill:var(--orange)}
+  .rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F1F4F9}
+  .rrow .when{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:#94A1B8}
+
+  .note{background:#FFF6EC;border:1.5px solid #F6DCBE;color:#8A5A22;border-radius:14px;padding:11px 13px;
+    font-size:12.5px;font-weight:800;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.8}
+  .note svg{width:17px;height:17px;flex:0 0 auto;margin-top:3px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .note.closed{background:#FDECEC;border-color:#F7C9CA;color:#B03034}
+
+  .appcta{position:fixed;inset-inline:0;bottom:0;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);
+    background:linear-gradient(180deg,rgba(242,245,251,0),#F2F5FB 35%);z-index:30}
+  .appcta a{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:15px;
+    background:linear-gradient(180deg,var(--orange2),var(--orange));color:#2A1405;text-decoration:none;
+    font-size:14px;font-weight:900;box-shadow:0 10px 24px rgba(245,130,42,.34)}
+  .appcta svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  .state{text-align:center;padding:70px 22px;color:var(--muted);font-weight:800;font-size:13.5px;line-height:2}
+  .state svg{width:44px;height:44px;stroke:#C3CDE0;fill:none;stroke-width:1.7;display:block;margin:0 auto 12px}
+  .brandline{text-align:center;font-size:11px;font-weight:800;color:#94A1B8;padding:6px 0 10px}
+  .brandline a{color:var(--navy3);text-decoration:none}
+  @media (min-width:620px){
+    .prods{grid-template-columns:1fr 1fr 1fr}
+    .hero h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading" class="state">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5l3 1.8"/></svg>
+  بيحمّل بيانات المحل…
+</div>
+
+<div id="app" class="hide">
+  <div class="hero">
+    <div class="in">
+      <div id="logoBox"></div>
+      <div style="flex:1;min-width:0">
+        <h1 id="bName">—</h1>
+        <div class="meta" id="bMeta"></div>
+        <div class="badges" id="bBadges"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="wrap" id="content">
+      <div id="stateNote"></div>
+
+      <div class="acts">
+        <a class="act wa" id="waBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.8 8.4c.3-.1.6 0 .8.3l.7 1.2c.1.2.1.4 0 .6l-.5.6c.6 1.2 1.6 2.1 2.8 2.7l.6-.5c.2-.1.4-.1.6 0l1.2.7c.3.2.4.5.3.8-.2.7-.9 1.3-1.7 1.3-2.8 0-5.2-2.4-5.2-5.2 0-.8.6-1.5 1.3-1.7z"/></svg>
+          واتساب
+        </a>
+        <a class="act call" id="callBtn" href="#">
+          <svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>
+          اتصل
+        </a>
+        <a class="act" id="dirBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          اتجاهات
+        </a>
+      </div>
+
+      <div class="card" id="infoCard">
+        <h2>بيانات المحل</h2>
+        <div id="infoRows"></div>
+      </div>
+
+      <div class="card" id="descCard">
+        <h2>عن المحل</h2>
+        <p class="desc" id="bDesc"></p>
+      </div>
+
+      <div class="card">
+        <h2>المنتجات</h2>
+        <div class="prods" id="prods"></div>
+        <div id="prodsEmpty" class="hide" style="font-size:12.5px;font-weight:700;color:var(--muted)">مفيش منتجات مضافة لسه</div>
+      </div>
+
+      <div class="card">
+        <h2>التقييمات</h2>
+        <div class="ratebox">
+          <div class="big" id="rAvg">—<small>/5</small></div>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted)" id="rCount">مفيش تقييمات لسه</div>
+            <div id="rStars"></div>
+          </div>
+        </div>
+        <div id="rList"></div>
+      </div>
+
+      <div class="brandline">صفحة المحل على <a href="https://dalilsamasta.github.io/">دليل سمسطا</a></div>
+    </div>
+  </div>
+
+  <div class="appcta">
+    <a href="https://dalilsamasta.github.io/download/" id="appDl">
+      <svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
+      حمّل تطبيق دليل سمسطا
+    </a>
+  </div>
+</div>
+
+<div id="notfound" class="state hide">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7h.01"/></svg>
+  <span id="nfText">المحل مش موجود</span>
+  <div style="margin-top:14px"><a href="https://dalilsamasta.github.io/" style="color:var(--navy3);font-weight:900">رجوع لدليل سمسطا</a></div>
+</div>
+
+<script>
+(function(){
+  var API='https://gqpaeycopasvkyqziivt.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  var $=function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function money(n){ return (n==null||n==='')?'—':Number(n).toLocaleString('en-US')+' ج.م'; }
+  function digits(p){ return String(p||'').replace(/\D/g,''); }
+  function waNum(p){
+    var d=digits(p);
+    if(d.indexOf('00')===0) d=d.slice(2);
+    if(d.indexOf('20')===0) return d;
+    if(d.charAt(0)==='0') return '20'+d.slice(1);
+    return d;
+  }
+  function starRow(n){
+    var out='';
+    for(var i=1;i<=5;i++){
+      out+='<svg viewBox="0 0 24 24" class="'+(i<=n?'on':'')+'"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>';
+    }
+    return '<div class="stars">'+out+'</div>';
+  }
+  function ago(iso){
+    if(!iso) return '';
+    var m=Math.floor((Date.now()-new Date(iso).getTime())/60000);
+    if(m<1) return 'دلوقتي';
+    if(m<60) return 'من '+m+' دقيقة';
+    var h=Math.floor(m/60);
+    if(h<24) return 'من '+h+' ساعة';
+    return new Date(iso).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
+  }
+  function getSlug(){
+    var q=new URLSearchParams(location.search);
+    var b=q.get('b')||q.get('slug');
+    if(b) return b.trim();
+    var m=location.pathname.match(/\/s\/([^\/]+)\/?$/);
+    return m?decodeURIComponent(m[1]):'';
+  }
+  var ICON={
+    pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3.2 2"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>',
+    tag:'<svg viewBox="0 0 24 24"><path d="M4 12.5 12.5 4H20v7.5L11.5 20z"/><circle cx="16.5" cy="7.5" r="1.4"/></svg>',
+    shop:'<svg viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5"/><path d="M6 10v9h12v-9"/></svg>',
+    alert:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7h.01"/></svg>'
+  };
+
+  var slug=getSlug();
+  if(!slug){ showNotFound('اللينك ناقص — افتح صفحة المحل من لينكها الصح'); return; }
+
+  fetch(API+'/rest/v1/rpc/api_public_business',{
+    method:'POST',
+    headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_slug:slug})
+  }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
+    return r.json();
+  }).then(function(b){
+    if(!b || !b.name){ showNotFound('مفيش محل باللينك ده'); return; }
+    render(b);
+  }).catch(function(e){
+    showNotFound('مش قادر أجيب بيانات المحل دلوقتي'+(e&&e.message?' — '+e.message:''));
+  });
+
+  function showNotFound(msg){
+    $('loading').classList.add('hide');
+    $('app').classList.add('hide');
+    $('nfText').textContent=msg||'المحل مش موجود';
+    $('notfound').classList.remove('hide');
+  }
+
+  function render(b){
+    document.title=b.name+' — دليل سمسطا';
+    var ogt=document.querySelector('meta[property="og:title"]');
+    if(ogt) ogt.setAttribute('content',b.name+' — دليل سمسطا');
+    var ogd=document.querySelector('meta[name="description"]');
+    if(ogd && b.description) ogd.setAttribute('content',String(b.description).slice(0,150));
+    var ogi=document.querySelector('meta[property="og:image"]');
+    if(ogi && b.image_url) ogi.setAttribute('content',b.image_url);
+
+    $('bName').textContent=b.name;
+    var meta=[b.category,b.area].filter(Boolean).join(' · ');
+    $('bMeta').textContent=meta;
+
+    if(b.image_url){
+      $('logoBox').innerHTML='<img class="logo" src="'+esc(b.image_url)+'" alt="">';
+    } else {
+      $('logoBox').innerHTML='<div class="logo ph">'+ICON.shop+'</div>';
+    }
+
+    var st=b.open_state||'open';
+    var stTxt=st==='closed'?'مقفول دلوقتي':(st==='busy'?'مشغول دلوقتي':'مفتوح');
+    var stCls=st==='closed'?'closed':(st==='busy'?'busy':'open');
+    var badges='<span class="bdg '+stCls+'">'+stTxt+'</span>';
+    if(b.is_verified) badges+='<span class="bdg">موثّق</span>';
+    if(b.has_delivery) badges+='<span class="bdg">فيه توصيل</span>';
+    $('bBadges').innerHTML=badges;
+
+    if(st==='closed'){
+      $('content').classList.add('closed');
+      $('stateNote').innerHTML='<div class="note closed">'+ICON.alert+'<span>المحل مقفول دلوقتي، جرّب تاني بعدين.</span></div>';
+    } else if(st==='busy'){
+      $('stateNote').innerHTML='<div class="note">'+ICON.alert+'<span>مشغول دلوقتي، الطلب ممكن يتأخر شوية.</span></div>';
+    }
+
+    var rows='';
+    if(b.address) rows+='<div class="kv">'+ICON.pin+'<span>'+esc(b.address)+'</span></div>';
+    if(b.opening_hours) rows+='<div class="kv">'+ICON.clock+'<span>'+esc(b.opening_hours)+'</span></div>';
+    if(b.phone) rows+='<div class="kv">'+ICON.phone+'<a href="tel:'+esc(digits(b.phone))+'">'+esc(b.phone)+'</a></div>';
+    if(meta) rows+='<div class="kv">'+ICON.tag+'<span>'+esc(meta)+'</span></div>';
+    $('infoRows').innerHTML=rows||'<div class="kv">'+ICON.shop+'<span>مفيش بيانات مضافة لسه</span></div>';
+    if(!rows) $('infoCard').classList.add('hide');
+
+    if(b.description){ $('bDesc').textContent=b.description; } else { $('descCard').classList.add('hide'); }
+
+    var wa=waNum(b.whatsapp||b.phone);
+    if(wa){
+      $('waBtn').href='https://wa.me/'+wa+'?text='+encodeURIComponent('السلام عليكم، جاي من دليل سمسطا — عايز أستفسر عن '+b.name);
+    } else { $('waBtn').classList.add('hide'); }
+    if(b.phone){ $('callBtn').href='tel:'+digits(b.phone); } else { $('callBtn').classList.add('hide'); }
+    if(b.lat!=null && b.lon!=null){
+      $('dirBtn').href='https://www.google.com/maps/search/?api=1&query='+b.lat+','+b.lon;
+    } else if(b.address){
+      $('dirBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.address+' سمسطا');
+    } else { $('dirBtn').classList.add('hide'); }
+
+    var prods=Array.isArray(b.products)?b.products:[];
+    if(prods.length){
+      $('prods').innerHTML=prods.map(function(p){
+        return '<div class="prod">'+
+          (p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'<div class="ph">'+ICON.shop+'</div>')+
+          '<div class="b"><div class="n">'+esc(p.name)+'</div>'+
+          '<div class="p">'+money(p.price)+'</div>'+
+          (p.description?'<div class="d">'+esc(p.description)+'</div>':'')+
+          '</div></div>';
+      }).join('');
+    } else {
+      $('prods').classList.add('hide'); $('prodsEmpty').classList.remove('hide');
+    }
+
+    var cnt=Number(b.rating_count||0), avg=b.rating_avg;
+    $('rAvg').innerHTML=(avg==null?'—':Number(avg).toFixed(1))+'<small>/5</small>';
+    $('rCount').textContent=cnt?(cnt===1?'تقييم واحد':(cnt===2?'تقييمين':cnt+' تقييم')):'مفيش تقييمات لسه';
+    $('rStars').innerHTML=cnt?starRow(Math.round(Number(avg)||0)):'';
+    var rr=Array.isArray(b.recent_ratings)?b.recent_ratings:[];
+    $('rList').innerHTML=rr.length?rr.map(function(x){
+      return '<div class="rrow">'+starRow(x.stars)+'<span class="when">'+ago(x.created_at)+'</span></div>';
+    }).join(''):'';
+
+    $('loading').classList.add('hide');
+    $('app').classList.remove('hide');
+  }
+})();
+</script>
+</body>
+</html>
