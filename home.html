@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 .sec{margin-top:20px}
 .shead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
 .shead h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px;position:relative;padding-bottom:7px}
-.shead h2 .bar{position:absolute;bottom:0;right:0;width:26px;height:3.5px;border-radius:99px;background:var(--orange)}
+.shead h2 .bar{display:block;position:absolute;bottom:0;right:0;width:28px;height:3px;border-radius:99px;background:var(--orange)}
 .shead .allbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--orange);
   font-size:11.5px;font-weight:800;padding:2px 0}
 .shead .allbtn .cir{width:18px;height:18px;border-radius:50%;background:rgba(245,130,42,.14);display:flex;align-items:center;justify-content:center}
@@ -88,6 +88,9 @@ button{font-family:inherit;cursor:pointer}
 .cat b{font-size:11px;font-weight:800;color:var(--ink);text-align:center;line-height:1.3}
 .cat:active .tile{transform:scale(.96)}
 .cats.more .cat .tile{width:56px;height:56px;border-radius:17px}
+.cats.few{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.cats.few .cat .tile{width:72px;height:72px;border-radius:21px}
+.cats.few .cat .tile span{font-size:30px}
 
 /* ---------- chips (most searched) ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
@@ -242,9 +245,9 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
     <div class="icons">
-      <button class="ic" id="btnBell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot"></i></button>
-      <button class="ic" id="btnChat" aria-label="المحادثات"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
       <button class="ic" id="btnFav" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></button>
+      <button class="ic" id="btnChat" aria-label="المحادثات"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
+      <button class="ic" id="btnBell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot"></i></button>
     </div>
   </div>
 </header>
@@ -544,7 +547,7 @@ button{font-family:inherit;cursor:pointer}
     S.biz.forEach(function(b){ if(b.category_id!=null) counts[b.category_id]=(counts[b.category_id]||0)+1; });
     var list=S.cats.filter(function(c){ return showAll || counts[c.id]; });
     if(!list.length){ $('cats').innerHTML='<div class="empty" style="grid-column:1/-1">مفيش تصنيفات فيها محلات لسه</div>'; return; }
-    $('cats').className='cats'+(showAll?' more':'');
+    $('cats').className='cats'+(showAll?' more':(list.length<4?' few':''));
     $('cats').innerHTML=list.map(function(c){
       return '<button class="cat" data-cat="'+c.id+'"><span class="tile"><span>'+(c.icon||'🏷️')+'</span></span><b>'+esc(c.name)+'</b></button>';
     }).join('');
