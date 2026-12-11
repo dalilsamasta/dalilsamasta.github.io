@@ -672,7 +672,7 @@ button{font-family:inherit;cursor:pointer}
     if(qk){
       var label=qk.getAttribute('data-quick');
       if(label==='اسأل الصقر'){ location.href='ask.html'; return; }
-      if(label==='رحلات'){ toast('«رحلات» هتتاح هنا قريب — موجودة جوه التطبيق دلوقتي'); return; }
+      if(label==='رحلات'){ location.href='trips.html'; return; }
       var catName=label==='دليل الأطباء'?'عيادات':'صنايعية';
       var found=S.cats.filter(function(c){return c.name===catName;})[0];
       var shops=found?S.biz.filter(function(b){return String(b.category_id)===String(found.id);}):[];
@@ -695,7 +695,7 @@ button{font-family:inherit;cursor:pointer}
     renderCats(!more);
     this.innerHTML=more?'عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>':'عرض أقل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>';
   });
-  $('transportGo').addEventListener('click',function(){ toast('خدمات النقل والسفر لسه جوه التطبيق — نزّله من صفحة التحميل'); });
+  $('transportGo').addEventListener('click',function(){ location.href='transport.html'; });
   $('navMap').addEventListener('click',function(){ window.open('https://www.google.com/maps/search/?api=1&query=28.92528,30.85692','_blank'); });
   $('navAccount').addEventListener('click',function(){ location.href='account.html'; });
   $('btnBell').addEventListener('click',function(){ location.href='notifications.html'; });
