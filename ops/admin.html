@@ -63,7 +63,7 @@
   .icon-btn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
   .icon-btn svg{width:18px;height:18px;stroke:#DCE5F7;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-  .tabs{position:sticky;top:62px;z-index:19;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;
+  .tabs{position:sticky;top:62px;z-index:19;display:flex;flex-wrap:wrap;gap:6px;overflow-x:visible;padding:10px 12px;
       background:rgba(244,246,250,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .tabs::-webkit-scrollbar{display:none}
   .tab{white-space:nowrap;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);
@@ -124,6 +124,18 @@
   .toast.on span{opacity:1;transform:none}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:420px){.grid2{grid-template-columns:1fr}}
+
+  /* ---------- delivery zones ---------- */
+  .zrow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .zrow.off{opacity:.62}
+  .zh{display:flex;align-items:flex-start;gap:10px}
+  .zn{font-size:14.5px;font-weight:800;color:var(--navy)}
+  .zm{margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:700}
+  .zm b{color:var(--navy);font-size:14px}
+  .np{color:var(--red);font-weight:800}
+  .za{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .za .btn.sm{padding:7px 11px;font-size:12px}
+  .znone{background:#FFF7F7;border-color:#F3C9CA}
 </style>
 </head>
 <body>
@@ -164,6 +176,7 @@
     <button class="tab" data-tab="reqs">طلبات المحلات</button>
     <button class="tab" data-tab="notif">الإشعارات</button>
     <button class="tab" data-tab="tax">الأقسام والمناطق</button>
+    <button class="tab" data-tab="zones">التوصيل</button>
     <button class="tab" data-tab="rate">التقييمات</button>
     <button class="tab" data-tab="offers">عروض مستنية</button>
   </div>
@@ -175,6 +188,7 @@
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
     <div id="vTax" class="hide"></div>
+    <div id="vZones" class="hide"></div>
     <div id="vRate" class="hide"></div>
     <div id="vOffers" class="hide"></div>
   </div>
@@ -263,6 +277,32 @@
     <div class="foot">
       <button class="btn soft" id="adCancel">إلغاء</button>
       <button class="btn primary" id="adSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="zoneModal">
+  <div class="sheet">
+    <h3 id="zoneTitle">منطقة جديدة</h3>
+    <p class="sub">السعر هنا سعر عام لكل المحلات، وأي محل يقدر يحدد سعر مختلف لنفسه</p>
+    <label for="zoneName">اسم المنطقة</label>
+    <input id="zoneName" placeholder="مثال: سمسطا — وسط البلد">
+    <div class="grid2">
+      <div><label for="zoneFee">سعر التوصيل (ج.م)</label>
+        <input id="zoneFee" inputmode="decimal" placeholder="سيبه فاضي لو لسه مش متحدد" dir="ltr"></div>
+      <div><label for="zoneMinutes">الوقت التقريبي (دقيقة)</label>
+        <input id="zoneMinutes" inputmode="numeric" placeholder="20" dir="ltr"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="zoneActive">الحالة</label>
+        <select id="zoneActive"><option value="1">مفعّلة</option><option value="0">موقوفة</option></select></div>
+      <div><label for="zoneSort">الترتيب</label>
+        <input id="zoneSort" type="number" inputmode="numeric" value="1"></div>
+    </div>
+    <p class="err" id="zoneErr"></p>
+    <div class="foot">
+      <button class="btn soft" id="zoneCancel">إلغاء</button>
+      <button class="btn primary" id="zoneSave">حفظ</button>
     </div>
   </div>
 </div>
@@ -359,15 +399,26 @@
   });
 
   /* ---------- tabs ---------- */
+  function scrollTabIntoView(t){
+    var tw=$('tabs'); if(!tw||!t) return;
+    var tr=t.getBoundingClientRect(), cr=tw.getBoundingClientRect(), d=0;
+    if(tr.left<cr.left) d=tr.left-cr.left-12;
+    else if(tr.right>cr.right) d=tr.right-cr.right+12;
+    if(d) tw.scrollLeft+=d;
+  }
+  window.addEventListener('load',function(){
+    var on=document.querySelector('.tab.on'); if(on) setTimeout(function(){ scrollTabIntoView(on); },60);
+  });
   $('tabs').addEventListener('click',function(ev){
     var t=ev.target.closest('.tab'); if(!t) return;
     [].forEach.call(document.querySelectorAll('.tab'),function(x){ x.classList.remove('on'); });
     t.classList.add('on');
     state.tab=t.getAttribute('data-tab');
+    scrollTabIntoView(t);
     show();
   });
   function show(){
-    ['home','ads','shops','reqs','notif','tax','rate','offers'].forEach(function(k){
+    ['home','ads','shops','reqs','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -375,6 +426,7 @@
     if(state.tab==='ads') loadAds();
     if(state.tab==='notif') loadNotif();
     if(state.tab==='tax') loadTax();
+    if(state.tab==='zones') loadZones();
     if(state.tab==='reqs') loadReqs();
     if(state.tab==='rate') loadRate();
     if(state.tab==='offers') loadOffers();
@@ -400,6 +452,7 @@
           '<button class="btn soft" data-go="ads">إضافة بنر/إعلان</button>'+
           '<button class="btn soft" data-go="shops">إضافة محل</button>'+
           '<button class="btn soft" data-go="notif">إرسال إشعار</button>'+
+          '<button class="btn soft" data-go="zones">مناطق التوصيل</button>'+
         '</div></div>';
     }).catch(function(e){
       $('vHome').innerHTML='<div class="empty">مش قادر أجيب الإحصائيات<br><small>'+esc(e.message)+'</small></div>';
@@ -410,6 +463,7 @@
     var t=b.getAttribute('data-go');
     [].forEach.call(document.querySelectorAll('.tab'),function(x){ x.classList.toggle('on', x.getAttribute('data-tab')===t); });
     state.tab=t; show();
+    scrollTabIntoView(document.querySelector('.tab[data-tab="'+t+'"]'));
   });
 
   /* ---------- shops ---------- */
@@ -884,6 +938,106 @@
         block('المحافظات',(t.governorates||[]));
     }).catch(function(e){ $('vTax').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
+
+  /* ---------- delivery zones ---------- */
+  function zoneById(id){ return (state.zones||[]).filter(function(z){ return String(z.id)===String(id); })[0]||null; }
+  function loadZones(){
+    $('vZones').innerHTML='<div class="empty">بيحمّل…</div>';
+    rpc('api_admin_zones',{p_token:state.token}).then(function(rows){
+      state.zones=Array.isArray(rows)?rows:[];
+      renderZones();
+    }).catch(function(e){ $('vZones').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function renderZones(){
+    var zs=state.zones||[];
+    var noPrice=zs.filter(function(z){ return z.is_active && z.fee==null; });
+    var priced=zs.filter(function(z){ return z.fee!=null; }).length;
+    var h='<div class="row" style="margin-bottom:12px">'+
+      '<div class="grow"><div style="font-weight:800;color:var(--navy);font-size:15px">'+num(zs.length)+' منطقة توصيل</div>'+
+      '<div class="muted" style="font-size:12px">'+num(priced)+' ليهم سعر · '+num(noPrice.length)+' لسه من غير سعر</div></div>'+
+      '<button class="btn orange" id="addZone">+ منطقة</button></div>';
+    if(noPrice.length){
+      h+='<div class="card znone"><h3 style="color:#B43636">مناطق من غير سعر</h3>'+
+        '<div class="muted" style="font-size:12.5px;line-height:1.9">'+
+        noPrice.map(function(z){ return '«'+esc(z.name)+'»'; }).join('، ')+
+        ' — لحد ما تحدد السعر، العميل في المنطقة دي مش هيقدر يكمّل الأوردر.</div></div>';
+    }
+    if(!zs.length){
+      h+='<div class="empty">مفيش مناطق لسه — اضغط «+ منطقة» وضيف أول منطقة توصيل</div>';
+    }
+    h+=zs.map(function(z){
+      var unset=(z.fee==null);
+      return '<div class="zrow'+(z.is_active?'':' off')+'">'+
+        '<div class="zh"><div class="grow">'+
+          '<div class="zn">'+esc(z.name)+'</div>'+
+          '<div class="zm">'+(unset?'<span class="np">لسه من غير سعر</span>':'<b>'+money(z.fee)+'</b>')+
+            (z.minutes?' · حوالي '+num(z.minutes)+' دقيقة':'')+'</div>'+
+        '</div><span class="pill '+(z.is_active?'on':'off')+'">'+(z.is_active?'مفعّلة':'موقوفة')+'</span></div>'+
+        '<div class="za"><span class="muted" style="font-size:11.5px;font-weight:700">'+
+          num(z.shops)+' محل بيوصلها'+(z.overrides?' · '+num(z.overrides)+' سعر خاص':'')+'</span>'+
+          '<span class="grow"></span>'+
+          '<button class="btn sm soft" data-zedit="'+z.id+'">تعديل</button>'+
+          '<button class="btn sm soft" data-ztog="'+z.id+'">'+(z.is_active?'إيقاف':'تشغيل')+'</button>'+
+          '<button class="btn sm danger" data-zdel="'+z.id+'">حذف</button>'+
+        '</div></div>';
+    }).join('');
+    h+='<div class="card" style="margin-top:12px"><h3>السعر العام ولا سعر المحل؟</h3>'+
+      '<div class="muted" style="font-size:12.5px;line-height:1.9">'+
+      'السعر اللي هنا هو السعر العام لكل المحلات. أي محل يقدر يحط سعر مختلف لمنطقة معينة من لوحة المحل، '+
+      'وسعره بيغلب السعر العام. المنطقة الموقوفة مش بتظهر للعملاء خالص.</div></div>';
+    $('vZones').innerHTML=h;
+  }
+  $('vZones').addEventListener('click',function(ev){
+    if(ev.target.closest('#addZone')){ openZone(null); return; }
+    var e1=ev.target.closest('[data-zedit]'); if(e1){ openZone(e1.getAttribute('data-zedit')); return; }
+    var e2=ev.target.closest('[data-ztog]');
+    if(e2){
+      var z=zoneById(e2.getAttribute('data-ztog')); if(!z) return;
+      e2.disabled=true;
+      rpc('api_admin_zone_save',{p_token:state.token,p_id:z.id,p_name:z.name,p_fee:z.fee,p_minutes:z.minutes,
+        p_is_active:!z.is_active,p_sort_order:z.sort_order})
+        .then(function(){ toast(z.is_active?'اتوقفت':'اتشغلت'); loadZones(); })
+        .catch(function(e){ alert(e.message); e2.disabled=false; });
+      return;
+    }
+    var e3=ev.target.closest('[data-zdel]');
+    if(e3){
+      var zd=zoneById(e3.getAttribute('data-zdel')); if(!zd) return;
+      var msg='تحذف «'+zd.name+'»؟';
+      if(zd.shops) msg+='\n\n'+zd.shops+' محل بيوصلها — هيتشالوا منها.';
+      if(!confirm(msg)) return;
+      rpc('api_admin_zone_delete',{p_token:state.token,p_id:zd.id})
+        .then(function(){ toast('اتحذفت'); loadZones(); })
+        .catch(function(e){ alert(e.message); });
+    }
+  });
+  function openZone(id){
+    state.editZone=id||null;
+    var z=id?zoneById(id):null;
+    $('zoneTitle').textContent=z?'تعديل منطقة':'منطقة جديدة';
+    $('zoneName').value=z?(z.name||''):'';
+    $('zoneFee').value=(z&&z.fee!=null)?z.fee:'';
+    $('zoneMinutes').value=(z&&z.minutes!=null)?z.minutes:'';
+    $('zoneActive').value=(z&&!z.is_active)?'0':'1';
+    $('zoneSort').value=(z&&z.sort_order!=null)?z.sort_order:((state.zones||[]).length+1);
+    $('zoneErr').textContent='';
+    $('zoneModal').classList.add('on');
+  }
+  $('zoneCancel').addEventListener('click',function(){ $('zoneModal').classList.remove('on'); });
+  $('zoneSave').addEventListener('click',function(){
+    var name=$('zoneName').value.trim();
+    var feeRaw=$('zoneFee').value.trim();
+    var minRaw=$('zoneMinutes').value.trim();
+    if(!name){ $('zoneErr').textContent='اكتب اسم المنطقة'; return; }
+    if(feeRaw!=='' && (isNaN(Number(feeRaw)) || Number(feeRaw)<0)){ $('zoneErr').textContent='سعر التوصيل لازم يكون رقم'; return; }
+    var btn=$('zoneSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+    rpc('api_admin_zone_save',{p_token:state.token,p_id:state.editZone,p_name:name,
+      p_fee:feeRaw===''?null:Number(feeRaw), p_minutes:minRaw===''?null:Number(minRaw),
+      p_is_active:$('zoneActive').value==='1', p_sort_order:Number($('zoneSort').value)||0})
+      .then(function(){ $('zoneModal').classList.remove('on'); toast('اتحفظت'); loadZones(); })
+      .catch(function(e){ $('zoneErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
+  });
 
   /* ---------- boot ---------- */
   function showApp(){
