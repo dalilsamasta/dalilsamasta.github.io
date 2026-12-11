@@ -126,6 +126,7 @@ button{font-family:inherit;cursor:pointer}
 .shopcard .fav{position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.94);
   display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.14)}
 .shopcard .fav svg{width:13px;height:13px;stroke:var(--navy);fill:none;stroke-width:2}
+.shopcard .fav.on svg,.prodcard .fav.on svg{fill:var(--orange);stroke:var(--orange)}
 .shopcard .badge{position:absolute;top:-9px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;
   display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.16);overflow:hidden}
 .shopcard .badge img{width:100%;height:100%;object-fit:cover}
@@ -409,6 +410,15 @@ button{font-family:inherit;cursor:pointer}
       return r.json();
     });
   }
+  var FAVK='dalil_favs';
+  function favs(){ try{ var a=JSON.parse(localStorage.getItem(FAVK)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function isFav(id){ return favs().indexOf(String(id))>=0; }
+  function toggleFav(id){
+    id=String(id); var a=favs(); var i=a.indexOf(id);
+    if(i>=0){ a.splice(i,1); } else { a.push(id); }
+    try{ localStorage.setItem(FAVK,JSON.stringify(a)); }catch(e){}
+    return i<0;
+  }
   var toastT=null;
   function toast(msg){
     var t=$('toast'); t.textContent=msg; t.classList.add('on');
@@ -498,7 +508,8 @@ button{font-family:inherit;cursor:pointer}
   function shopCard(b,extra){
     var im=b.image_url?'<img src="'+esc(b.image_url)+'" alt="'+esc(b.name)+'" loading="lazy">':'<span class="ph">🏬</span>';
     var sub=extra||'';
-    return '<a class="shopcard" href="'+shopUrl(b.id)+'"><div class="im">'+badge()+favIcon()+im+'</div>'+
+    return '<a class="shopcard" href="'+shopUrl(b.id)+'" data-fav="'+esc(b.id)+'"><div class="im">'+badge()+
+      '<span class="fav'+(isFav(b.id)?' on':'')+'"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></span>'+im+'</div>'+
       '<div class="nm">'+esc(b.name)+'</div>'+sub+'</a>';
   }
 
@@ -537,7 +548,8 @@ button{font-family:inherit;cursor:pointer}
     if(!list.length){ $('topProducts').innerHTML='<div class="empty" style="width:100%">مفيش منتجات مضافة لسه</div>'; return; }
     $('topProducts').innerHTML=list.map(function(p){
       var im=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'';
-      return '<a class="prodcard" href="'+shopUrl(p.business_id)+'"><div class="im">'+badge()+favIcon()+im+'</div>'+
+      return '<a class="prodcard" href="'+shopUrl(p.business_id)+'" data-fav="'+esc(p.business_id)+'"><div class="im">'+badge()+
+        '<span class="fav'+(isFav(p.business_id)?' on':'')+'"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></span>'+im+'</div>'+
         '<div class="nm">'+esc(p.name)+'</div><div class="pr">'+Number(p.price||0).toFixed(0)+' ج.م</div></a>';
     }).join('');
   }
@@ -634,6 +646,17 @@ button{font-family:inherit;cursor:pointer}
   $('q').addEventListener('focus',function(){ doSearch(this.value); });
   document.addEventListener('click',function(ev){
     var t=ev.target;
+    var fv=t.closest&&t.closest('.fav');
+    if(fv){
+      var card=fv.closest('[data-fav]');
+      if(card){
+        ev.preventDefault(); ev.stopPropagation();
+        var on=toggleFav(card.getAttribute('data-fav'));
+        fv.classList.toggle('on',on);
+        toast(on?'اتحفظ في مفضلتك':'اتشال من مفضلتك');
+        return;
+      }
+    }
     var cat=t.closest&&t.closest('.cat');
     if(cat){
       var id=cat.getAttribute('data-cat'), c=S.cats.filter(function(x){return String(x.id)===id;})[0];
@@ -648,7 +671,8 @@ button{font-family:inherit;cursor:pointer}
     var qk=t.closest&&t.closest('.q');
     if(qk){
       var label=qk.getAttribute('data-quick');
-      if(label==='رحلات'||label==='اسأل الصقر'){ toast('«'+label+'» موجود جوه التطبيق — نزّله من صفحة التحميل'); return; }
+      if(label==='اسأل الصقر'){ location.href='ask.html'; return; }
+      if(label==='رحلات'){ toast('«رحلات» هتتاح هنا قريب — موجودة جوه التطبيق دلوقتي'); return; }
       var catName=label==='دليل الأطباء'?'عيادات':'صنايعية';
       var found=S.cats.filter(function(c){return c.name===catName;})[0];
       var shops=found?S.biz.filter(function(b){return String(b.category_id)===String(found.id);}):[];
@@ -673,10 +697,10 @@ button{font-family:inherit;cursor:pointer}
   });
   $('transportGo').addEventListener('click',function(){ toast('خدمات النقل والسفر لسه جوه التطبيق — نزّله من صفحة التحميل'); });
   $('navMap').addEventListener('click',function(){ window.open('https://www.google.com/maps/search/?api=1&query=28.92528,30.85692','_blank'); });
-  $('navAccount').addEventListener('click',function(){ toast('حسابك ومفضلتك جوه التطبيق — نزّله من صفحة التحميل'); });
-  $('btnBell').addEventListener('click',function(){ toast('الإشعارات جوه التطبيق'); });
+  $('navAccount').addEventListener('click',function(){ location.href='account.html'; });
+  $('btnBell').addEventListener('click',function(){ location.href='notifications.html'; });
   $('btnChat').addEventListener('click',function(){ toast('المحادثات جوه التطبيق'); });
-  $('btnFav').addEventListener('click',function(){ toast('المفضلة جوه التطبيق'); });
+  $('btnFav').addEventListener('click',function(){ location.href='favorites.html'; });
   $('emergMore').addEventListener('click',function(){ renderEmergency(true); this.hidden=true; });
 
   /* ---------------- load ---------------- */
