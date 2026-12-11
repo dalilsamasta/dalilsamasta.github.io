@@ -136,6 +136,9 @@
   .za{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
   .za .btn.sm{padding:7px 11px;font-size:12px}
   .znone{background:#FFF7F7;border-color:#F3C9CA}
+  .acc-on{color:#12764A;font-weight:800}
+  .acc-off{color:#B43636;font-weight:800}
+  .acc-none{color:#94A1B8;font-weight:700}
 </style>
 </head>
 <body>
@@ -277,6 +280,29 @@
     <div class="foot">
       <button class="btn soft" id="adCancel">إلغاء</button>
       <button class="btn primary" id="adSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="accModal">
+  <div class="sheet">
+    <h3 id="accTitle">إنشاء حساب دخول</h3>
+    <p class="sub" id="accSub">بيدخل بيه صاحب المحل على لوحة المحل</p>
+    <label for="accName">اسم المسؤول</label>
+    <input id="accName" placeholder="مثال: أحمد محمد">
+    <label for="accPhone">رقم الموبايل (بيدخل بيه)</label>
+    <input id="accPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+    <label for="accPass">كلمة السر</label>
+    <input id="accPass" dir="ltr" placeholder="6 حروف أو أرقام على الأقل">
+    <div class="muted" style="font-size:11.5px;margin:6px 2px 0;line-height:1.7">ابعت الرقم وكلمة السر لصاحب المحل، وهو يدخل بيهم من dalilsamasta.github.io/ops/shop.html</div>
+    <div id="accActiveWrap" class="hide">
+      <label for="accActive">حالة الحساب</label>
+      <select id="accActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select>
+    </div>
+    <p class="err" id="accErr"></p>
+    <div class="foot">
+      <button class="btn soft" id="accCancel">إلغاء</button>
+      <button class="btn primary" id="accSave">حفظ</button>
     </div>
   </div>
 </div>
@@ -469,12 +495,16 @@
   /* ---------- shops ---------- */
   function loadShops(){
     $('vShops').innerHTML='<div class="empty">بيحمّل…</div>';
-    Promise.all([rpc('api_admin_shops',{p_token:state.token}), state.tax?Promise.resolve(state.tax):rpc('api_admin_taxonomy',{p_token:state.token})])
+    Promise.all([rpc('api_admin_shops',{p_token:state.token}), state.tax?Promise.resolve(state.tax):rpc('api_admin_taxonomy',{p_token:state.token}),
+                 rpc('api_admin_shop_accounts',{p_token:state.token}).catch(function(){ return []; })])
     .then(function(res){
       state.shops=res[0]||[]; state.tax=res[1]||{categories:[],areas:[]};
+      state.acc={};
+      (res[2]||[]).forEach(function(a){ if(a&&a.business_id) state.acc[a.business_id]=a; });
       renderShops();
     }).catch(function(e){ $('vShops').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
+  function accFor(bid){ return (state.acc||{})[bid]||null; }
   function renderShops(){
     var q=(state.q||'').trim();
     var list=state.shops.filter(function(s){ return !q || (s.name||'').indexOf(q)>=0; });
@@ -484,13 +514,18 @@
     h+='<div class="muted" style="margin:0 2px 8px">'+num(list.length)+' محل</div>';
     if(!list.length) h+='<div class="empty">مفيش محلات مطابقة</div>';
     h+=list.map(function(s){
+      var acc=accFor(s.id);
       return '<div class="shop"><div class="h">'+
         '<span class="av">'+(s.image_url?'<img src="'+esc(s.image_url)+'" alt="">':esc((s.name||'؟').charAt(0)))+'</span>'+
         '<div class="grow"><div class="nm">'+esc(s.name)+'</div>'+
           '<div class="meta">'+esc(s.category_name||'بدون قسم')+' · '+esc(s.area_name||'بدون منطقة')+' · '+num(s.products)+' منتج</div>'+
-          '<div class="meta">'+esc(s.phone||'')+'</div></div>'+
+          '<div class="meta">'+esc(s.phone||'')+'</div>'+
+          '<div class="meta">'+(acc
+            ? '<span class="acc-on">دخول المحل: '+esc(acc.phone)+'</span>'+(acc.is_active?'':' · <span class="acc-off">موقوف</span>')
+            : '<span class="acc-none">مفيش حساب دخول للمحل</span>')+'</div></div>'+
         '<span class="pill '+(s.status==='published'?'on':'off')+'">'+(s.status==='published'?'منشور':'موقوف')+'</span>'+
       '</div><div class="acts">'+
+        '<button class="btn sm soft" data-sacc="'+s.id+'">'+(acc?'حساب الدخول':'إنشاء حساب')+'</button>'+
         '<button class="btn sm soft" data-sed="'+s.id+'">تعديل</button>'+
         '<button class="btn sm soft" data-sprod="'+s.id+'">المنتجات</button>'+
         '<button class="btn sm '+(s.status==='published'?'danger':'soft')+'" data-stog="'+s.id+'">'+(s.status==='published'?'إيقاف':'نشر')+'</button>'+
@@ -505,6 +540,7 @@
     if(ev.target.closest('#addShop')){ openShop(null); return; }
     var e1=ev.target.closest('[data-sed]'); if(e1){ openShop(e1.getAttribute('data-sed')); return; }
     var e2=ev.target.closest('[data-sprod]'); if(e2){ openProducts(e2.getAttribute('data-sprod')); return; }
+    var e5=ev.target.closest('[data-sacc]'); if(e5){ openAccount(e5.getAttribute('data-sacc')); return; }
     var e3=ev.target.closest('[data-stog]');
     if(e3){
       var id=e3.getAttribute('data-stog');
@@ -1036,6 +1072,39 @@
       p_is_active:$('zoneActive').value==='1', p_sort_order:Number($('zoneSort').value)||0})
       .then(function(){ $('zoneModal').classList.remove('on'); toast('اتحفظت'); loadZones(); })
       .catch(function(e){ $('zoneErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
+  });
+
+  /* ---------- shop login account ---------- */
+  function openAccount(bid){
+    state.accShop=bid;
+    var s=state.shops.filter(function(x){ return x.id===bid; })[0]||{};
+    var a=accFor(bid);
+    $('accTitle').textContent=a?'حساب دخول المحل':'إنشاء حساب دخول';
+    $('accSub').textContent=s.name||'';
+    $('accName').value=a?(a.name||''):(s.name||'');
+    $('accPhone').value=a?(a.phone||''):'';
+    $('accPass').value='';
+    $('accPass').placeholder=a?'كلمة سر جديدة (اختياري)':'6 حروف أو أرقام على الأقل';
+    $('accActiveWrap').classList.toggle('hide', !a);
+    if(a) $('accActive').value=a.is_active?'1':'0';
+    $('accErr').textContent='';
+    $('accModal').classList.add('on');
+  }
+  $('accCancel').addEventListener('click',function(){ $('accModal').classList.remove('on'); });
+  $('accSave').addEventListener('click',function(){
+    var name=$('accName').value.trim(), phone=$('accPhone').value.trim(), pass=$('accPass').value;
+    var err=$('accErr');
+    var a=accFor(state.accShop);
+    if(phone.replace(/\D/g,'').length<11){ err.textContent='اكتب رقم موبايل صح (11 رقم)'; return; }
+    if(pass && pass.length<6){ err.textContent='كلمة السر لازم 6 حروف أو أرقام على الأقل'; return; }
+    if(!a && !pass){ err.textContent='اكتب كلمة السر للمحل'; return; }
+    var btn=$('accSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+    var act=$('accActiveWrap').classList.contains('hide')?true:($('accActive').value==='1');
+    rpc('api_admin_shop_account_save',{p_token:state.token,p_business_id:state.accShop,p_name:name,
+      p_phone:phone,p_password:pass||null,p_is_active:act})
+      .then(function(r){ $('accModal').classList.remove('on'); toast((r&&r.created)?'اتعمل حساب الدخول':'اتحفظ الحساب'); loadShops(); })
+      .catch(function(e){ err.textContent=(e&&e.message)||'مش قادر أحفظ'; })
       .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
   });
 
