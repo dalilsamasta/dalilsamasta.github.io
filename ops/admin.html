@@ -139,6 +139,10 @@
   .acc-on{color:#12764A;font-weight:800}
   .acc-off{color:#B43636;font-weight:800}
   .acc-none{color:#94A1B8;font-weight:700}
+  .soc{display:inline-block;padding:2px 8px;border-radius:999px;background:#EEF2F9;color:#3B4B67;
+       font-size:10.5px;font-weight:800;margin:2px 2px 0 0}
+  .soc.loc{background:#EAF1FD;color:#1E4C9A}
+  .soc-none{color:#94A1B8;font-weight:700}
 </style>
 </head>
 <body>
@@ -217,6 +221,16 @@
     <div class="grid2">
       <div><label>تليفون</label><input id="shopPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
       <div><label>واتساب</label><input id="shopWa" inputmode="tel" dir="ltr" placeholder="201xxxxxxxxx"></div>
+    </div>
+    <label>إنستجرام</label>
+    <input id="shopIg" dir="ltr" placeholder="https://instagram.com/...">
+    <div class="grid2">
+      <div><label>فيسبوك</label><input id="shopFb" dir="ltr" placeholder="https://facebook.com/..."></div>
+      <div><label>تيك توك</label><input id="shopTk" dir="ltr" placeholder="https://tiktok.com/@..."></div>
+    </div>
+    <div class="grid2">
+      <div><label>لوكيشن — خط العرض (lat)</label><input id="shopLat" dir="ltr" inputmode="decimal" placeholder="28.92528"></div>
+      <div><label>لوكيشن — خط الطول (lon)</label><input id="shopLon" dir="ltr" inputmode="decimal" placeholder="30.85692"></div>
     </div>
     <label>العنوان</label>
     <input id="shopAddr" placeholder="اسم الشارع / علامة مميزة">
@@ -505,6 +519,17 @@
     }).catch(function(e){ $('vShops').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
   function accFor(bid){ return (state.acc||{})[bid]||null; }
+  function numOrNull(v){ var t=String(v==null?'':v).trim(); if(t==='') return null;
+    var n=Number(t); return isNaN(n)?null:n; }
+  function socLine(s){
+    var out=[];
+    if(s.instagram) out.push('<span class="soc">إنستجرام</span>');
+    if(s.facebook) out.push('<span class="soc">فيسبوك</span>');
+    if(s.tiktok) out.push('<span class="soc">تيك توك</span>');
+    if(s.lat!=null && s.lon!=null) out.push('<span class="soc loc">لوكيشن '+Number(s.lat).toFixed(4)+'، '+Number(s.lon).toFixed(4)+'</span>');
+    if(!out.length) return '<span class="soc-none">مفيش سوشيال ولا لوكيشن</span>';
+    return out.join(' ');
+  }
   function renderShops(){
     var q=(state.q||'').trim();
     var list=state.shops.filter(function(s){ return !q || (s.name||'').indexOf(q)>=0; });
@@ -520,6 +545,7 @@
         '<div class="grow"><div class="nm">'+esc(s.name)+'</div>'+
           '<div class="meta">'+esc(s.category_name||'بدون قسم')+' · '+esc(s.area_name||'بدون منطقة')+' · '+num(s.products)+' منتج</div>'+
           '<div class="meta">'+esc(s.phone||'')+'</div>'+
+          '<div class="meta">'+socLine(s)+'</div>'+
           '<div class="meta">'+(acc
             ? '<span class="acc-on">دخول المحل: '+esc(acc.phone)+'</span>'+(acc.is_active?'':' · <span class="acc-off">موقوف</span>')
             : '<span class="acc-none">مفيش حساب دخول للمحل</span>')+'</div></div>'+
@@ -558,6 +584,11 @@
     $('shopName').value=s?(s.name||''):'';
     $('shopPhone').value=s?(s.phone||''):'';
     $('shopWa').value=s?(s.whatsapp||''):'';
+    $('shopIg').value=s?(s.instagram||''):'';
+    $('shopFb').value=s?(s.facebook||''):'';
+    $('shopTk').value=s?(s.tiktok||''):'';
+    $('shopLat').value=(s&&s.lat!=null)?s.lat:'';
+    $('shopLon').value=(s&&s.lon!=null)?s.lon:'';
     $('shopAddr').value=s?(s.address||''):'';
     $('shopDesc').value=s?(s.description||''):'';
     $('shopStatus').value=s?(s.status||'published'):'published';
@@ -588,7 +619,10 @@
         p_whatsapp:$('shopWa').value.trim()||null, p_address:$('shopAddr').value.trim()||null,
         p_category_id:Number($('shopCat').value)||null, p_area_id:Number($('shopArea').value)||null,
         p_image_url:url||(($('shopPrev').classList.contains('hide'))?null:$('shopPrev').src),
-        p_status:$('shopStatus').value, p_has_delivery:$('shopDelivery').value==='1'
+        p_status:$('shopStatus').value, p_has_delivery:$('shopDelivery').value==='1',
+        p_instagram:$('shopIg').value.trim()||null, p_facebook:$('shopFb').value.trim()||null,
+        p_tiktok:$('shopTk').value.trim()||null,
+        p_lat:numOrNull($('shopLat').value), p_lon:numOrNull($('shopLon').value)
       });
     });
     p.then(function(){ $('shopModal').classList.remove('on'); toast('اتحفظ'); loadShops(); loadHome(); })
