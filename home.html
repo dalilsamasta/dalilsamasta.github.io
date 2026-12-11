@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دليل سمسطا — محلات وخدمات سمسطا في مكان واحد</title>
+<meta name="description" content="دليل سمسطا: محلات ومطاعم وكافيهات وصيدليات وصنايعية سمسطا، بني سويف — تصنيفات، مواعيد الصلاة، عروض، وأرقام الطوارئ.">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="دليل سمسطا">
+<meta property="og:title" content="دليل سمسطا — محلات وخدمات سمسطا في مكان واحد">
+<meta property="og:description" content="تصنيفات، مواعيد الصلاة، عروض، وأرقام الطوارئ — كل محلات سمسطا في مكان واحد.">
+<meta property="og:image" content="https://dalilsamasta.github.io/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14224A; --navy2:#0F1B3D; --navy3:#1E3A6B; --navy4:#27497F;
+  --orange:#F5822A; --orange2:#FFA45C; --orangeink:#3A1E00;
+  --bg:#F2F4F7; --card:#fff; --ink:#0E1B33; --muted:#7A879E; --line:#E8ECF3;
+  --r:22px; --sh:0 8px 22px rgba(14,27,51,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:92px;overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+
+/* ---------- header ---------- */
+.top{padding:calc(10px + env(safe-area-inset-top)) 14px 2px}
+.toprow{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.applogo{width:42px;height:42px;border-radius:13px;background:var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 14px rgba(20,34,74,.22)}
+.applogo img{width:100%;height:100%;object-fit:cover}
+.bt b{display:block;font-size:16.5px;font-weight:900;letter-spacing:-.2px}
+.bt span{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
+.bt span svg{width:10px;height:10px;stroke:var(--muted);fill:none;stroke-width:2}
+.icons{display:flex;align-items:center;gap:7px}
+.ic{position:relative;width:37px;height:37px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(14,27,51,.06);color:var(--navy)}
+.ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic .dot{position:absolute;top:6px;left:7px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid #fff}
+.ic:active{transform:scale(.95)}
+
+/* ---------- search ---------- */
+.searchcard{position:relative;margin-top:12px;background:linear-gradient(150deg,#0B1734 0%,#16325F 60%,#1E4079 100%);
+  border-radius:26px;padding:16px 16px 18px;overflow:hidden;box-shadow:0 14px 30px rgba(11,23,52,.22)}
+.searchcard .glow{position:absolute;width:220px;height:220px;border-radius:50%;top:-110px;left:-70px;
+  background:radial-gradient(circle,rgba(245,130,42,.35),transparent 65%);filter:blur(4px);pointer-events:none}
+.sc-text{position:relative;color:#fff;font-size:19px;font-weight:900;text-align:right;letter-spacing:-.3px;z-index:2}
+.sc-falcon{position:absolute;left:-6px;bottom:-14px;width:132px;pointer-events:none;z-index:1;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.sc-field{position:relative;z-index:2;margin-top:34px;margin-left:74px;background:#fff;border-radius:999px;height:44px;
+  display:flex;align-items:center;gap:7px;padding:0 14px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.sc-field svg{width:16px;height:16px;stroke:var(--navy3);fill:none;stroke-width:2.2;stroke-linecap:round}
+.sc-field input{border:0;outline:0;flex:1;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);background:transparent}
+.sc-field input::placeholder{color:#98A5BC;font-weight:600}
+
+/* ---------- section head ---------- */
+.sec{margin-top:20px}
+.shead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.shead h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px;position:relative;padding-bottom:7px}
+.shead h2 .bar{display:block;position:absolute;bottom:0;right:0;width:28px;height:3px;border-radius:99px;background:var(--orange)}
+.shead .allbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--orange);
+  font-size:11.5px;font-weight:800;padding:2px 0}
+.shead .allbtn .cir{width:18px;height:18px;border-radius:50%;background:rgba(245,130,42,.14);display:flex;align-items:center;justify-content:center}
+.shead .allbtn svg{width:11px;height:11px;stroke:var(--orange);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.empty{font-size:12px;font-weight:700;color:#9AA7BD;text-align:center;line-height:1.9;padding:14px 8px}
+
+/* ---------- categories ---------- */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;justify-items:center}
+.cat{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.cat .tile{width:64px;height:64px;border-radius:19px;background:linear-gradient(160deg,#1B3159,#12224A);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(18,34,74,.22)}
+.cat .tile span{font-size:26px;line-height:1}
+.cat b{font-size:11px;font-weight:800;color:var(--ink);text-align:center;line-height:1.3}
+.cat:active .tile{transform:scale(.96)}
+.cats.more .cat .tile{width:56px;height:56px;border-radius:17px}
+.cats.few{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.cats.few .cat .tile{width:72px;height:72px;border-radius:21px}
+.cats.few .cat .tile span{font-size:30px}
+
+/* ---------- chips (most searched) ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--navy);
+  display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(14,27,51,.05)}
+.chip i{font-style:normal;font-size:10px;font-weight:800;color:var(--orange)}
+
+/* ---------- prayer ---------- */
+.prayer{background:linear-gradient(150deg,#0B1734,#16325F 62%,#1E4079);border-radius:24px;padding:14px 14px 15px;
+  box-shadow:0 12px 26px rgba(11,23,52,.2);position:relative;overflow:hidden}
+.prayer .glow{position:absolute;width:190px;height:190px;border-radius:50%;top:-100px;right:-60px;
+  background:radial-gradient(circle,rgba(245,130,42,.28),transparent 66%);pointer-events:none}
+.pr-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pr-title{display:flex;align-items:center;gap:7px;color:#fff;font-size:14.5px;font-weight:900}
+.pr-title svg{width:17px;height:17px;stroke:var(--orange2);fill:none;stroke-width:2;stroke-linecap:round}
+.pr-next{background:rgba(245,130,42,.18);border:1px solid rgba(245,130,42,.45);color:#FFD3AC;border-radius:999px;
+  padding:4px 10px;font-size:10.5px;font-weight:800}
+.pr-row{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:13px}
+.pr-cell{text-align:center;color:rgba(255,255,255,.72)}
+.pr-cell b{display:block;font-size:10.5px;font-weight:800;margin-bottom:4px}
+.pr-cell span{display:block;font-size:11.5px;font-weight:800;color:#fff;direction:ltr}
+.pr-cell.now{background:rgba(245,130,42,.16);border-radius:12px;padding:5px 0;color:var(--orange2)}
+.pr-cell.now span{color:var(--orange2)}
+
+/* ---------- horizontal cards ---------- */
+.rail{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.shopcard{flex:0 0 150px;border:0;background:transparent;padding:0;text-align:center}
+.shopcard .im{position:relative;width:150px;height:112px;border-radius:17px;overflow:hidden;background:#E7EBF3;
+  box-shadow:0 8px 18px rgba(14,27,51,.1)}
+.shopcard .im img{width:100%;height:100%;object-fit:cover}
+.shopcard .im .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#9AA7BD}
+.shopcard .fav{position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.94);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.14)}
+.shopcard .fav svg{width:13px;height:13px;stroke:var(--navy);fill:none;stroke-width:2}
+.shopcard .badge{position:absolute;top:-9px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.16);overflow:hidden}
+.shopcard .badge img{width:100%;height:100%;object-fit:cover}
+.shopcard .nm{margin-top:8px;font-size:12px;font-weight:800;color:var(--ink);line-height:1.35}
+.shopcard .sub{margin-top:3px;font-size:10.5px;font-weight:800;color:var(--orange);display:flex;align-items:center;justify-content:center;gap:3px}
+.shopcard .sub svg{width:10px;height:10px;stroke:var(--orange);fill:none;stroke-width:2.2}
+.shopcard .rate{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:10.5px;font-weight:800;color:var(--ink)}
+.shopcard .rate svg{width:10px;height:10px;fill:var(--orange);stroke:none}
+.prodcard{flex:0 0 118px;border:0;background:transparent;padding:0;text-align:center}
+.prodcard .im{position:relative;width:118px;height:118px;border-radius:17px;overflow:hidden;background:#E7EBF3;
+  box-shadow:0 8px 18px rgba(14,27,51,.1)}
+.prodcard .im img{width:100%;height:100%;object-fit:cover}
+.prodcard .fav{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.94);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.14)}
+.prodcard .fav svg{width:12px;height:12px;stroke:var(--navy);fill:none;stroke-width:2}
+.prodcard .badge{position:absolute;top:-8px;right:6px;width:24px;height:24px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.16);overflow:hidden}
+.prodcard .badge img{width:100%;height:100%;object-fit:cover}
+.prodcard .nm{margin-top:7px;font-size:11.5px;font-weight:800;line-height:1.3}
+.prodcard .pr{margin-top:2px;font-size:10.5px;font-weight:800;color:var(--orange)}
+
+/* ---------- offers ---------- */
+.offer{flex:0 0 250px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--sh);border:0;padding:0;text-align:right}
+.offer .im{height:118px;background:#E7EBF3;position:relative}
+.offer .im img{width:100%;height:100%;object-fit:cover}
+.offer .bd{padding:9px 11px 11px}
+.offer .bd b{display:block;font-size:12.5px;font-weight:900;line-height:1.4}
+.offer .bd p{margin:3px 0 0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5}
+.offer .off{position:absolute;top:8px;right:8px;background:var(--orange);color:#fff;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:900}
+
+/* ---------- transport ---------- */
+.transport{background:linear-gradient(150deg,#0B1734,#16325F 60%,#1E4079);border-radius:24px;padding:16px 16px 15px;
+  box-shadow:0 12px 26px rgba(11,23,52,.22);position:relative;overflow:hidden;text-align:center}
+.transport h3{margin:0;color:#fff;font-size:15.5px;font-weight:900}
+.transport p{margin:5px 0 0;color:rgba(255,255,255,.6);font-size:11px;font-weight:700}
+.transport .art{display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
+.transport .tchips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:11px}
+.transport .tchip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;
+  padding:6px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.transport .tchip svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.transport .go{width:100%;border:0;border-radius:15px;height:46px;background:var(--orange);color:#fff;font-size:13.5px;
+  font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 20px rgba(245,130,42,.32)}
+.transport .go svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- quick services ---------- */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+.q{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.q .tile{width:62px;height:62px;border-radius:19px;background:linear-gradient(160deg,#1B3159,#12224A);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(18,34,74,.22)}
+.q .tile svg{width:25px;height:25px;stroke:var(--orange);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.q b{font-size:10.5px;font-weight:800;text-align:center;line-height:1.3}
+.q:active .tile{transform:scale(.96)}
+
+/* ---------- emergency ---------- */
+.emerg{background:linear-gradient(150deg,#F98A2B,#E9651A);border-radius:24px;padding:14px;box-shadow:0 12px 26px rgba(233,101,26,.28);
+  position:relative;overflow:hidden}
+.emerg .top2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.emerg h3{margin:0;color:#fff;font-size:15.5px;font-weight:900}
+.emerg p{margin:4px 0 0;color:rgba(255,255,255,.85);font-size:10.5px;font-weight:700;line-height:1.6;max-width:230px}
+.emerg .more{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;
+  padding:5px 10px;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.emerg .more svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.emerg .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.en{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+.en .cir{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:21px;box-shadow:0 6px 14px rgba(120,45,0,.25)}
+.en b{font-size:14px;font-weight:900;color:#fff;direction:ltr}
+.en span{font-size:10px;font-weight:800;color:rgba(255,255,255,.9)}
+
+/* ---------- search results ---------- */
+.results{margin-top:12px;background:#fff;border-radius:20px;box-shadow:var(--sh);padding:6px;display:none}
+.results.on{display:block}
+.res{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;text-decoration:none;color:inherit}
+.res:active{background:#F5F7FB}
+.res .th{width:44px;height:44px;border-radius:12px;overflow:hidden;background:#E7EBF3;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.res .th img{width:100%;height:100%;object-fit:cover}
+.res .tx b{display:block;font-size:12.5px;font-weight:800}
+.res .tx span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.res .tag{margin-inline-start:auto;font-size:10px;font-weight:800;color:var(--orange);background:rgba(245,130,42,.12);
+  border-radius:999px;padding:3px 8px}
+
+/* ---------- bottom bar ---------- */
+.bar{position:fixed;bottom:0;right:0;left:0;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50}
+.barin{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.nav{background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#98A5BC;
+  font-size:10px;font-weight:800;padding:0}
+.nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav.on{color:var(--navy)}
+.nav.center{position:relative;top:-14px}
+.nav.center .orb{width:54px;height:54px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 20px rgba(245,130,42,.4);border:3px solid #fff;overflow:hidden}
+.nav.center .orb img{width:100%;height:100%;object-fit:cover}
+.nav.center span{color:var(--navy)}
+
+/* toast */
+.toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);bottom:100px;background:rgba(14,27,51,.94);color:#fff;
+  font-size:12px;font-weight:800;padding:11px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+  max-width:320px;text-align:center;line-height:1.6}
+.toast.on{opacity:1;transform:translateX(50%) translateY(0)}
+
+.skel{background:linear-gradient(90deg,#EAEEF5 25%,#F3F6FA 37%,#EAEEF5 63%);background-size:400% 100%;
+  animation:sh 1.3s infinite linear;border-radius:14px}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <div class="applogo"><img src="/falcon_head.webp" alt="دليل سمسطا"></div>
+      <div class="bt">
+        <b>دليل سمسطا</b>
+        <span><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><i id="areaLine" style="font-style:normal">سمسطا، بني سويف</i></span>
+      </div>
+    </div>
+    <div class="icons">
+      <button class="ic" id="btnFav" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></button>
+      <button class="ic" id="btnChat" aria-label="المحادثات"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></button>
+      <button class="ic" id="btnBell" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="searchcard">
+    <div class="glow"></div>
+    <div class="sc-text">بتدوّر على إيه؟</div>
+    <img class="sc-falcon" src="/falcon_hero.webp" alt="">
+    <div class="sc-field">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="دور على مطعم أو كافيه">
+    </div>
+  </section>
+  <div class="results" id="results"></div>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>التصنيفات<span class="bar"></span></h2>
+      <button class="allbtn" id="catsAll">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div class="card"><div class="cats" id="cats"><div class="skel" style="width:64px;height:64px"></div></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>الأكثر بحثاً<span class="bar"></span></h2>
+      <button class="allbtn" id="termsAll" hidden>عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div id="terms"><div class="empty">بيحمّل…</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="prayer">
+      <div class="glow"></div>
+      <div class="pr-top">
+        <div class="pr-title"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>مواعيد الصلاة</div>
+        <div class="pr-next" id="prNext">—</div>
+      </div>
+      <div class="pr-row" id="prRow"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>المحلات القريبة منك<span class="bar"></span></h2>
+      <button class="allbtn" data-scroll="new">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div class="rail" id="nearby"></div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>عروض وتخفيضات<span class="bar"></span></h2>
+      <button class="allbtn" data-scroll="offers">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div id="offers"></div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>الأكثر طلباً<span class="bar"></span></h2>
+      <button class="allbtn" data-scroll="top">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div class="rail" id="topProducts"></div>
+  </section>
+
+  <section class="sec">
+    <div class="transport">
+      <h3>خدمات النقل والسفر</h3>
+      <p>تاكسيات · ميكروباصات · تاكسي</p>
+      <div class="art">
+        <svg width="150" height="66" viewBox="0 0 150 66" fill="none" aria-hidden="true">
+          <rect x="2" y="20" width="26" height="4" rx="2" fill="#FFA45C" opacity=".5"/>
+          <rect x="6" y="30" width="20" height="4" rx="2" fill="#FFA45C" opacity=".75"/>
+          <rect x="10" y="40" width="16" height="4" rx="2" fill="#FFA45C" opacity=".45"/>
+          <rect x="40" y="12" width="98" height="40" rx="10" fill="#F5822A"/>
+          <rect x="48" y="19" width="18" height="13" rx="3" fill="#FFE7CF"/>
+          <rect x="71" y="19" width="18" height="13" rx="3" fill="#FFE7CF"/>
+          <rect x="94" y="19" width="18" height="13" rx="3" fill="#FFE7CF"/>
+          <rect x="117" y="19" width="14" height="13" rx="3" fill="#FFD9B3"/>
+          <rect x="40" y="40" width="98" height="6" rx="3" fill="#E9651A"/>
+          <circle cx="60" cy="55" r="8" fill="#0B1734"/><circle cx="60" cy="55" r="3.2" fill="#5B6B8C"/>
+          <circle cx="118" cy="55" r="8" fill="#0B1734"/><circle cx="118" cy="55" r="3.2" fill="#5B6B8C"/>
+          <circle cx="133" cy="30" r="4" fill="#FFE7CF"/>
+        </svg>
+      </div>
+      <div class="tchips">
+        <span class="tchip"><svg viewBox="0 0 24 24"><path d="M4 16v-3l2-4h12l2 4v3"/><path d="M4 16h16"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg>تاكسي</span>
+        <span class="tchip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M3 16h18"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>سفر</span>
+        <span class="tchip"><svg viewBox="0 0 24 24"><path d="M4 16v-3l2-4h12l2 4v3"/><path d="M4 16h16"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg>سيارة خاصة</span>
+      </div>
+      <button class="go" id="transportGo">استكشف <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>خدمات سريعة<span class="bar"></span></h2>
+    </div>
+    <div class="quick" id="quick"></div>
+  </section>
+
+  <section class="sec">
+    <div class="emerg">
+      <div class="top2">
+        <div>
+          <h3>أرقام الطوارئ</h3>
+          <p>اعرف الرقم من هنا وبوصلك على التليفون على طول</p>
+        </div>
+        <button class="more" id="emergMore" hidden>عرض المزيد <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      </div>
+      <div class="nums" id="emergNums"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>أضيف حديثاً<span class="bar"></span></h2>
+      <button class="allbtn" data-scroll="new">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div class="rail" id="newest"></div>
+  </section>
+
+  <section class="sec">
+    <div class="shead">
+      <h2>الأكثر مشاهدة<span class="bar"></span></h2>
+      <button class="allbtn" data-scroll="viewed">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
+    </div>
+    <div class="rail" id="viewed"></div>
+  </section>
+
+</div>
+
+<nav class="bar">
+  <div class="barin">
+    <button class="nav" id="navAccount"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>حسابي</button>
+    <button class="nav" data-go="top"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>المنتجات</button>
+    <button class="nav center on" data-go="home"><span class="orb"><img src="/falcon_head.webp" alt=""></span><span>الرئيسية</span></button>
+    <button class="nav" id="navMap"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>الخريطة</button>
+    <button class="nav" data-go="cats"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>استكشاف</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var API='https://gqpaeycopasvkyqziivt.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function get(path){
+    return fetch(API+'/rest/v1/'+path,{headers:H}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    });
+  }
+  var toastT=null;
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');},2600);
+  }
+  function shopUrl(id){ return 'shop.html?id='+encodeURIComponent(id); }
+  function favIcon(){ return '<span class="fav"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></span>'; }
+  function badge(){ return '<span class="badge"><img src="/falcon_head.webp" alt=""></span>'; }
+
+  /* ---------------- prayer times (Egyptian General Authority) ---------------- */
+  function prayerTimes(date, lat, lon, tz){
+    function dsin(d){return Math.sin(d*Math.PI/180);}
+    function dcos(d){return Math.cos(d*Math.PI/180);}
+    function dtan(d){return Math.tan(d*Math.PI/180);}
+    function dasin(x){return Math.asin(x)*180/Math.PI;}
+    function dacos(x){return Math.acos(x)*180/Math.PI;}
+    function datan2(y,x){return Math.atan2(y,x)*180/Math.PI;}
+    function acot(x){return Math.atan(1/x)*180/Math.PI;}
+    function fix(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a;}
+    var y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+    if(m<=2){y-=1;m+=12;}
+    var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+    var jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+    var D=jd-2451545.0;
+    var g=fix(357.529+0.98560028*D,360);
+    var q=fix(280.459+0.98564736*D,360);
+    var L=fix(q+1.915*dsin(g)+0.020*dsin(2*g),360);
+    var e=23.439-0.00000036*D;
+    var RA=fix(datan2(dcos(e)*dsin(L),dcos(L))/15,24);
+    var eqt=q/15-RA;
+    if(eqt>12)eqt-=24; if(eqt<-12)eqt+=24;
+    var decl=dasin(dsin(e)*dsin(L));
+    var noon=12+tz-lon/15-eqt;
+    function H(alt){
+      var c=(dsin(alt)-dsin(decl)*dsin(lat))/(dcos(decl)*dcos(lat));
+      if(c>1||c<-1) return null;
+      return dacos(c)/15;
+    }
+    var hSun=H(-0.833), hFajr=H(-19.5), hIsha=H(-17.5);
+    var hAsr=H(acot(1+dtan(Math.abs(lat-decl))));
+    function out(h){ return h==null?null:fix(h,24); }
+    return {
+      الفجر: out(noon-hFajr),
+      الشروق: out(noon-hSun),
+      الظهر: out(noon),
+      العصر: out(noon+hAsr),
+      المغرب: out(noon+hSun),
+      العشاء: out(noon+hIsha)
+    };
+  }
+  function fmtTime(h){
+    if(h==null) return '—';
+    var tot=h*60, hh=Math.floor(tot/60), mm=Math.round(tot%60);
+    if(mm===60){mm=0;hh=(hh+1)%24;}
+    var ap=hh<12?'ص':'م', h12=hh%12; if(h12===0)h12=12;
+    return h12+':'+(mm<10?'0'+mm:mm)+' '+ap;
+  }
+  function renderPrayer(){
+    var lat=28.92528, lon=30.85692, tz=2;
+    var t=prayerTimes(new Date(), lat, lon, tz);
+    var keys=Object.keys(t), now=new Date(), cur=now.getHours()*60+now.getMinutes();
+    var next=null;
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i]; if(k==='الشروق') continue;
+      if(t[k]!=null && t[k]*60>cur){ next=k; break; }
+    }
+    if(!next) next='الفجر';
+    var row='';
+    for(var j=0;j<keys.length;j++){
+      var kk=keys[j];
+      row+='<div class="pr-cell'+(kk===next?' now':'')+'"><b>'+kk+'</b><span>'+fmtTime(t[kk])+'</span></div>';
+    }
+    $('prRow').innerHTML=row;
+    $('prNext').textContent='الصلاة القادمة · '+next;
+  }
+
+  /* ---------------- distance ---------------- */
+  function km(a,b,c,d){
+    var R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180;
+    var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));
+  }
+
+  /* ---------------- state ---------------- */
+  var S={biz:[],cats:[],prods:[],ads:[],terms:[],emerg:[],me:null,area:'سمسطا، بني سويف'};
+
+  function shopCard(b,extra){
+    var im=b.image_url?'<img src="'+esc(b.image_url)+'" alt="'+esc(b.name)+'" loading="lazy">':'<span class="ph">🏬</span>';
+    var sub=extra||'';
+    return '<a class="shopcard" href="'+shopUrl(b.id)+'"><div class="im">'+badge()+favIcon()+im+'</div>'+
+      '<div class="nm">'+esc(b.name)+'</div>'+sub+'</a>';
+  }
+
+  function renderNearby(){
+    var list=S.biz.slice();
+    if(S.me){
+      list.forEach(function(b){ if(b.lat!=null&&b.lon!=null) b._km=km(S.me.lat,S.me.lon,b.lat,b.lon); });
+      list.sort(function(a,b){ var x=a._km==null?9e9:a._km, y=b._km==null?9e9:b._km; return x-y; });
+    } else {
+      list.sort(function(a,b){ return (b.views_count||0)-(a.views_count||0); });
+    }
+    if(!list.length){ $('nearby').innerHTML='<div class="empty" style="width:100%">مفيش محلات مضافة لسه</div>'; return; }
+    $('nearby').innerHTML=list.slice(0,8).map(function(b){
+      var sub=b._km!=null
+        ? '<div class="sub"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'+(b._km<1?(b._km*1000).toFixed(0)+' م':b._km.toFixed(1)+' كم')+'</div>'
+        : '';
+      return shopCard(b,sub);
+    }).join('');
+  }
+
+  function renderNewest(){
+    var list=S.biz.slice().sort(function(a,b){ return new Date(b.created_at)-new Date(a.created_at); });
+    $('newest').innerHTML=list.length?list.slice(0,8).map(function(b){return shopCard(b,'');}).join('')
+      :'<div class="empty" style="width:100%">مفيش محلات مضافة لسه</div>';
+  }
+  function renderViewed(){
+    var list=S.biz.slice().sort(function(a,b){ return (b.views_count||0)-(a.views_count||0); });
+    $('viewed').innerHTML=list.length?list.slice(0,8).map(function(b){
+      var r=(b.rating!=null)?'<div class="rate"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>'+Number(b.rating).toFixed(1)+'</div>':'';
+      return shopCard(b,r);
+    }).join(''):'<div class="empty" style="width:100%">مفيش محلات مضافة لسه</div>';
+  }
+
+  function renderTopProducts(){
+    var list=S.prods.slice().sort(function(a,b){ return (b.orders_count||0)-(a.orders_count||0); }).slice(0,10);
+    if(!list.length){ $('topProducts').innerHTML='<div class="empty" style="width:100%">مفيش منتجات مضافة لسه</div>'; return; }
+    $('topProducts').innerHTML=list.map(function(p){
+      var im=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'';
+      return '<a class="prodcard" href="'+shopUrl(p.business_id)+'"><div class="im">'+badge()+favIcon()+im+'</div>'+
+        '<div class="nm">'+esc(p.name)+'</div><div class="pr">'+Number(p.price||0).toFixed(0)+' ج.م</div></a>';
+    }).join('');
+  }
+
+  function renderCats(showAll){
+    var counts={};
+    S.biz.forEach(function(b){ if(b.category_id!=null) counts[b.category_id]=(counts[b.category_id]||0)+1; });
+    var list=S.cats.filter(function(c){ return showAll || counts[c.id]; });
+    if(!list.length){ $('cats').innerHTML='<div class="empty" style="grid-column:1/-1">مفيش تصنيفات فيها محلات لسه</div>'; return; }
+    $('cats').className='cats'+(showAll?' more':(list.length<4?' few':''));
+    $('cats').innerHTML=list.map(function(c){
+      return '<button class="cat" data-cat="'+c.id+'"><span class="tile"><span>'+(c.icon||'🏷️')+'</span></span><b>'+esc(c.name)+'</b></button>';
+    }).join('');
+  }
+
+  function renderTerms(){
+    var list=S.terms.slice(0,8);
+    if(!list.length){
+      $('terms').innerHTML='<div class="empty">لسه مفيش بحث كفاية. أول ما الناس تبحث هتظهر هنا</div>';
+      $('termsAll').hidden=true; return;
+    }
+    $('termsAll').hidden=list.length<5;
+    $('terms').innerHTML='<div class="chips">'+list.map(function(t){
+      return '<button class="chip" data-term="'+esc(t.term)+'">'+esc(t.term)+(t.hits?' <i>'+t.hits+'</i>':'')+'</button>';
+    }).join('')+'</div>';
+  }
+
+  function renderOffers(){
+    var list=S.ads.slice(0,8);
+    if(!list.length){
+      $('offers').innerHTML='<div class="empty">مفيش عروض دلوقتي، أول ما ينزل خصم هتلاقيه هنا</div>'; return;
+    }
+    $('offers').innerHTML='<div class="rail">'+list.map(function(a){
+      var im=a.image_url?'<img src="'+esc(a.image_url)+'" alt="" loading="lazy">':'';
+      var off=a.discount_percent?'<span class="off">'+a.discount_percent+'% خصم</span>':'';
+      var href=a.business_id?shopUrl(a.business_id):(a.link_url||'#');
+      return '<a class="offer" href="'+esc(href)+'"><div class="im">'+off+im+'</div><div class="bd"><b>'+esc(a.title||'')+'</b>'+
+        (a.description?'<p>'+esc(a.description)+'</p>':'')+'</div></a>';
+    }).join('')+'</div>';
+  }
+
+  function renderEmergency(expanded){
+    var list=S.emerg;
+    if(!list.length){ $('emergNums').innerHTML='<div class="empty" style="grid-column:1/-1;color:#fff">مفيش أرقام مضافة</div>'; return; }
+    var show=expanded?list:list.slice(0,4);
+    $('emergNums').innerHTML=show.map(function(e){
+      return '<a class="en" href="tel:'+esc(e.number)+'"><span class="cir">'+(e.icon||'📞')+'</span><b>'+esc(e.number)+'</b><span>'+esc(e.name)+'</span></a>';
+    }).join('');
+    $('emergMore').hidden=list.length<=4;
+  }
+
+  var QUICK=[
+    {label:'دليل الأطباء',icon:'<path d="M12 20.5s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 3.2c0 4.9-7 9.3-7 9.3z"/><path d="M8.5 11.5h2l1-1.8 1.6 3.4 1-1.6h1.4"/>',cat:'عيادات'},
+    {label:'الحرفيين',icon:'<path d="M14.5 6.5a3.5 3.5 0 0 0 4.7 4.7L21 20l-2 1-8.8-8.8a3.5 3.5 0 0 1-4.7-4.7l2.5 2.5 2-2z"/>',cat:'صنايعية'},
+    {label:'رحلات',icon:'<rect x="3" y="6" width="18" height="10" rx="2"/><path d="M3 16h18"/><circle cx="7" cy="18.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/>',soon:true},
+    {label:'اسأل الصقر',icon:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',soon:true}
+  ];
+  function renderQuick(){
+    $('quick').innerHTML=QUICK.map(function(q){
+      return '<button class="q" data-quick="'+esc(q.label)+'"><span class="tile"><svg viewBox="0 0 24 24">'+q.icon+'</svg></span><b>'+esc(q.label)+'</b></button>';
+    }).join('');
+  }
+
+  /* ---------------- search ---------------- */
+  function doSearch(term){
+    term=String(term||'').trim();
+    var box=$('results');
+    if(!term){ box.classList.remove('on'); box.innerHTML=''; return; }
+    var t=term.toLowerCase();
+    var shops=S.biz.filter(function(b){
+      return (b.name||'').toLowerCase().indexOf(t)>=0 || (b.description||'').toLowerCase().indexOf(t)>=0;
+    }).slice(0,6);
+    var prods=S.prods.filter(function(p){
+      return (p.name||'').toLowerCase().indexOf(t)>=0 || (p.description||'').toLowerCase().indexOf(t)>=0;
+    }).slice(0,6);
+    if(!shops.length && !prods.length){
+      box.innerHTML='<div class="empty">مفيش نتايج لـ «'+esc(term)+'» — جرّب كلمة تانية</div>';
+      box.classList.add('on'); return;
+    }
+    var html='';
+    shops.forEach(function(b){
+      html+='<a class="res" href="'+shopUrl(b.id)+'"><span class="th">'+(b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'🏬')+'</span>'+
+        '<span class="tx"><b>'+esc(b.name)+'</b><span>'+esc(b.description||'').slice(0,60)+'</span></span><span class="tag">محل</span></a>';
+    });
+    prods.forEach(function(p){
+      html+='<a class="res" href="'+shopUrl(p.business_id)+'"><span class="th">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'🍽️')+'</span>'+
+        '<span class="tx"><b>'+esc(p.name)+'</b><span>'+Number(p.price||0).toFixed(0)+' ج.م</span></span><span class="tag">منتج</span></a>';
+    });
+    box.innerHTML=html; box.classList.add('on');
+  }
+
+  /* ---------------- events ---------------- */
+  $('q').addEventListener('input',function(e){ doSearch(e.target.value); });
+  $('q').addEventListener('focus',function(){ doSearch(this.value); });
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var cat=t.closest&&t.closest('.cat');
+    if(cat){
+      var id=cat.getAttribute('data-cat'), c=S.cats.filter(function(x){return String(x.id)===id;})[0];
+      var n=S.biz.filter(function(b){return String(b.category_id)===id;});
+      if(n.length===1){ location.href=shopUrl(n[0].id); }
+      else if(n.length>1){ toast('فيه '+n.length+' محلات في '+(c?c.name:'التصنيف')+' — هتظهر هنا قريب'); }
+      else { toast('لسه مضفناش حاجة في '+(c?c.name:'التصنيف')+' — قريب'); }
+      return;
+    }
+    var term=t.closest&&t.closest('.chip[data-term]');
+    if(term){ $('q').value=term.getAttribute('data-term'); doSearch($('q').value); $('q').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    var qk=t.closest&&t.closest('.q');
+    if(qk){
+      var label=qk.getAttribute('data-quick');
+      if(label==='رحلات'||label==='اسأل الصقر'){ toast('«'+label+'» موجود جوه التطبيق — نزّله من صفحة التحميل'); return; }
+      var catName=label==='دليل الأطباء'?'عيادات':'صنايعية';
+      var found=S.cats.filter(function(c){return c.name===catName;})[0];
+      var shops=found?S.biz.filter(function(b){return String(b.category_id)===String(found.id);}):[];
+      if(shops.length===1) location.href=shopUrl(shops[0].id);
+      else toast('لسه مضفناش '+(found?found.name:'حاجة')+' — أول ما تنزل هتلاقيها هنا');
+      return;
+    }
+    var sc=t.closest&&t.closest('[data-scroll]');
+    if(sc){ var map={top:'topProducts',offers:'offers',new:'newest',viewed:'viewed'}; var el=$(map[sc.getAttribute('data-scroll')]); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    var go=t.closest&&t.closest('[data-go]');
+    if(go){ var g=go.getAttribute('data-go');
+      if(g==='home') window.scrollTo({top:0,behavior:'smooth'});
+      if(g==='cats'){ var cs=document.querySelector('.sec .card'); if(cs) cs.scrollIntoView({behavior:'smooth',block:'center'}); }
+      if(g==='top'){ var tp=$('topProducts'); if(tp) tp.scrollIntoView({behavior:'smooth',block:'center'}); }
+      return;
+    }
+  });
+  $('catsAll').addEventListener('click',function(){
+    var more=$('cats').classList.contains('more');
+    renderCats(!more);
+    this.innerHTML=more?'عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>':'عرض أقل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>';
+  });
+  $('transportGo').addEventListener('click',function(){ toast('خدمات النقل والسفر لسه جوه التطبيق — نزّله من صفحة التحميل'); });
+  $('navMap').addEventListener('click',function(){ window.open('https://www.google.com/maps/search/?api=1&query=28.92528,30.85692','_blank'); });
+  $('navAccount').addEventListener('click',function(){ toast('حسابك ومفضلتك جوه التطبيق — نزّله من صفحة التحميل'); });
+  $('btnBell').addEventListener('click',function(){ toast('الإشعارات جوه التطبيق'); });
+  $('btnChat').addEventListener('click',function(){ toast('المحادثات جوه التطبيق'); });
+  $('btnFav').addEventListener('click',function(){ toast('المفضلة جوه التطبيق'); });
+  $('emergMore').addEventListener('click',function(){ renderEmergency(true); this.hidden=true; });
+
+  /* ---------------- load ---------------- */
+  renderQuick();
+  renderPrayer();
+  setInterval(renderPrayer,60000);
+
+  var bizQ='businesses?select=id,name,description,image_url,lat,lon,category_id,views_count,rating,created_at&status=eq.published&order=created_at.desc&limit=100';
+  Promise.all([
+    get(bizQ).catch(function(){return [];}),
+    get('categories?select=id,name,icon,sort_order,is_active&is_active=eq.true&order=sort_order').catch(function(){return [];}),
+    get('business_products?select=name,description,price,image_url,orders_count,business_id&is_active=eq.true&order=orders_count.desc&limit=30').catch(function(){return [];}),
+    get('ads?select=id,title,description,image_url,link_url,business_id,discount_percent,is_active&is_active=eq.true&order=sort_order&limit=10').catch(function(){return [];}),
+    get('search_terms?select=term,hits&order=hits.desc&limit=10').catch(function(){return [];}),
+    get('emergency_numbers?select=name,number,icon,sort_order&is_active=eq.true&order=sort_order').catch(function(){return [];}),
+    get('areas?select=name,center_id&is_active=eq.true&limit=1').catch(function(){return [];}),
+    get('governorates?select=name&id=eq.1').catch(function(){return [];})
+  ]).then(function(res){
+    S.biz=res[0]||[]; S.cats=res[1]||[]; S.prods=res[2]||[]; S.ads=res[3]||[];
+    S.terms=res[4]||[]; S.emerg=res[5]||[];
+    var area=(res[6]&&res[6][0])?res[6][0].name:'';
+    var gov=(res[7]&&res[7][0])?res[7][0].name:'';
+    if(area||gov) S.area=[area,gov].filter(Boolean).join('، ');
+    $('areaLine').textContent=S.area;
+    renderCats(false);
+    renderTerms();
+    renderOffers();
+    renderTopProducts();
+    renderEmergency(false);
+    renderNewest();
+    renderViewed();
+    renderNearby();
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        S.me={lat:pos.coords.latitude,lon:pos.coords.longitude};
+        renderNearby();
+      },function(){ /* المستخدم رفض الموقع — بنعرض المحلات بدون مسافة */ },{timeout:8000,maximumAge:600000});
+    }
+  }).catch(function(){
+    $('cats').innerHTML='<div class="empty" style="grid-column:1/-1">مش قادرين نجيب البيانات دلوقتي — حدّث الصفحة</div>';
+  });
+})();
+</script>
+</body>
+</html>
