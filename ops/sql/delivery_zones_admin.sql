@@ -4,7 +4,7 @@
 
 -- 1) جدول المناطق: السعر العام لكل منطقة
 create table if not exists public.delivery_zones(
-  id bigserial primary key,
+  id uuid primary key default gen_random_uuid(),
   name text not null,
   fee numeric(10,2),
   minutes integer,
@@ -28,7 +28,7 @@ alter table public.delivery_zones alter column sort_order set default 0;
 --    (سعر مختلف، أو اختيارها لو المحل بيوصل مناطق محددة بس).
 create table if not exists public.business_zones(
   business_id uuid not null references public.businesses(id) on delete cascade,
-  zone_id bigint not null references public.delivery_zones(id) on delete cascade,
+  zone_id uuid not null references public.delivery_zones(id) on delete cascade,
   fee_override numeric(10,2),
   created_at timestamptz default now(),
   primary key (business_id, zone_id)
@@ -69,11 +69,11 @@ begin
   return res;
 end $f$;
 
-create or replace function public.api_admin_zone_save(p_token text, p_id bigint default null,
+create or replace function public.api_admin_zone_save(p_token text, p_id uuid default null,
   p_name text default null, p_fee numeric default null, p_minutes integer default null,
   p_is_active boolean default true, p_sort_order integer default 0)
 returns json language plpgsql security definer set search_path to 'public' as $f$
-declare v public.staff; nid bigint;
+declare v public.staff; nid uuid;
 begin
   v := public.staff_auth(p_token);
   if v.role <> 'admin' then raise exception 'مش مسموح' using errcode='42501'; end if;
@@ -101,7 +101,7 @@ begin
   return json_build_object('ok',true,'id',nid);
 end $f$;
 
-create or replace function public.api_admin_zone_delete(p_token text, p_id bigint)
+create or replace function public.api_admin_zone_delete(p_token text, p_id uuid)
 returns json language plpgsql security definer set search_path to 'public' as $f$
 declare v public.staff; used int;
 begin
@@ -142,10 +142,10 @@ begin
 end $f$;
 
 create or replace function public.api_shop_zones_save(p_token text, p_has_delivery boolean default null,
-  p_scope text default null, p_zone_ids bigint[] default null, p_overrides jsonb default null,
+  p_scope text default null, p_zone_ids uuid[] default null, p_overrides jsonb default null,
   p_business_id uuid default null)
 returns json language plpgsql security definer set search_path to 'public' as $f$
-declare v public.staff; bid uuid; k text; val text; zid bigint; sc text;
+declare v public.staff; bid uuid; k text; val text; zid uuid; sc text;
 begin
   v := public.staff_auth(p_token);
   bid := coalesce(p_business_id, v.business_id);
@@ -179,7 +179,7 @@ begin
   -- الأسعار الخاصة: قيمة = سعر خاص، فاضي = ياخد سعر المنطقة العام
   if p_overrides is not null then
     for k, val in select key, value from jsonb_each_text(p_overrides) loop
-      zid := nullif(btrim(k),'')::bigint;
+      zid := nullif(btrim(k),'')::uuid;
       if zid is null then continue; end if;
       if val is null or btrim(val)='' or btrim(val)='null' then
         update public.business_zones set fee_override=null
@@ -204,7 +204,7 @@ begin
 end $f$;
 
 grant execute on function public.api_admin_zones(text) to anon, authenticated;
-grant execute on function public.api_admin_zone_save(text,bigint,text,numeric,integer,boolean,integer) to anon, authenticated;
-grant execute on function public.api_admin_zone_delete(text,bigint) to anon, authenticated;
+grant execute on function public.api_admin_zone_save(text,uuid,text,numeric,integer,boolean,integer) to anon, authenticated;
+grant execute on function public.api_admin_zone_delete(text,uuid) to anon, authenticated;
 grant execute on function public.api_shop_zones_get(text,uuid) to anon, authenticated;
-grant execute on function public.api_shop_zones_save(text,boolean,text,bigint[],jsonb,uuid) to anon, authenticated;
+grant execute on function public.api_shop_zones_save(text,boolean,text,uuid[],jsonb,uuid) to anon, authenticated;
