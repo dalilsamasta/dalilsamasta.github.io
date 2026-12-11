@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مفضلتي — دليل سمسطا</title>
+<meta name="description" content="المحلات اللي عجبتك على دليل سمسطا محفوظة في مكان واحد.">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="مفضلتي — دليل سمسطا">
+<meta property="og:image" content="https://dalilsamasta.github.io/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--orange:#F5822A;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:40px}
+img{display:block;max-width:100%}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 30px}
+.top{background:linear-gradient(150deg,#0B1734,#16325F 62%,#1E4079);padding:calc(10px + env(safe-area-inset-top)) 14px 14px;
+  border-radius:0 0 22px 22px;box-shadow:0 8px 20px rgba(11,23,52,.2)}
+.topin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;flex:0 0 auto}
+.back svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.topin b{color:#fff;font-size:15.5px;font-weight:900}
+.topin .sub{color:rgba(255,255,255,.6);font-size:10.5px;font-weight:700;margin-top:1px}
+.list{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:11px;background:#fff;border-radius:18px;padding:10px;text-decoration:none;color:inherit;
+  box-shadow:0 8px 20px rgba(14,27,51,.07)}
+.item .th{width:62px;height:62px;border-radius:14px;overflow:hidden;background:#E7EBF3;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:22px}
+.item .th img{width:100%;height:100%;object-fit:cover}
+.item b{display:block;font-size:13.5px;font-weight:900}
+.item span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.6}
+.item .rm{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.item .rm svg{width:15px;height:15px;stroke:#E5484D;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty{background:#fff;border-radius:20px;padding:26px 18px;text-align:center;box-shadow:0 8px 20px rgba(14,27,51,.07);margin-top:14px}
+.empty .em{font-size:34px;margin-bottom:8px}
+.empty h2{margin:0 0 6px;font-size:15px;font-weight:900}
+.empty p{margin:0;font-size:12px;font-weight:700;color:var(--muted);line-height:1.9}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:15px;background:var(--navy);color:#fff;
+  font-size:13px;font-weight:900;text-decoration:none;margin-top:14px;box-shadow:0 10px 20px rgba(20,34,74,.2)}
+.note{font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.9;margin-top:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="back" href="/home.html" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></a>
+    <div><b>مفضلتي</b><div class="sub">المحلات اللي حفظتها على المتصفح ده</div></div>
+  </div>
+</header>
+<div class="wrap"><div id="body"><div class="empty"><div class="em">⏳</div><p>بيحمّل…</p></div></div></div>
+
+<script>
+(function(){
+  'use strict';
+  var API='https://gqpaeycopasvkyqziivt.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
+  var K='dalil_favs';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function favs(){try{var a=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+  function save(a){try{localStorage.setItem(K,JSON.stringify(a));}catch(e){}}
+  var box=document.getElementById('body');
+  var ids=favs();
+  if(!ids.length){
+    box.innerHTML='<div class="empty"><div class="em">💛</div><h2>مفضلتك فاضية</h2>'+
+      '<p>دوس على القلب في أي محل على الصفحة الرئيسية وهتلاقيه هنا.<br>المفضلة محفوظة على المتصفح ده.</p>'+
+      '<a class="btn" href="/home.html">روح للرئيسية واختار محلات</a></div>';
+    return;
+  }
+  fetch(API+'/rest/v1/businesses?select=id,name,description,image_url,rating&status=eq.published&id=in.('+ids.map(encodeURIComponent).join(',')+')',{headers:H})
+    .then(function(r){return r.json();})
+    .then(function(list){
+      if(!list||!list.length){
+        box.innerHTML='<div class="empty"><div class="em">💛</div><h2>مفضلتك فاضية</h2><p>المحلات اللي حفظتها مش موجودة دلوقتي.</p><a class="btn" href="/home.html">روح للرئيسية</a></div>';
+        return;
+      }
+      box.innerHTML='<div class="list">'+list.map(function(b){
+        return '<a class="item" href="/shop.html?id='+encodeURIComponent(b.id)+'"><span class="th">'+
+          (b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'🏬')+'</span>'+
+          '<span><b>'+esc(b.name)+'</b><span>'+esc((b.description||'').slice(0,60))+'</span></span>'+
+          '<button class="rm" data-id="'+esc(b.id)+'" aria-label="شيل من المفضلة"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg></button></a>';
+      }).join('')+'</div><div class="note">المفضلة محفوظة على المتصفح ده. المفضلة بتاعت التطبيق منفصلة.</div>';
+      box.addEventListener('click',function(e){
+        var b=e.target.closest('.rm'); if(!b) return;
+        e.preventDefault(); e.stopPropagation();
+        var id=b.getAttribute('data-id');
+        save(favs().filter(function(x){return x!==id;}));
+        b.closest('.item').remove();
+        if(!favs().length) box.innerHTML='<div class="empty"><div class="em">💛</div><h2>مفضلتك فاضية</h2><p>دوس على القلب في أي محل وهتلاقيه هنا.</p><a class="btn" href="/home.html">روح للرئيسية</a></div>';
+      });
+    })
+    .catch(function(){
+      box.innerHTML='<div class="empty"><div class="em">⚠️</div><h2>مش قادرين نجيب المفضلة</h2><p>جرّب تحدّث الصفحة.</p></div>';
+    });
+})();
+</script>
+</body>
+</html>
