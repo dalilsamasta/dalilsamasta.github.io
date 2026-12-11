@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 .sec{margin-top:20px}
 .shead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
 .shead h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.2px;position:relative;padding-bottom:7px}
-.shead h2 .bar{display:block;position:absolute;bottom:0;right:0;width:28px;height:3px;border-radius:99px;background:var(--orange)}
+.shead h2 .sbar{display:block;position:absolute;bottom:0;right:0;width:28px;height:3px;border-radius:99px;background:var(--orange);padding:0;border:0}
 .shead .allbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--orange);
   font-size:11.5px;font-weight:800;padding:2px 0}
 .shead .allbtn .cir{width:18px;height:18px;border-radius:50%;background:rgba(245,130,42,.14);display:flex;align-items:center;justify-content:center}
@@ -267,7 +267,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>التصنيفات<span class="bar"></span></h2>
+      <h2>التصنيفات<span class="sbar"></span></h2>
       <button class="allbtn" id="catsAll">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div class="card"><div class="cats" id="cats"><div class="skel" style="width:64px;height:64px"></div></div></div>
@@ -275,7 +275,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>الأكثر بحثاً<span class="bar"></span></h2>
+      <h2>الأكثر بحثاً<span class="sbar"></span></h2>
       <button class="allbtn" id="termsAll" hidden>عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div id="terms"><div class="empty">بيحمّل…</div></div>
@@ -294,7 +294,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>المحلات القريبة منك<span class="bar"></span></h2>
+      <h2>المحلات القريبة منك<span class="sbar"></span></h2>
       <button class="allbtn" data-scroll="new">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div class="rail" id="nearby"></div>
@@ -302,7 +302,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>عروض وتخفيضات<span class="bar"></span></h2>
+      <h2>عروض وتخفيضات<span class="sbar"></span></h2>
       <button class="allbtn" data-scroll="offers">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div id="offers"></div>
@@ -310,7 +310,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>الأكثر طلباً<span class="bar"></span></h2>
+      <h2>الأكثر طلباً<span class="sbar"></span></h2>
       <button class="allbtn" data-scroll="top">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div class="rail" id="topProducts"></div>
@@ -347,7 +347,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>خدمات سريعة<span class="bar"></span></h2>
+      <h2>خدمات سريعة<span class="sbar"></span></h2>
     </div>
     <div class="quick" id="quick"></div>
   </section>
@@ -367,7 +367,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>أضيف حديثاً<span class="bar"></span></h2>
+      <h2>أضيف حديثاً<span class="sbar"></span></h2>
       <button class="allbtn" data-scroll="new">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div class="rail" id="newest"></div>
@@ -375,7 +375,7 @@ button{font-family:inherit;cursor:pointer}
 
   <section class="sec">
     <div class="shead">
-      <h2>الأكثر مشاهدة<span class="bar"></span></h2>
+      <h2>الأكثر مشاهدة<span class="sbar"></span></h2>
       <button class="allbtn" data-scroll="viewed">عرض الكل <span class="cir"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span></button>
     </div>
     <div class="rail" id="viewed"></div>
