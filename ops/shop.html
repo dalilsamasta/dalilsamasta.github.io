@@ -82,7 +82,7 @@
   .stat.s2 b{color:var(--navy3)}
   .stat.s3 b{color:var(--green)}
 
-  .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:2px}
   .tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:#41506B;border-radius:12px;
     padding:9px 15px;font-size:12.5px;font-weight:800;cursor:pointer}
   .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -221,6 +221,31 @@
   .stbtn.on[data-state="open"]{background:#EAF8F0;color:#12764A}
   .stbtn.on[data-state="busy"]{background:#FFF6EC;color:#8A5A22}
   .stbtn.on[data-state="closed"]{background:#FDECEC;color:#B03034}
+
+  /* ---------- delivery ---------- */
+  .dzsw{display:flex;align-items:center;gap:12px}
+  .dzst{font-size:13.5px;font-weight:900;color:var(--navy)}
+  .dzsh{font-size:11.5px;font-weight:700;color:#7C8AA3;margin-top:3px;line-height:1.7}
+  .tog{width:52px;height:30px;border-radius:999px;background:#DDE4F0;border:0;position:relative;flex:0 0 auto;cursor:pointer;padding:0;transition:.18s}
+  .tog i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(20,34,74,.25);transition:.18s}
+  .tog.on{background:linear-gradient(180deg,#2BC07A,var(--green))}
+  .tog.on i{inset-inline-start:25px}
+  .seg{display:flex;gap:6px;background:#F2F5FB;border-radius:12px;padding:5px;margin-bottom:10px}
+  .segbtn{flex:1;border:0;background:none;border-radius:9px;padding:9px 0;font-family:inherit;font-size:12.5px;font-weight:900;color:#5B6B87;cursor:pointer}
+  .segbtn.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,34,74,.12)}
+  .dzhint{font-size:11.5px;font-weight:700;color:#7C8AA3;line-height:1.8;margin:0 2px 10px}
+  .dzrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F1F4F9}
+  .dzrow .grow{flex:1;min-width:0}
+  .dzn{font-size:13px;font-weight:900;color:var(--navy)}
+  .dzm{font-size:11.5px;font-weight:700;color:#7C8AA3;margin-top:3px}
+  .dzm s{color:#B7C0D2}
+  .np{color:var(--red);font-weight:900}
+  .dzov{width:92px;flex:0 0 auto;text-align:center;padding:9px 8px;border-radius:11px;border:1.5px solid #E3E9F4;font-family:inherit;font-size:13px;font-weight:800;color:var(--navy);direction:ltr}
+  .cb{width:26px;height:26px;flex:0 0 auto;border-radius:8px;border:2px solid #D3DBE9;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .cb svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .cb.on{background:linear-gradient(180deg,var(--orange2),var(--orange));border-color:transparent}
+  .cb.on svg{opacity:1}
+  .dzwarn{background:#FDECEC;border:1px solid #F7C9CA;color:#B03034;border-radius:11px;padding:9px 11px;font-size:11.5px;font-weight:800;line-height:1.8;margin-top:10px}
 </style>
 </head>
 
@@ -311,6 +336,7 @@
       <button class="tab" data-view="ratings">التقييمات</button>
       <button class="tab" data-view="offers">العروض</button>
       <button class="tab" data-view="info">بيانات المحل</button>
+      <button class="tab" data-view="delivery">التوصيل</button>
     </div>
 
     <div id="ordersView">
@@ -388,6 +414,7 @@
       </div>
 
     </div>
+    <div id="deliveryView" class="hide"></div>
   </div>
 </div>
 
@@ -750,19 +777,33 @@
   };
 
   /* ---------- views ---------- */
+  function scrollTabIntoView(t){
+    var tw=$('tabs'); if(!tw||!t) return;
+    var tr=t.getBoundingClientRect(), cr=tw.getBoundingClientRect(), d=0;
+    if(tr.left<cr.left) d=tr.left-cr.left-12;
+    else if(tr.right>cr.right) d=tr.right-cr.right+12;
+    if(d) tw.scrollLeft+=d;
+  }
+  window.addEventListener('load',function(){
+    var on=document.querySelector('.tab.on'); if(on) setTimeout(function(){ scrollTabIntoView(on); },60);
+  });
   function setView(v){
     state.view=v;
+    var at=document.querySelector('.tab[data-view="'+v+'"]');
+    if(at) scrollTabIntoView(at);
     [].forEach.call(document.querySelectorAll('.tab'),function(t){ t.classList.toggle('on',t.getAttribute('data-view')===v); });
     $('ordersView').classList.toggle('hide',v!=='orders');
     $('productsView').classList.toggle('hide',v!=='products');
     $('ratingsView').classList.toggle('hide',v!=='ratings');
     $('offersView').classList.toggle('hide',v!=='offers');
     $('infoView').classList.toggle('hide',v!=='info');
+    $('deliveryView').classList.toggle('hide',v!=='delivery');
     if(v==='orders'){ loadOrders(); loadCounts(); }
     if(v==='products'){ loadProducts(); }
     if(v==='ratings'){ loadRatings().catch(fail); }
     if(v==='offers'){ loadOffers().catch(fail); }
     if(v==='info'){ loadBiz(); }
+    if(v==='delivery'){ loadDelivery().catch(fail); }
   }
 
   function fail(e){
@@ -770,6 +811,106 @@
     if(e&&e.code==='no_function') msg='السيستم لسه مش متظبط على السيرفر.';
     $('errText').textContent=msg; $('errBanner').classList.remove('hide');
     setTimeout(function(){ $('errBanner').classList.add('hide'); },6000);
+  }
+
+  /* ---------- delivery ---------- */
+  function loadDelivery(){
+    return rpc('api_shop_zones_get',{p_token:state.token}).then(function(d){
+      d=d||{};
+      state.dz={has_delivery:!!d.has_delivery, scope:(d.scope==='selected'?'selected':'all'),
+        zones:(Array.isArray(d.zones)?d.zones:[]).map(function(z){
+          return {id:z.id,name:z.name,fee:z.fee,minutes:z.minutes,selected:!!z.selected,
+                  fee_override:(z.fee_override==null?null:z.fee_override)};
+        })};
+      renderDelivery();
+    });
+  }
+  function collectDz(){
+    if(!state.dz) return;
+    [].forEach.call(document.querySelectorAll('.dzov'),function(inp){
+      var id=inp.getAttribute('data-zone'), val=inp.value.trim();
+      state.dz.zones.forEach(function(z){ if(String(z.id)===String(id)) z.fee_override=(val===''?null:val); });
+    });
+  }
+  function renderDelivery(){
+    var d=state.dz||{zones:[]}, zs=d.zones||[];
+    var on=!!d.has_delivery, sel=d.scope==='selected';
+    var h='<div class="formcard" style="margin-bottom:12px">'+
+      '<div class="sect">التوصيل للمنازل</div>'+
+      '<div class="dzsw"><div style="flex:1"><div class="dzst">'+(on?'المحل بيوصل':'المحل مش بيوصل')+'</div>'+
+      '<div class="dzsh">'+(on?'العملاء يقدروا يطلبوا توصيل من المحل':'المحل بيظهر للعملاء، بس من غير طلب توصيل')+'</div></div>'+
+      '<button class="tog'+(on?' on':'')+'" id="dzToggle" aria-label="تشغيل التوصيل"><i></i></button></div></div>';
+    h+='<div class="formcard">'+
+      '<div class="sect">المناطق اللي بتوصلها</div>'+
+      '<div class="seg" id="dzSeg">'+
+        '<button class="segbtn'+(sel?'':' on')+'" data-scope="all">كل المناطق</button>'+
+        '<button class="segbtn'+(sel?' on':'')+'" data-scope="selected">مناطق محددة</button>'+
+      '</div>'+
+      '<div class="dzhint">'+(sel
+        ? 'اختار المناطق اللي بتوصلها بس — أي منطقة مش مختارة مش هتظهر للعميل.'
+        : 'بتوصل كل المناطق النشطة بسعرها العام. ولو عايز سعر مختلف في منطقة، اكتبه في خانة «سعر خاص».')+'</div>';
+    if(!zs.length){
+      h+='<div class="empty">الإدارة لسه مضفتش مناطق توصيل</div>';
+    } else {
+      h+=zs.map(function(z){
+        var hasOv=(z.fee_override!=null&&z.fee_override!=='');
+        var eff=hasOv?z.fee_override:z.fee;
+        var unset=(eff==null);
+        return '<div class="dzrow">'+
+          (sel?'<button class="cb'+(z.selected?' on':'')+'" data-zsel="'+z.id+'"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button>':'')+
+          '<div class="grow"><div class="dzn">'+esc(z.name)+'</div>'+
+            '<div class="dzm">'+(unset?'<span class="np">لسه من غير سعر</span>':money(eff)+(hasOv&&z.fee!=null?' · بدل <s>'+money(z.fee)+'</s>':''))+
+            (z.minutes?' · حوالي '+z.minutes+' دقيقة':'')+'</div></div>'+
+          '<input class="dzov" data-zone="'+z.id+'" inputmode="decimal" placeholder="سعر خاص" value="'+(hasOv?esc(z.fee_override):'')+'" dir="ltr">'+
+        '</div>';
+      }).join('');
+    }
+    h+='<div class="dzwarn hide" id="dzWarn"></div>'+
+      '<button class="btn primary" id="dzSave" style="margin-top:14px">حفظ التوصيل</button>'+
+      '<div class="ok hide" id="dzOk">اتحفظ التوصيل</div>'+
+      '<div class="dzhint" style="margin-top:8px">السعر العام بتحدده الإدارة. لو سيبت «سعر خاص» فاضي، المنطقة بتاخد السعر العام.</div>'+
+      '</div>';
+    $('deliveryView').innerHTML=h;
+  }
+  $('deliveryView').addEventListener('click',function(ev){
+    if(ev.target.closest('#dzToggle')){
+      collectDz(); state.dz.has_delivery=!state.dz.has_delivery; renderDelivery(); return;
+    }
+    var s=ev.target.closest('[data-scope]');
+    if(s){ collectDz(); state.dz.scope=s.getAttribute('data-scope'); renderDelivery(); return; }
+    var c=ev.target.closest('[data-zsel]');
+    if(c){
+      collectDz();
+      var id=c.getAttribute('data-zsel');
+      state.dz.zones.forEach(function(z){ if(String(z.id)===String(id)) z.selected=!z.selected; });
+      renderDelivery(); return;
+    }
+    if(ev.target.closest('#dzSave')) saveDelivery();
+  });
+  function saveDelivery(){
+    var d=state.dz; if(!d) return;
+    collectDz();
+    var warn=$('dzWarn');
+    var ids=d.zones.filter(function(z){ return z.selected; }).map(function(z){ return z.id; });
+    if(d.scope==='selected' && !ids.length){
+      warn.textContent='اختار منطقة واحدة على الأقل، أو خليها «كل المناطق».';
+      warn.classList.remove('hide'); return;
+    }
+    var ov={};
+    d.zones.forEach(function(z){ if(z.fee_override!=null && z.fee_override!=='') ov[z.id]=String(z.fee_override); });
+    var btn=$('dzSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+    warn.classList.add('hide');
+    rpc('api_shop_zones_save',{p_token:state.token,p_has_delivery:!!d.has_delivery,p_scope:d.scope,
+      p_zone_ids:ids,p_overrides:ov})
+      .then(function(){ return loadDelivery(); })
+      .then(function(){
+        var ok=$('dzOk');
+        if(ok){ ok.classList.remove('hide'); setTimeout(function(){ ok.classList.add('hide'); },2500); }
+      })
+      .catch(function(e){
+        var w=$('dzWarn'); w.textContent=(e&&e.message)||'مش قادر أحفظ'; w.classList.remove('hide');
+        var b=$('dzSave'); if(b){ b.disabled=false; b.textContent='حفظ التوصيل'; }
+      });
   }
 
   function showApp(){
