@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حسابي — دليل سمسطا</title>
+<meta name="description" content="حسابك على دليل سمسطا: مفضلتك وإشعاراتك وتحميل التطبيق.">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="حسابي — دليل سمسطا">
+<meta property="og:image" content="https://dalilsamasta.github.io/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--orange:#F5822A;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:30px}
+img{display:block;max-width:100%}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 30px}
+.top{background:linear-gradient(150deg,#0B1734,#16325F 62%,#1E4079);padding:calc(12px + env(safe-area-inset-top)) 14px 42px;
+  border-radius:0 0 26px 26px;box-shadow:0 8px 20px rgba(11,23,52,.2)}
+.topin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;flex:0 0 auto}
+.back svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.topin b{color:#fff;font-size:15.5px;font-weight:900}
+.who{margin:-30px 14px 0;background:#fff;border-radius:22px;padding:16px;box-shadow:0 12px 26px rgba(14,27,51,.1);
+  display:flex;align-items:center;gap:12px;position:relative;max-width:452px}
+@media(min-width:480px){.who{margin-inline:auto}}
+.who .av{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--navy);flex:0 0 auto}
+.who .av img{width:100%;height:100%;object-fit:cover}
+.who b{display:block;font-size:15px;font-weight:900}
+.who span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#fff;border-radius:18px;padding:13px;box-shadow:0 8px 20px rgba(14,27,51,.07);text-decoration:none;color:inherit}
+.stat .n{font-size:22px;font-weight:900;color:var(--navy);line-height:1.2}
+.stat .l{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:2px}
+.rows{margin-top:12px;background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(14,27,51,.07);overflow:hidden}
+.row{display:flex;align-items:center;gap:11px;padding:13px 14px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ic{width:34px;height:34px;border-radius:11px;background:#EEF3FB;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.row .ic svg{width:17px;height:17px;stroke:var(--navy);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row b{font-size:13px;font-weight:800}
+.row .ar{margin-inline-start:auto;width:16px;height:16px;stroke:#B9C4D6;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:16px;background:var(--orange);color:#fff;
+  font-size:13.5px;font-weight:900;text-decoration:none;margin-top:14px;box-shadow:0 12px 22px rgba(245,130,42,.32)}
+.cta svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.note{font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.9;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="back" href="/home.html" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></a>
+    <b>حسابي</b>
+  </div>
+</header>
+
+<div class="who">
+  <div class="av"><img src="/falcon_head.webp" alt=""></div>
+  <div>
+    <b id="whoName">زائر</b>
+    <span id="whoSub">بتستخدم دليل سمسطا من المتصفح</span>
+  </div>
+</div>
+
+<div class="wrap" style="margin-top:0">
+  <div class="grid">
+    <a class="stat" href="/favorites.html"><div class="n" id="favCount">0</div><div class="l">في مفضلتك</div></a>
+    <a class="stat" href="/notifications.html"><div class="n" id="notifCount">—</div><div class="l">إشعاراتك</div></a>
+  </div>
+
+  <div class="rows">
+    <a class="row" href="/favorites.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5.1 5.1 0 0 0-7.2 0L12 8.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-7.2a5.1 5.1 0 0 0 0-7.2z"/></svg></span><b>مفضلتي</b><svg class="ar" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a>
+    <a class="row" href="/notifications.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><b>إشعاراتي</b><svg class="ar" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a>
+    <a class="row" href="/ask.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></span><b>اسأل الصقر</b><svg class="ar" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a>
+    <a class="row" href="/home.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9h12v-9"/></svg></span><b>الصفحة الرئيسية</b><svg class="ar" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a>
+  </div>
+
+  <a class="cta" href="/download/"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>حمّل التطبيق وحسابك كامل</a>
+  <div class="note">الحساب والتسجيل والطلبات جوه التطبيق. هنا في المتصفح بنحفظ مفضلتك على الجهاز ده بس.</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var API='https://gqpaeycopasvkyqziivt.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
+  var favs=[];
+  try{ favs=JSON.parse(localStorage.getItem('dalil_favs')||'[]'); }catch(e){ favs=[]; }
+  if(!Array.isArray(favs)) favs=[];
+  document.getElementById('favCount').textContent=favs.length;
+  var dev='';
+  try{ dev=localStorage.getItem('dalil_device_id')||''; }catch(e){}
+  if(/^[A-Za-z0-9_-]{8,100}$/.test(dev)){
+    document.getElementById('whoSub').textContent='جهازك متسجل على الدليل · '+dev.slice(0,8);
+    fetch(API+'/rest/v1/notifications?select=id&device_id=eq.'+encodeURIComponent(dev)+'&is_active=eq.true&limit=100',{headers:H})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(l){ document.getElementById('notifCount').textContent=(l&&l.length)||0; })
+      .catch(function(){ document.getElementById('notifCount').textContent='—'; });
+  } else {
+    document.getElementById('notifCount').textContent='0';
+  }
+})();
+</script>
+</body>
+</html>
