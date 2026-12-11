@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اسأل الصقر — دليل سمسطا</title>
+<meta name="description" content="اسأل صقر سمسطا عن أي محل أو منتج أو خدمة في سمسطا وهيرد عليك من بيانات الدليل.">
+<meta name="theme-color" content="#14224A">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="اسأل الصقر — دليل سمسطا">
+<meta property="og:image" content="https://dalilsamasta.github.io/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--navy3:#1E3A6B;--orange:#F5822A;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:96px}
+img{display:block;max-width:100%}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(150deg,#0B1734,#16325F 62%,#1E4079);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 12px;border-radius:0 0 22px 22px;box-shadow:0 8px 20px rgba(11,23,52,.2)}
+.topin{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;flex:0 0 auto}
+.back svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.topin b{color:#fff;font-size:15px;font-weight:900}
+.topin .sub{color:rgba(255,255,255,.62);font-size:10.5px;font-weight:700;margin-top:1px}
+.falcon{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fff;margin-inline-start:auto;flex:0 0 auto}
+.falcon img{width:100%;height:100%;object-fit:cover}
+.chat{padding-top:14px}
+.msg{display:flex;gap:8px;margin-bottom:10px}
+.msg .av{width:30px;height:30px;border-radius:50%;background:#fff;overflow:hidden;flex:0 0 auto;box-shadow:0 3px 8px rgba(14,27,51,.1)}
+.msg .av img{width:100%;height:100%;object-fit:cover}
+.bub{background:#fff;border-radius:16px;padding:11px 13px;font-size:13px;font-weight:700;line-height:1.8;
+  box-shadow:0 6px 16px rgba(14,27,51,.07);max-width:82%}
+.msg.me{justify-content:flex-start;flex-direction:row-reverse}
+.msg.me .bub{background:var(--navy);color:#fff;border-radius:16px 16px 4px 16px}
+.msg.bot .bub{border-radius:16px 16px 16px 4px}
+.reslist{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.res{display:flex;align-items:center;gap:9px;background:#F7F9FC;border-radius:13px;padding:7px;text-decoration:none;color:inherit}
+.res .th{width:42px;height:42px;border-radius:11px;overflow:hidden;background:#E7EBF3;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:17px}
+.res .th img{width:100%;height:100%;object-fit:cover}
+.res b{display:block;font-size:12.5px;font-weight:800}
+.res span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{border:1px solid rgba(245,130,42,.4);background:rgba(245,130,42,.1);color:#B4611A;border-radius:999px;
+  padding:7px 12px;font-size:11.5px;font-weight:800;font-family:inherit}
+.composer{position:fixed;bottom:0;right:0;left:0;background:rgba(255,255,255,.98);border-top:1px solid var(--line);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:30}
+.composer .in{max-width:480px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.composer input{flex:1;height:44px;border-radius:999px;border:1px solid var(--line);background:#F6F8FC;padding:0 15px;
+  font-family:inherit;font-size:13px;font-weight:700;outline:0;color:var(--ink)}
+.composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--orange);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px rgba(245,130,42,.35)}
+.composer button svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.typing{display:inline-flex;gap:4px;align-items:center}
+.typing i{width:6px;height:6px;border-radius:50%;background:#B9C4D6;display:block;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="back" href="/home.html" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></a>
+    <div>
+      <b>اسأل الصقر</b>
+      <div class="sub">صقر سمسطا بيرد من بيانات الدليل</div>
+    </div>
+    <div class="falcon"><img src="/falcon_head.webp" alt=""></div>
+  </div>
+</header>
+
+<div class="wrap chat" id="chat"></div>
+
+<div class="composer">
+  <div class="in">
+    <input id="q" type="search" placeholder="اسأل عن مطعم أو منتج أو خدمة…" autocomplete="off">
+    <button id="send" aria-label="ابعت"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-7 16-2.5-6.5z"/></svg></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var API='https://gqpaeycopasvkyqziivt.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
+  var H={'apikey':KEY,'Authorization':'Bearer '+KEY};
+  var S={biz:[],prods:[],cats:[]};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function get(p){return fetch(API+'/rest/v1/'+p,{headers:H}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  var chat=document.getElementById('chat');
+  function bubble(html,who){
+    var d=document.createElement('div');
+    d.className='msg '+(who==='me'?'me':'bot');
+    if(who!=='me') d.innerHTML='<span class="av"><img src="/falcon_head.webp" alt=""></span><div class="bub">'+html+'</div>';
+    else d.innerHTML='<div class="bub">'+html+'</div>';
+    chat.appendChild(d);
+    d.scrollIntoView({behavior:'smooth',block:'end'});
+    return d;
+  }
+  function norm(s){return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').trim();}
+  function cardShop(b){
+    return '<a class="res" href="/shop.html?id='+encodeURIComponent(b.id)+'"><span class="th">'+(b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'🏬')+'</span>'+
+      '<span><b>'+esc(b.name)+'</b><span>'+esc((b.description||'').slice(0,52))+'</span></span></a>';
+  }
+  function cardProd(p){
+    return '<a class="res" href="/shop.html?id='+encodeURIComponent(p.business_id)+'"><span class="th">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'🍽️')+'</span>'+
+      '<span><b>'+esc(p.name)+'</b><span>'+Number(p.price||0).toFixed(0)+' ج.م</span></span></a>';
+  }
+  function answer(term){
+    var t=norm(term);
+    if(!t) return 'اكتب كلمة وأنا أدوّر لك.';
+    var shops=S.biz.filter(function(b){return norm(b.name).indexOf(t)>=0||norm(b.description).indexOf(t)>=0;});
+    var prods=S.prods.filter(function(p){return norm(p.name).indexOf(t)>=0||norm(p.description).indexOf(t)>=0;});
+    if(!shops.length&&!prods.length){
+      var cat=S.cats.filter(function(c){return norm(c.name).indexOf(t)>=0;})[0];
+      if(cat){
+        var inCat=S.biz.filter(function(b){return String(b.category_id)===String(cat.id);});
+        if(inCat.length) shops=inCat;
+        else return 'فيه تصنيف «'+esc(cat.name)+'» بس لسه مفيش محلات متسجلة فيه. أول ما ينزل هتلاقيه هنا.';
+      }
+    }
+    if(!shops.length&&!prods.length){
+      return 'مفيش نتايج لـ «'+esc(term)+'» في الدليل دلوقتي. جرّب كلمة تانية زي «كافيه» أو «بيتزا».';
+    }
+    var out='';
+    if(shops.length) out+='<div>لقيت '+shops.length+(shops.length===1?' محل':' محلات')+':</div><div class="reslist">'+shops.slice(0,4).map(cardShop).join('')+'</div>';
+    if(prods.length) out+='<div style="margin-top:8px">ولقيت '+prods.length+(prods.length===1?' منتج':' منتجات')+':</div><div class="reslist">'+prods.slice(0,4).map(cardProd).join('')+'</div>';
+    return out;
+  }
+  function ask(term){
+    if(!term.trim()) return;
+    bubble(esc(term),'me');
+    var t=bubble('<span class="typing"><i></i><i></i><i></i></span>','bot');
+    setTimeout(function(){ t.querySelector('.bub').innerHTML=answer(term); t.scrollIntoView({behavior:'smooth',block:'end'}); },420);
+  }
+  document.getElementById('send').addEventListener('click',function(){var q=document.getElementById('q');ask(q.value);q.value='';});
+  document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter'){ask(this.value);this.value='';}});
+  chat.addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(c) ask(c.getAttribute('data-q'));
+  });
+
+  bubble('أهلًا 👋 أنا صقر سمسطا. اسألني عن أي محل أو منتج أو خدمة في سمسطا وأنا أدوّر لك في الدليل.','bot');
+
+  Promise.all([
+    get('businesses?select=id,name,description,image_url,category_id&status=eq.published&limit=100').catch(function(){return [];}),
+    get('business_products?select=name,description,price,image_url,business_id&is_active=eq.true&limit=200').catch(function(){return [];}),
+    get('categories?select=id,name,icon&is_active=eq.true&order=sort_order').catch(function(){return [];})
+  ]).then(function(r){
+    S.biz=r[0]||[];S.prods=r[1]||[];S.cats=r[2]||[];
+    var qs=S.cats.slice(0,4).map(function(c){return '<button class="chip" data-q="'+esc(c.name)+'">'+esc(c.icon||'')+' '+esc(c.name)+'</button>';}).join('');
+    bubble('تقدر تسألني مثلًا:<div class="chips">'+qs+'</div>','bot');
+  });
+})();
+</script>
+</body>
+</html>
