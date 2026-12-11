@@ -232,7 +232,8 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
   /* "8 ص - 12 م" → {open:true|false|null} */
   function parseHours(txt){
     if(!txt) return null;
-    var t=String(txt).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[–—−]/g,'-');
+    var t=String(txt).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[–—−]/g,'-')
+      .replace(/\s*(?:إلى|الى|حتى)\s*/g,' - ').replace(/\s*-\s*/g,' - ');
     var m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|م|am|pm)?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*(ص|م|am|pm)?/i);
     if(!m) return null;
     function toMin(h,mm,ap){
@@ -242,7 +243,9 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
       else if(ap==='ص'||ap==='am'){ if(h===12) x-=720; }
       return x;
     }
-    var a=toMin(m[1],m[2],m[3]), b=toMin(m[4],m[5],m[6]);
+    var endAp=m[6];
+    if(!endAp && /بعد منتصف الليل|بعد 12|بعد ١٢/.test(txt)) endAp='ص';
+    var a=toMin(m[1],m[2],m[3]), b=toMin(m[4],m[5],endAp);
     var now=new Date(); var cur=now.getHours()*60+now.getMinutes();
     var open = b>a ? (cur>=a&&cur<b) : (cur>=a||cur<b);
     return {open:open,a:a,b:b};
@@ -257,6 +260,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     if(cat) chips+='<span class="chip gold"><svg viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5"/><path d="M6 10v9h12v-9"/></svg>'+esc(cat)+'</span>';
     var views=Number(b.views_count)||0;
     if(views>0) chips+='<span class="chip"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>'+ar(views)+' مشاهدة</span>';
+    if(b.has_delivery) chips+='<span class="chip"><svg viewBox="0 0 24 24"><path d="M3 7h9v8H3z"/><path d="M12 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg>فيه توصيل</span>';
     /* الروزيت الزرقا (زي السوشيال) بدل شيب «موثّق» الدهبي */
     var ros = b.is_verified
       ? '<svg class="rosette" viewBox="0 0 24 24" aria-label="موثّق">'+
@@ -276,9 +280,11 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
 
     var info='';
     if(b.address) info+='<div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span>'+esc(b.address)+'</span></div>';
+    if(b.has_delivery) info+='<div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h9v8H3z"/><path d="M12 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span><span>توصيل داخل سمسطا</span></div>';
     if(b.opening_hours){
       var oh=parseHours(b.opening_hours);
-      var st=oh?('<span class="open-now '+(oh.open?'y':'n')+'"><i></i>'+(oh.open?'مفتوح الآن':'مغلق الآن')+'</span>'):'';
+      var isOpen = b.open_state==='closed' ? false : (b.open_state==='open' ? true : (oh?oh.open:null));
+      var st=isOpen===null?'':('<span class="open-now '+(isOpen?'y':'n')+'"><i></i>'+(isOpen?'مفتوح الآن':'مغلق الآن')+'</span>');
       info+='<div class="row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></span><span><b>'+esc(b.opening_hours)+'</b>'+st+'</span></div>';
     }
     if(b.phone) info+='<div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg></span><span dir="ltr">'+esc(b.phone)+'</span></div>';
@@ -294,6 +300,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
     if(b.phone) half+='<a class="btn btn-call" href="tel:'+esc(String(b.phone).replace(/\s/g,''))+'"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>اتصل</a>';
     if(b.lat!=null&&b.lon!=null) half+='<a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query='+b.lat+','+b.lon+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>الاتجاهات</a>';
     if(half) acts+='<div class="pair">'+half+'</div>';
+    acts+='<a class="btn btn-map" href="/download/"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>حمّل تطبيق دليل سمسطا</a>';
     if(acts) out+='<div class="actions">'+acts+'</div>';
 
     var soc='';
@@ -350,7 +357,7 @@ footer{text-align:center;font-size:10.5px;font-weight:700;color:#9AA8C2;padding:
   var id=getId();
   if(!id){ notFound('اللينك ناقص رقم المحل. جرّب تفتحه من زرار المشاركة جوه دليل سمسطا.'); }
   else{
-    get('/rest/v1/businesses?select=id,name,description,phone,whatsapp,address,lat,lon,rating,image_url,opening_hours,views_count,category_id,is_verified,facebook,instagram,tiktok,website&id=eq.'+encodeURIComponent(id)+'&status=eq.published&limit=1')
+    get('/rest/v1/businesses?select=id,name,description,phone,whatsapp,address,lat,lon,rating,image_url,opening_hours,views_count,category_id,is_verified,facebook,instagram,tiktok,website,has_delivery,open_state&id=eq.'+encodeURIComponent(id)+'&status=eq.published&limit=1')
       .then(function(rows){
         if(!rows||!rows.length){ notFound('يمكن المحل لسه مش منشور أو اللينك قديم.'); return null; }
         var b=rows[0];
