@@ -397,10 +397,12 @@
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(n){ var v=Number(n||0); return v.toLocaleString('en-US',{maximumFractionDigits:2}); }
   function egp(n){ return num(n)+' ج'; }
+  function p2(n){ return (n<10?'0':'')+n; }
   function fmtDate(s){ if(!s) return '—'; var d=new Date(s);
-    return d.toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+    return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p2(d.getHours())+':'+p2(d.getMinutes()); }
   function fmtDay(s){ if(!s) return '—'; var d=new Date(s);
-    return d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'}); }
+    return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
+  function dueTxt(v){ var n=Number(v||0); return n<0?('للمندوب '+egp(-n)):egp(n); }
   function today(){ var d=new Date(); return d.toISOString().slice(0,10); }
   var toastT=null;
   function toast(m){ var el=$('toastMsg'); el.textContent=m; el.classList.add('on');
@@ -556,7 +558,7 @@
       h+='<div class="kpis" style="margin-top:12px">'+
         kpi('g','التحصيل الكاش',egp(d.cash_collected),'أوردرات اتسلّمت','M3 7h18v11H3zM3 11h18')+
         kpi('o','نصيب المكتب من التوصيل',egp(d.office_share),'بعد عمولة المناديب','M12 3v18M7 7h7a3 3 0 1 1 0 6H7')+
-        kpi('','مستحق على المناديب',egp(d.due_total),'كاش معاهم لسه ماوردوهوش','M12 8v8M8 12h8')+
+        kpi('','مستحق على المناديب',dueTxt(d.due_total),'كاش معاهم لسه ماوردوهوش','M12 8v8M8 12h8')+
         kpi('','المناديب',num(d.drivers_open)+'/'+num(d.drivers_total),num(d.drivers_busy)+' مشغولين بأوردرات','M9 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-3 2.5-5 6-5s6 2 6 5')+
         '</div>';
       h+='<div class="grid2">'+
@@ -661,7 +663,7 @@
       return;
     }
     sel.innerHTML='<option value="">'+esc(allLabel||'كل المناديب')+'</option>'+
-      state.drv.map(function(d){ return '<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>'; }).join('');
+      state.drv.map(function(d){ return '<option value="'+esc(d.id)+'">'+esc(d.name)+' · '+esc(d.phone||'')+'</option>'; }).join('');
     sel.value=val||'';
   }
   function loadOrders(){
@@ -827,7 +829,7 @@
           return '<tr><td><b>'+esc(d.name)+'</b><div style="color:#8A98B3;font-size:11.5px" class="mono">'+esc(d.phone||'')+'</div></td>'+
             '<td>'+duty+'</td><td class="num">'+num(d.today_orders)+'</td><td class="hide-sm">'+busy+'</td>'+
             '<td class="num">'+egp(d.cash_today)+'</td><td class="num hide-sm">'+egp(d.commission_today)+'</td>'+
-            '<td class="num"><b>'+egp(d.due)+'</b></td>'+
+            '<td class="num"><b>'+dueTxt(d.due)+'</b></td>'+
             '<td style="white-space:nowrap">'+
               '<button class="btn soft sm" data-mny="'+esc(d.id)+'">كشف</button> '+
               '<button class="btn soft sm" data-edt="'+esc(d.id)+'">تعديل</button> '+
@@ -908,7 +910,7 @@
           '<div><span>تحصيل كاش</span><b>'+egp(t.cash)+'</b></div>'+
           '<div><span>عمولة المندوب</span><b>'+egp(t.commission)+'</b></div>'+
           '<div class="big"><span>نصيب المكتب من التوصيل</span><b>'+egp(t.office_share)+'</b></div>'+
-          '<div class="big"><span>المستحق للمكتب</span><b>'+egp(d.due)+'</b></div>'+
+          '<div class="big"><span>المستحق للمكتب</span><b>'+dueTxt(d.due)+'</b></div>'+
           '</div>';
         h+='<div class="ph" style="border:0;padding-inline:0"><h3>أوردرات اتسلّمت</h3><span class="tot">'+num(o.length)+'</span></div>';
         h+=o.length?('<div class="tblwrap"><table class="dtbl"><thead><tr><th>الكود</th><th>التاريخ</th>'+
