@@ -1290,28 +1290,142 @@
       .catch(function(e){ b.disabled=false; toast((e&&e.message)||'حصلت مشكلة'); });
   });
 
-  /* ---------- taxonomy ---------- */
+  /* ---------- taxonomy (المجموعات + الأقسام) ---------- */
   function loadTax(){
     $('vTax').innerHTML='<div class="empty">بيحمّل…</div>';
     rpc('api_admin_taxonomy',{p_token:state.token}).then(function(t){
       state.tax=t||{};
-      function block(title,rows,extra){
-        return '<div class="card"><h3>'+title+' <span class="muted">('+num(rows.length)+')</span></h3>'+
-          (rows.length?rows.map(function(r){
-            return '<div class="row" style="padding:7px 0;border-bottom:1px solid #F1F4F9">'+
-              '<span class="grow" style="font-weight:700;font-size:13.5px">'+esc(r.name)+'</span>'+
-              (extra?extra(r):'')+'</div>';
-          }).join(''):'<div class="empty">فاضي</div>')+'</div>';
-      }
-      var byArea={};
-      (state.shops||[]).forEach(function(s){ if(s.area_id) byArea[s.area_id]=(byArea[s.area_id]||0)+1; });
-      $('vTax').innerHTML=
-        block('الأقسام',(t.categories||[]).map(function(c){ return {name:c.name,id:c.id}; }))+
-        block('المناطق',(t.areas||[]).map(function(a){ return {name:a.name,id:a.id}; }),
-          function(a){ return '<span class="pill on">'+num(byArea[a.id]||0)+' محل</span>'; })+
-        block('المراكز',(t.centers||[]))+
-        block('المحافظات',(t.governorates||[]));
+      renderTax();
     }).catch(function(e){ $('vTax').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+
+  function taxGroups(){ return (state.tax&&state.tax.groups)||[]; }
+  function taxCats(){ return (state.tax&&state.tax.categories)||[]; }
+
+  function renderTax(){
+    var t=state.tax||{}, groups=taxGroups(), cats=taxCats();
+    var byArea={};
+    (state.shops||[]).forEach(function(s){ if(s.area_id) byArea[s.area_id]=(byArea[s.area_id]||0)+1; });
+
+    function grpRow(g){
+      return '<div class="row" style="padding:8px 0;border-bottom:1px solid #F1F4F9;gap:6px">'+
+        '<input class="i" style="max-width:150px;height:38px" data-gname="'+esc(g.id)+'" value="'+esc(g.name)+'">'+
+        '<input class="i" style="max-width:74px;height:38px" data-gsort="'+esc(g.id)+'" value="'+num(g.sort_order)+'" inputmode="numeric">'+
+        '<span class="pill on" style="margin:0 6px">'+num(g.cats||0)+' قسم</span>'+
+        '<button class="btn" data-gsave="'+esc(g.id)+'" style="height:38px">حفظ</button>'+
+        '<button class="btn" data-gdel="'+esc(g.id)+'" style="height:38px;color:#B43636">حذف</button>'+
+        '</div>';
+    }
+
+    function catRow(c){
+      var opts='<option value="">بدون مجموعة</option>'+groups.map(function(g){
+        return '<option value="'+esc(g.id)+'"'+(String(c.group_id)===String(g.id)?' selected':'')+'>'+esc(g.name)+'</option>';
+      }).join('');
+      return '<div class="row" style="padding:8px 0;border-bottom:1px solid #F1F4F9;gap:6px;flex-wrap:wrap">'+
+        '<input class="i" style="max-width:140px;height:38px" data-cname="'+c.id+'" value="'+esc(c.name)+'">'+
+        '<select class="i" style="max-width:170px;height:38px" data-cgrp="'+c.id+'">'+opts+'</select>'+
+        '<input class="i" style="max-width:70px;height:38px" data-csort="'+c.id+'" value="'+num(c.sort_order)+'" inputmode="numeric">'+
+        '<button class="btn" data-csave="'+c.id+'" style="height:38px">حفظ</button>'+
+        '<button class="btn" data-cdel="'+c.id+'" style="height:38px;color:#B43636">حذف</button>'+
+        '</div>';
+    }
+
+    var h='';
+    h+='<div class="card"><h3>المجموعات <span class="muted">('+num(groups.length)+')</span></h3>'+
+      '<div class="muted" style="font-size:12px;margin-bottom:8px">المجموعة هي الباب الكبير اللي بيظهر في الاستكشاف، وتحته الأقسام.</div>'+
+      (groups.length?groups.map(grpRow).join(''):'<div class="empty">مفيش مجموعات</div>')+
+      '<div class="row" style="padding-top:10px;gap:6px">'+
+      '<input class="i" id="newGName" placeholder="اسم مجموعة جديدة" style="height:38px">'+
+      '<input class="i" id="newGSort" placeholder="ترتيب" style="max-width:74px;height:38px" inputmode="numeric">'+
+      '<button class="btn orange" id="addGroup" style="height:38px">+ مجموعة</button></div></div>';
+
+    h+='<div class="card"><h3>الأقسام <span class="muted">('+num(cats.length)+')</span></h3>'+
+      '<div class="muted" style="font-size:12px;margin-bottom:8px">كل قسم تختار له المجموعة بتاعته من القائمة وبتضغط حفظ.</div>'+
+      (cats.length?cats.map(catRow).join(''):'<div class="empty">مفيش أقسام</div>')+
+      '<div class="row" style="padding-top:10px;gap:6px;flex-wrap:wrap">'+
+      '<input class="i" id="newCName" placeholder="اسم قسم جديد" style="max-width:150px;height:38px">'+
+      '<select class="i" id="newCGrp" style="max-width:170px;height:38px"><option value="">بدون مجموعة</option>'+
+        groups.map(function(g){ return '<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>'; }).join('')+'</select>'+
+      '<input class="i" id="newCSort" placeholder="ترتيب" style="max-width:74px;height:38px" inputmode="numeric">'+
+      '<button class="btn orange" id="addCat" style="height:38px">+ قسم</button></div></div>';
+
+    h+='<div class="card"><h3>المناطق <span class="muted">('+num((t.areas||[]).length)+')</span></h3>'+
+      (t.areas||[]).map(function(a){
+        return '<div class="row" style="padding:7px 0;border-bottom:1px solid #F1F4F9">'+
+          '<span class="grow" style="font-weight:700;font-size:13.5px">'+esc(a.name)+'</span>'+
+          '<span class="pill on">'+num(byArea[a.id]||0)+' محل</span></div>';
+      }).join('')+'</div>';
+
+    $('vTax').innerHTML=h;
+    wireTax();
+  }
+
+  function wireTax(){
+    var box=$('vTax'); if(!box) return;
+    box.querySelectorAll('[data-gsave]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-gsave');
+        var nm=(box.querySelector('[data-gname="'+id+'"]')||{}).value||'';
+        var so=Number((box.querySelector('[data-gsort="'+id+'"]')||{}).value||0);
+        b.disabled=true;
+        rpc('api_admin_group_save',{p_token:state.token,p_id:id,p_name:nm,p_icon:null,p_sort:so})
+          .then(function(){ toast('اتحفظ'); loadTax(); })
+          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحفظ'); });
+      });
+    });
+    box.querySelectorAll('[data-gdel]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-gdel');
+        if(!confirm('تحذف المجموعة دي؟ الأقسام اللي تحتها هتبقى بدون مجموعة.')) return;
+        b.disabled=true;
+        rpc('api_admin_group_delete',{p_token:state.token,p_id:id})
+          .then(function(){ toast('اتحذفت'); loadTax(); })
+          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحذف'); });
+      });
+    });
+    box.querySelectorAll('[data-csave]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-csave');
+        var nm=(box.querySelector('[data-cname="'+id+'"]')||{}).value||'';
+        var gid=(box.querySelector('[data-cgrp="'+id+'"]')||{}).value||null;
+        var so=Number((box.querySelector('[data-csort="'+id+'"]')||{}).value||0);
+        b.disabled=true;
+        rpc('api_admin_category_save',{p_token:state.token,p_id:Number(id),p_name:nm,p_group_id:gid,p_sort:so,p_active:true})
+          .then(function(){ toast('اتحفظ'); loadTax(); })
+          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحفظ'); });
+      });
+    });
+    box.querySelectorAll('[data-cdel]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-cdel');
+        if(!confirm('تحذف القسم ده؟')) return;
+        b.disabled=true;
+        rpc('api_admin_category_delete',{p_token:state.token,p_id:Number(id)})
+          .then(function(){ toast('اتحذف'); loadTax(); })
+          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحذف'); });
+      });
+    });
+    var ag=$('addGroup');
+    if(ag) ag.addEventListener('click',function(){
+      var nm=($('newGName')||{}).value||'';
+      var so=Number(($('newGSort')||{}).value||0);
+      if(!nm.trim()){ toast('اكتب اسم المجموعة'); return; }
+      ag.disabled=true;
+      rpc('api_admin_group_save',{p_token:state.token,p_id:null,p_name:nm,p_icon:null,p_sort:so})
+        .then(function(){ toast('اتضافت'); loadTax(); })
+        .catch(function(e){ ag.disabled=false; toast((e&&e.message)||'مش قادر أضيف'); });
+    });
+    var ac=$('addCat');
+    if(ac) ac.addEventListener('click',function(){
+      var nm=($('newCName')||{}).value||'';
+      var gid=($('newCGrp')||{}).value||null;
+      var so=Number(($('newCSort')||{}).value||0);
+      if(!nm.trim()){ toast('اكتب اسم القسم'); return; }
+      ac.disabled=true;
+      rpc('api_admin_category_save',{p_token:state.token,p_id:null,p_name:nm,p_group_id:gid,p_sort:so,p_active:true})
+        .then(function(){ toast('اتضاف'); loadTax(); })
+        .catch(function(e){ ac.disabled=false; toast((e&&e.message)||'مش قادر أضيف'); });
+    });
   }
 
   /* ---------- delivery zones ---------- */
