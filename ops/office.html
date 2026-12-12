@@ -113,6 +113,7 @@
   .chip.on_way{background:#EEE9FD;color:#4B2FB0;border:1px solid #D8CFFA}
   .chip.done{background:#EAF8F0;color:#1B7A4B;border:1px solid #C9EBD8}
   .chip.rejected{background:#FDECEC;color:#B03034;border:1px solid #F7C9CA}
+  .chip.in_progress{background:#FFF8E6;color:#8A6A12;border:1px solid #F2E3B4}
   .oamount{margin-inline-start:auto;font-size:14px;font-weight:900;color:var(--navy)}
   .oamount small{font-size:10.5px;font-weight:700;color:var(--muted);display:block;text-align:end}
 
@@ -551,7 +552,7 @@
     shop:'<svg viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5"/><path d="M6 10v9h12v-9"/></svg>',
     empty:'<svg viewBox="0 0 24 24"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>'
   };
-  var STL={new:'جديد',accepted:'مقبول',on_way:'في الطريق',done:'تم',rejected:'مرفوض'};
+  var STL={new:'جديد',accepted:'مقبول',in_progress:'قيد التنفيذ',on_way:'في الطريق',done:'تم',rejected:'مرفوض'};
   function chipLabel(o){
     if(o.status==='on_way') return o.arrived_at ? 'مع السواق' : (o.to_shop_at ? 'في الطريق للمحل' : 'اتسند');
     return STL[o.status]||o.status;
@@ -584,7 +585,7 @@
       if(o.status==='new'){
         acts='<button class="btn sm accept" data-act="accept" data-id="'+o.id+'">اقبل الأوردر</button>'+
              '<button class="btn sm reject" data-act="reject" data-id="'+o.id+'">ارفض</button>';
-      } else if(o.status==='accepted'){
+      } else if(o.status==='accepted'||o.status==='in_progress'){
         acts='<button class="btn sm assign" data-act="assign" data-id="'+o.id+'">حدد سواق</button>'+
              '<button class="btn sm reject" data-act="reject" data-id="'+o.id+'">ارفض</button>';
       } else if(o.status==='on_way'){
