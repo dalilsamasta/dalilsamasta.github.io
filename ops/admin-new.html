@@ -238,7 +238,10 @@
   .dhead h2{margin:0;font-size:19px;font-weight:800;color:var(--navy)}
   .dhead .dt{font-size:12px;color:var(--muted);font-weight:700}
   .dhead .dsp{margin-inline-start:auto;display:flex;gap:6px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px;margin-bottom:14px}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .kpis.small{grid-template-columns:repeat(6,minmax(0,1fr))}
+  @media(max-width:1040px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpis.small{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;
         box-shadow:0 6px 18px rgba(20,34,74,.05)}
   .kpi .ic{width:34px;height:34px;border-radius:10px;background:#EEF2FA;display:flex;align-items:center;
