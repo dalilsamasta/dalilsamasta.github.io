@@ -440,6 +440,9 @@
           <button class="tab" data-tab="offers">
             <svg viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
             عروض مستنية <span class="cnt hide" id="cntOffers"></span></button>
+          <button class="tab" data-tab="coupons">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M12 7v10" stroke-dasharray="2 2.5"/></svg>
+            الكوبونات</button>
         </div>
 
         <div class="ngrp">
@@ -503,6 +506,7 @@
     <div id="vRate" class="hide"></div>
     <div id="vOffers" class="hide"></div>
     <div id="vOrders" class="hide"></div>
+    <div id="vCoupons" class="hide"></div>
       </div>
     </div>
   </div>
@@ -686,6 +690,40 @@
     <div class="foot">
       <button class="btn soft" id="zoneCancel">إلغاء</button>
       <button class="btn primary" id="zoneSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="couponModal">
+  <div class="sheet">
+    <h3 id="couTitle">كوبون جديد</h3>
+    <p class="sub">الكود يتولّد تلقائي لو سيبته فاضي</p>
+    <div class="grid2">
+      <div><label for="couCode">الكود</label><input id="couCode" dir="ltr" placeholder="SMSTA-XXXX"></div>
+      <div><label for="couKind">نوع الخصم</label>
+        <select id="couKind"><option value="percent">نسبة %</option><option value="amount">مبلغ ثابت (ج.م)</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="couValue">قيمة الخصم</label><input id="couValue" inputmode="decimal" dir="ltr" placeholder="20"></div>
+      <div><label for="couMax">أقصى خصم (اختياري)</label><input id="couMax" inputmode="decimal" dir="ltr" placeholder="50"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="couMin">حد أدنى للطلب</label><input id="couMin" inputmode="decimal" dir="ltr" placeholder="100"></div>
+      <div><label for="couLimit">حد الاستخدام</label><input id="couLimit" inputmode="numeric" dir="ltr" placeholder="100"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="couStart">يبدأ من</label><input id="couStart" type="date" dir="ltr"></div>
+      <div><label for="couEnd">لحد</label><input id="couEnd" type="date" dir="ltr"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="couActiveSel">الحالة</label>
+        <select id="couActiveSel"><option value="1">شغال</option><option value="0">موقوف</option></select></div>
+      <div><label for="couNotes">ملاحظات</label><input id="couNotes" placeholder="مثال: عرض افتتاح"></div>
+    </div>
+    <p class="err" id="couErr"></p>
+    <div class="foot">
+      <button class="btn soft" id="couCancel">إلغاء</button>
+      <button class="btn primary" id="couSave">حفظ</button>
     </div>
   </div>
 </div>
@@ -1031,7 +1069,7 @@
     show();
   });
   function show(){
-    ['home','orders','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1045,6 +1083,7 @@
     if(state.tab==='offers') loadOffers();
     if(state.tab==='verify') loadVerify();
     if(state.tab==='orders') loadOrders();
+    if(state.tab==='coupons') loadCoupons();
   }
 
   /* ---------- home ---------- */
@@ -2205,6 +2244,108 @@
       if(ev.target.closest('#ordRefresh')){ loadOrders(); toast('اتحدّث'); return; }
     });
   }
+
+  /* ---------- coupons ---------- */
+  var couState={rows:[],q:'',edit:null};
+
+  function loadCoupons(){
+    $('vCoupons').innerHTML='<div class="dhead"><h2>الكوبونات</h2></div><div class="skel" style="height:220px"></div>';
+    rpc('api_admin_coupons',{p_token:state.token,p_q:couState.q}).then(function(rows){
+      couState.rows=rows||[]; renderCoupons();
+    }).catch(function(e){
+      $('vCoupons').innerHTML='<div class="empty">مش قادر أجيب الكوبونات<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function couActive(c){
+    if(!c.is_active) return false;
+    var now=Date.now();
+    if(c.starts_at && new Date(c.starts_at).getTime()>now) return false;
+    if(c.ends_at && new Date(c.ends_at).getTime()<now) return false;
+    if(c.usage_limit!=null && c.used_count>=c.usage_limit) return false;
+    return true;
+  }
+
+  function renderCoupons(){
+    var h='<div class="dhead"><h2>الكوبونات</h2><span class="dt">'+num(couState.rows.length)+' كوبون</span></div>';
+    h+='<div class="otools"><input id="couQ" placeholder="ابحث بكود الكوبون…" value="'+esc(couState.q)+'">'+
+       '<button class="btn orange sm" id="couNew">+ كوبون جديد</button></div>';
+    h+='<div class="panel" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr>'+
+       '<th>الكود</th><th>الخصم</th><th class="hide-sm">حد أدنى</th><th class="hide-sm">أقصى خصم</th>'+
+       '<th class="hide-sm">الاستخدام</th><th>الحالة</th><th class="hide-sm">ينتهي</th><th></th></tr></thead><tbody>';
+    if(!couState.rows.length) h+='<tr><td colspan="8" class="muted" style="padding:18px">مفيش كوبونات لسه — اضغط «+ كوبون جديد»</td></tr>';
+    couState.rows.forEach(function(c){
+      var on=couActive(c);
+      var disc=(c.kind==='percent'? num(c.value)+'%' : num(c.value)+' ج');
+      h+='<tr><td><span class="nm" style="direction:ltr;display:inline-block">'+esc(c.code)+'</span>'+
+           (c.notes?'<span class="sub">'+esc(c.notes)+'</span>':'')+'</td>'+
+         '<td>'+disc+'</td>'+
+         '<td class="hide-sm">'+(Number(c.min_total||0)?num(c.min_total)+' ج':'—')+'</td>'+
+         '<td class="hide-sm">'+(c.max_discount!=null?num(c.max_discount)+' ج':'—')+'</td>'+
+         '<td class="hide-sm">'+num(c.used_count||0)+(c.usage_limit!=null?' / '+num(c.usage_limit):'')+'</td>'+
+         '<td><span class="st '+(on?'done':'rej')+'">'+(on?'شغال':'متوقف')+'</span></td>'+
+         '<td class="hide-sm">'+(c.ends_at?esc(fmtDate(c.ends_at)):'—')+'</td>'+
+         '<td><button class="btn soft sm" data-cedit="'+esc(c.id)+'">تعديل</button></td></tr>';
+    });
+    h+='</tbody></table></div>';
+    $('vCoupons').innerHTML=h;
+    var qi=$('couQ');
+    if(qi) qi.addEventListener('input',function(){
+      var v=this.value,pos=this.selectionStart;
+      clearTimeout(qi._t); qi._t=setTimeout(function(){ couState.q=v; loadCoupons();
+        var n=$('couQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos);}catch(e){} } },380);
+    });
+  }
+
+  function openCoupon(id){
+    var c=id?couState.rows.filter(function(x){ return String(x.id)===String(id); })[0]:null;
+    couState.edit=id||null;
+    $('couTitle').textContent=c?'تعديل كوبون':'كوبون جديد';
+    $('couCode').value=c?c.code:'';
+    $('couKind').value=c?c.kind:'percent';
+    $('couValue').value=c?c.value:'';
+    $('couMin').value=c?(c.min_total||''):'';
+    $('couMax').value=c&&c.max_discount!=null?c.max_discount:'';
+    $('couStart').value=c&&c.starts_at?String(c.starts_at).slice(0,10):'';
+    $('couEnd').value=c&&c.ends_at?String(c.ends_at).slice(0,10):'';
+    $('couLimit').value=c&&c.usage_limit!=null?c.usage_limit:'';
+    $('couActiveSel').value=c?(c.is_active?'1':'0'):'1';
+    $('couNotes').value=c?(c.notes||''):'';
+    $('couErr').textContent='';
+    $('couponModal').classList.add('on');
+  }
+
+  function saveCoupon(){
+    var id=couState.edit, code=$('couCode').value.trim();
+    var val=Number($('couValue').value||0);
+    var err=$('couErr');
+    if(!val){ err.textContent='اكتب قيمة الخصم'; return; }
+    if($('couKind').value==='percent' && val>100){ err.textContent='النسبة لازم تكون 100 أو أقل'; return; }
+    var btn=$('couSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+    rpc('api_admin_coupon_save',{
+      p_token:state.token, p_id:id, p_code:code, p_kind:$('couKind').value, p_value:val,
+      p_min_total:Number($('couMin').value||0)||null, p_max_discount:$('couMax').value?Number($('couMax').value):null,
+      p_starts:$('couStart').value||null, p_ends:$('couEnd').value||null,
+      p_usage_limit:$('couLimit').value?Number($('couLimit').value):null,
+      p_active:$('couActiveSel').value==='1', p_notes:$('couNotes').value.trim()||null
+    }).then(function(r){
+      $('couponModal').classList.remove('on');
+      toast((r&&r.code)?('اتحفظ: '+r.code):'اتحفظ الكوبون');
+      loadCoupons();
+    }).catch(function(e){ err.textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
+  }
+
+  /* ---------- coupons wiring ---------- */
+  if($('vCoupons')){
+    $('vCoupons').addEventListener('click',function(ev){
+      if(ev.target.closest('#couNew')){ openCoupon(null); return; }
+      var e1=ev.target.closest('[data-cedit]');
+      if(e1){ openCoupon(e1.getAttribute('data-cedit')); return; }
+    });
+  }
+  if($('couCancel')) $('couCancel').addEventListener('click',function(){ $('couponModal').classList.remove('on'); });
+  if($('couSave')) $('couSave').addEventListener('click',saveCoupon);
 
 
   /* ---------- shell: drawer + global search ---------- */
