@@ -412,7 +412,7 @@
   function loadVerify(){
     $('vVerify').innerHTML='<div class="empty">بيحمّل…</div>';
     rpc('api_admin_unverified',{p_token:state.token}).then(function(rows){
-      rows=rows||[];
+      rows=(rows||[]).filter(function(u){ return u && String(u.phone||'').replace(/[^0-9]/g,'').length>=9; });
       if(!rows.length){
         $('vVerify').innerHTML='<div class="card"><h3>توثيق الأرقام</h3>'+
           '<div class="empty">مفيش أرقام مستنية توثيق</div></div>';
@@ -430,7 +430,7 @@
             '<div class="vav">'+esc(ini)+'</div>'+
             '<div class="vmain">'+
               '<div class="vnm">'+esc(u.name||'بدون اسم')+'</div>'+
-              '<div class="vph">'+esc(u.phone||'-')+'</div>'+
+              '<div class="vph">'+esc(fmtPhone(u.phone))+'</div>'+
               (u.verify_code?'<div><span class="vcode">'+esc(u.verify_code)+'</span></div>':'')+
               (u.created_at?'<div class="vdate">سجّل في '+esc(fmtDate(u.created_at))+'</div>':'')+
             '</div>'+
@@ -440,6 +440,15 @@
     }).catch(function(e){
       $('vVerify').innerHTML='<div class="empty">مش قادر أجيب القايمة<br><small>'+esc(e.message)+'</small></div>';
     });
+  }
+
+  function fmtPhone(v){
+    var d=String(v==null?'':v).replace(/[^0-9]/g,'');
+    if(d.length===0) return '-';
+    if(d.charAt(0)==='0') return d;
+    if(d.length===10 && d.charAt(0)==='1') return '0'+d;
+    if(d.length===12 && d.slice(0,2)==='20') return '0'+d.slice(2);
+    return d;
   }
 
   function fmtDate(s){
