@@ -145,9 +145,17 @@
   .soc-none{color:#94A1B8;font-weight:700}
 
   /* ---------- توثيق الأرقام ---------- */
+  .vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .vseg{display:flex;background:#EEF2F9;border-radius:999px;padding:3px}
+  .vseg button{border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#5B6784}
+  .vseg button.on{background:var(--navy);color:#fff}
+  .vsearch{flex:1;min-width:180px;position:relative}
+  .vsearch input{padding-right:34px;border-radius:999px;font-size:13px;padding-top:9px;padding-bottom:9px}
+  .vsearch svg{position:absolute;top:11px;right:12px;width:16px;height:16px;stroke:#8E99AF;fill:none;stroke-width:2;stroke-linecap:round}
   .vrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);
         border-radius:14px;margin-bottom:10px;background:#fff}
   .vrow.ok{background:#FBFDFB;border-color:#DCEDE3}
+  .vrow.susp{background:#FEFBFB;border-color:#F3C9CA}
   .vav{width:44px;height:44px;border-radius:12px;background:#EEF2F9;display:flex;align-items:center;
        justify-content:center;font-weight:800;color:#5B6784;font-size:16px;flex:0 0 auto}
   .vmain{flex:1;min-width:0}
@@ -156,7 +164,10 @@
   .vcode{display:inline-block;margin-top:6px;background:#FFF4EA;border:1px solid #FBE3CC;color:#9A5B1B;
          border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:800;letter-spacing:2.5px;direction:ltr}
   .vdate{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:5px}
-  .vact{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+  .vreason{font-size:11.5px;color:#B43636;font-weight:800;margin-top:6px;background:#FDEDED;
+           border-radius:9px;padding:4px 9px;display:inline-block}
+  .vact{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}
+  .vact .btn.sm{white-space:nowrap}
   .vdone{display:flex;align-items:center;gap:6px;color:#12764A;font-size:12.5px;font-weight:800}
   .vdone svg{width:15px;height:15px;stroke:#1B9C63;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .vstat{background:linear-gradient(160deg,#FFF4EA,#FFEBD9);border:1px solid #FBE3CC;border-radius:16px;
@@ -164,6 +175,9 @@
   .vstat b{font-size:30px;font-weight:800;color:#9A5B1B;line-height:1}
   .vstat span{font-size:13px;font-weight:800;color:#9A5B1B}
   .vstat small{display:block;font-size:11.5px;color:#B4783E;font-weight:700;margin-top:3px}
+  .vstat.red{background:linear-gradient(160deg,#FDEDED,#FBDCDC);border-color:#F3C9CA}
+  .vstat.red b,.vstat.red span{color:#B43636}
+  .vstat.red small{color:#C46666}
 </style>
 </head>
 <body>
@@ -344,6 +358,42 @@
   </div>
 </div>
 
+<div class="modal" id="userModal">
+  <div class="sheet">
+    <h3>تعديل بيانات المستخدم</h3>
+    <p class="sub">أي تعديل في الرقم بيغيّر إيميل الدخول كمان (الرقم@dalil.app)</p>
+    <label for="uName">الاسم</label>
+    <input id="uName" placeholder="اسم المستخدم">
+    <label for="uPhone">الرقم</label>
+    <input id="uPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+    <label for="uArea">المنطقة</label>
+    <input id="uArea" placeholder="مثال: سمeسطا">
+    <label for="uExtra">رقم إضافي</label>
+    <input id="uExtra" inputmode="tel" dir="ltr" placeholder="اختياري">
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <span style="font-size:13px;font-weight:800;color:var(--navy)">موثق</span>
+      <input type="checkbox" id="uVerified" style="width:auto">
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <span style="font-size:13px;font-weight:800;color:#B43636">موقوف (حصر الحساب)</span>
+      <input type="checkbox" id="uSusp" style="width:auto">
+    </div>
+    <div id="uReasonWrap" class="hide">
+      <label for="uReason">سبب الإيقاف</label>
+      <input id="uReason" placeholder="سبب قصير يظهر للأدمن">
+    </div>
+    <p class="err" id="uErr"></p>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn soft sm" id="uVerifyBtn" style="flex:1">تأكيد التوثيق</button>
+      <button class="btn danger sm" id="uDeleteBtn" style="flex:1">حذف الحساب</button>
+    </div>
+    <div class="foot">
+      <button class="btn soft" id="uCancel">إغلاق</button>
+      <button class="btn primary" id="uSave">حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="zoneModal">
   <div class="sheet">
     <h3 id="zoneTitle">منطقة جديدة</h3>
@@ -409,37 +459,118 @@
   }
 
   /* ---------- توثيق الأرقام ---------- */
+  function vState(){
+    if(!state.vTab) state.vTab='pending';
+    if(state.vSearch==null) state.vSearch='';
+    if(!state.vData) state.vData={pending:[],verified:[],suspended:[]};
+    return state.vData;
+  }
+
   function loadVerify(){
+    vState();
     $('vVerify').innerHTML='<div class="empty">بيحمّل…</div>';
-    rpc('api_admin_unverified',{p_token:state.token}).then(function(rows){
-      rows=(rows||[]).filter(function(u){ return u && String(u.phone||'').replace(/[^0-9]/g,'').length>=9; });
-      if(!rows.length){
-        $('vVerify').innerHTML='<div class="card"><h3>توثيق الأرقام</h3>'+
-          '<div class="empty">مفيش أرقام مستنية توثيق</div></div>';
-        return;
-      }
-      $('vVerify').innerHTML=
-        '<div class="card"><h3 style="margin:0 0 4px">توثيق الأرقام</h3>'+
-        '<div class="muted">الأرقام اللي بعتت الكود على واتساب. راجع الرقم والكود وبعدين أكّد.</div>'+
-        '<div class="vstat" style="margin-top:12px"><b>'+num(rows.length)+'</b><div>'+
-        '<span>مستنيين التوثيق</span><small>بعد ما تتأكد الأرقام دي هتقدر تضيف محل وتطلب</small></div></div></div>'+
-        '<div class="card"><h3>مستنيين التوثيق ('+num(rows.length)+')</h3>'+
-        rows.map(function(u){
-          var ini=(u.name||u.phone||'؟').trim().charAt(0);
-          return '<div class="vrow">'+
-            '<div class="vav">'+esc(ini)+'</div>'+
-            '<div class="vmain">'+
-              '<div class="vnm">'+esc(u.name||'بدون اسم')+'</div>'+
-              '<div class="vph">'+esc(fmtPhone(u.phone))+'</div>'+
-              (u.verify_code?'<div><span class="vcode">'+esc(u.verify_code)+'</span></div>':'')+
-              (u.created_at?'<div class="vdate">سجّل في '+esc(fmtDate(u.created_at))+'</div>':'')+
-            '</div>'+
-            '<div class="vact"><button class="btn orange sm" data-verify="'+esc(u.id)+'">تأكيد</button></div>'+
-          '</div>';
-        }).join('')+'</div>';
+    Promise.all([
+      rpc('api_admin_unverified',{p_token:state.token}).catch(function(){ return []; }),
+      rpc('api_admin_verified',{p_token:state.token}).catch(function(){ return []; }),
+      rpc('api_admin_suspended',{p_token:state.token}).catch(function(){ return []; })
+    ]).then(function(res){
+      state.vData={
+        pending:(res[0]||[]).filter(function(u){ return u && String(u.phone||'').replace(/[^0-9]/g,'').length>=9; }),
+        verified:(res[1]||[]).filter(function(u){ return u && String(u.phone||'').replace(/[^0-9]/g,'').length>=9; }),
+        suspended:(res[2]||[]).filter(function(u){ return u && String(u.phone||'').replace(/[^0-9]/g,'').length>=9; })
+      };
+      renderVerify();
     }).catch(function(e){
       $('vVerify').innerHTML='<div class="empty">مش قادر أجيب القايمة<br><small>'+esc(e.message)+'</small></div>';
     });
+  }
+
+  function vMatch(u){
+    var q=String(state.vSearch||'').trim();
+    if(!q) return true;
+    var name=String(u.name||'').toLowerCase();
+    var ph=fmtPhone(u.phone);
+    return name.indexOf(q.toLowerCase())>=0 || ph.indexOf(q.replace(/[^0-9]/g,''))>=0;
+  }
+
+  function vAvatar(u){
+    var ini=String(u.name||u.phone||'؟').trim().charAt(0);
+    return '<div class="vav">'+esc(ini)+'</div>';
+  }
+
+  function vRow(u, kind){
+    var cls = kind==='verified' ? ' ok' : (kind==='suspended' ? ' susp' : '');
+    var meta='';
+    if(kind==='pending'){
+      meta=(u.verify_code?'<div><span class="vcode">'+esc(String(u.verify_code))+'</span></div>':'')+
+           '<div class="vdate">سجّل في '+esc(fmtDate(u.created_at))+'</div>';
+    } else if(kind==='verified'){
+      meta='<div class="vdone"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>موثق</div>'+
+           (u.verified_at?'<div class="vdate">اتوثّق في '+esc(fmtDate(u.verified_at))+'</div>':'');
+    } else {
+      meta='<div class="vdate">اتحصر في '+esc(fmtDate(u.suspended_at))+'</div>'+
+           (u.suspend_reason?'<div class="vreason">السبب: '+esc(u.suspend_reason)+'</div>':'');
+    }
+    var acts='';
+    if(kind==='pending'){
+      acts='<button class="btn orange sm" data-verify="'+esc(u.id)+'">تأكيد</button>'+
+           '<button class="btn soft sm" data-edit="'+esc(u.id)+'">تعديل</button>'+
+           '<button class="btn danger sm" data-suspend="'+esc(u.id)+'">حصر الحساب</button>';
+    } else if(kind==='verified'){
+      acts='<button class="btn soft sm" data-edit="'+esc(u.id)+'">تعديل</button>'+
+           '<button class="btn soft sm" data-unverify="'+esc(u.id)+'">إلغاء التوثيق</button>'+
+           '<button class="btn danger sm" data-suspend="'+esc(u.id)+'">حصر الحساب</button>';
+    } else {
+      acts='<button class="btn soft sm" data-edit="'+esc(u.id)+'">تعديل</button>'+
+           '<button class="btn orange sm" data-unsuspend="'+esc(u.id)+'">رفع الحصر</button>';
+    }
+    return '<div class="vrow'+cls+'">'+vAvatar(u)+
+      '<div class="vmain"><div class="vnm">'+esc(u.name||'بدون اسم')+'</div>'+
+      '<div class="vph">'+esc(fmtPhone(u.phone))+'</div>'+meta+'</div>'+
+      '<div class="vact">'+acts+'</div></div>';
+  }
+
+  function renderVerify(){
+    var d=vState();
+    var counts={pending:d.pending.length, verified:d.verified.length, suspended:d.suspended.length};
+    var list=(d[state.vTab]||[]).filter(vMatch);
+    var titles={pending:'مستنيين التوثيق', verified:'الموثقين', suspended:'الموقوفين'};
+    var head='<div class="card"><h3 style="margin:0 0 4px">توثيق الأرقام</h3>'+
+      '<div class="muted">راجع الرقم والكود، أكّد التوثيق، ولو حساب مخالف احصره بسبب واضح.</div>'+
+      '<div class="vstat'+(state.vTab==='suspended'?' red':'')+'" style="margin-top:12px"><b>'+
+        num(counts[state.vTab])+'</b><div><span>'+titles[state.vTab]+'</span><small>'+
+        (state.vTab==='pending'?'بعد التأكيد يقدر يضيف محل ويطلب'
+          : state.vTab==='verified'?'حسابات موثقة وتقدر تستخدم التطبيق كامل'
+          : 'حسابات موقوفة: بتتفرج بس ومتقدرش تكتب أي حاجة')+'</small></div></div></div>';
+    var bar='<div class="card" style="padding:10px 12px"><div class="vbar">'+
+      '<div class="vseg">'+
+        '<button data-vtab="pending" class="'+(state.vTab==='pending'?'on':'')+'">مستنيين ('+num(counts.pending)+')</button>'+
+        '<button data-vtab="verified" class="'+(state.vTab==='verified'?'on':'')+'">الموثقين ('+num(counts.verified)+')</button>'+
+        '<button data-vtab="suspended" class="'+(state.vTab==='suspended'?'on':'')+'">الموقوفين ('+num(counts.suspended)+')</button>'+
+      '</div>'+
+      '<div class="vsearch"><input id="vq" placeholder="بحث بالرقم أو الاسم" value="'+esc(state.vSearch||'')+'">'+
+        '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></div>'+
+      '</div></div>';
+    var body='<div class="card"><h3>'+titles[state.vTab]+' ('+num(list.length)+')</h3>'+
+      (list.length? list.map(function(u){ return vRow(u,state.vTab); }).join('')
+        : '<div class="empty">'+(state.vSearch?'مفيش نتايج للبحث ده':'مفيش حسابات هنا دلوقتي')+'</div>')+
+      '</div>';
+    $('vVerify').innerHTML=head+bar+body;
+    var q=$('vq');
+    if(q){
+      q.addEventListener('input',function(){
+        state.vSearch=this.value;
+        var list2=(state.vData[state.vTab]||[]).filter(vMatch);
+        var box=this.closest('.card');
+        var h3=document.querySelector('#vVerify .card:last-child h3');
+        var last=document.querySelector('#vVerify .card:last-child');
+        if(last){
+          last.innerHTML='<h3>'+titles[state.vTab]+' ('+num(list2.length)+')</h3>'+
+            (list2.length? list2.map(function(u){ return vRow(u,state.vTab); }).join('')
+              : '<div class="empty">مفيش نتايج للبحث ده</div>');
+        }
+      });
+    }
   }
 
   function fmtPhone(v){
@@ -452,6 +583,7 @@
   }
 
   function fmtDate(s){
+    if(!s) return '-';
     var d=new Date(s);
     if(isNaN(d.getTime())) return String(s).slice(0,16).replace('T',' ');
     var p=function(n){ return (n<10?'0':'')+n; };
@@ -459,14 +591,101 @@
     return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' - '+hh+':'+p(d.getMinutes())+' '+ap;
   }
 
+  var vEditId=null;
+  function vFindUser(id){
+    var d=vState();
+    var all=[].concat(d.pending||[],d.verified||[],d.suspended||[]);
+    for(var i=0;i<all.length;i++){ if(all[i].id===id) return all[i]; }
+    return null;
+  }
+  function openUser(id){
+    var u=vFindUser(id);
+    if(!u){ toast('مش لاقي الحساب'); return; }
+    vEditId=id;
+    $('uName').value=u.name||'';
+    $('uPhone').value=(u.phone?fmtPhone(u.phone):'');
+    $('uArea').value=u.area||'';
+    $('uExtra').value=u.extra_phone||'';
+    $('uVerified').checked = (u.is_verified===true) || state.vTab==='verified';
+    $('uSusp').checked = (u.suspended===true) || state.vTab==='suspended';
+    $('uReason').value=u.suspend_reason||'';
+    $('uReasonWrap').classList.toggle('hide', !$('uSusp').checked);
+    $('uErr').textContent='';
+    $('userModal').classList.add('on');
+  }
+  $('uSusp').addEventListener('change',function(){ $('uReasonWrap').classList.toggle('hide', !this.checked); });
+  $('uCancel').addEventListener('click',function(){ $('userModal').classList.remove('on'); });
+  $('uSave').addEventListener('click',function(){
+    if(!vEditId) return;
+    var body={p_token:state.token,p_id:vEditId,
+      p_name:$('uName').value.trim(),
+      p_phone:$('uPhone').value.trim(),
+      p_area:$('uArea').value.trim(),
+      p_extra_phone:$('uExtra').value.trim(),
+      p_is_verified:$('uVerified').checked,
+      p_suspended:$('uSusp').checked};
+    if($('uSusp').checked){
+      body.p_suspend_reason=$('uReason').value.trim();
+      if(!body.p_suspend_reason){ $('uErr').textContent='اكتب سبب الإيقاف'; return; }
+    }
+    $('uErr').textContent='';
+    rpc('api_admin_update_user',body).then(function(){
+      $('userModal').classList.remove('on'); toast('اتحفظت البيانات'); loadVerify();
+    }).catch(function(e){ $('uErr').textContent=e.message; });
+  });
+  $('uVerifyBtn').addEventListener('click',function(){
+    if(!vEditId) return;
+    if(!confirm('تأكيد توثيق الرقم ده؟')) return;
+    rpc('api_admin_verify_user',{p_token:state.token,p_id:vEditId}).then(function(){
+      $('uVerified').checked=true; toast('اتأكد الرقم'); loadVerify();
+    }).catch(function(e){ $('uErr').textContent=e.message; });
+  });
+  $('uDeleteBtn').addEventListener('click',function(){
+    if(!vEditId) return;
+    if(!confirm('حذف الحساب نهائي؟')) return;
+    if(!confirm('أكد تاني: الحساب هيتشال من auth ومن profiles ومش هيرجع.')) return;
+    rpc('api_admin_delete_user',{p_token:state.token,p_id:vEditId}).then(function(){
+      $('userModal').classList.remove('on'); toast('اتحذف الحساب'); vEditId=null; loadVerify();
+    }).catch(function(e){ $('uErr').textContent=e.message; });
+  });
+
   $('vVerify').addEventListener('click',function(ev){
-    var b=ev.target.closest('[data-verify]'); if(!b) return;
-    if(!confirm('تأكيد الرقم ده؟')) return;
+    var tab=ev.target.closest('[data-vtab]');
+    if(tab){ state.vTab=tab.getAttribute('data-vtab'); renderVerify(); return; }
+
+    var ed=ev.target.closest('[data-edit]');
+    if(ed){ openUser(ed.getAttribute('data-edit')); return; }
+
+    var b=ev.target.closest('[data-verify],[data-unverify],[data-suspend],[data-unsuspend]');
+    if(!b) return;
+
+    var id=null, name='', call=null;
+    if(b.hasAttribute('data-verify')){
+      id=b.getAttribute('data-verify'); name='api_admin_verify_user';
+      if(!confirm('تأكيد الرقم ده؟')) return;
+      call=rpc(name,{p_token:state.token,p_id:id});
+    } else if(b.hasAttribute('data-unverify')){
+      id=b.getAttribute('data-unverify');
+      if(!confirm('إلغاء توثيق الرقم ده؟')) return;
+      call=rpc('api_admin_unverify_user',{p_token:state.token,p_id:id});
+    } else if(b.hasAttribute('data-suspend')){
+      id=b.getAttribute('data-suspend');
+      var why=prompt('سبب حصر الحساب (نص قصير):');
+      if(why===null) return;
+      why=String(why).trim();
+      if(!why){ toast('اكتب سبب الحصر'); return; }
+      if(!confirm('حصر الحساب؟ مش هيقدر يكتب أي حاجة لحد ما ترفع الحصر.')) return;
+      call=rpc('api_admin_suspend_user',{p_token:state.token,p_id:id,p_reason:why});
+    } else {
+      id=b.getAttribute('data-unsuspend');
+      if(!confirm('رفع الحصر عن الحساب ده؟')) return;
+      call=rpc('api_admin_unsuspend_user',{p_token:state.token,p_id:id});
+    }
+
     var old=b.textContent;
-    b.disabled=true; b.textContent='بيأكد…';
-    rpc('api_admin_verify_user',{p_token:state.token,p_id:b.getAttribute('data-verify')})
-      .then(function(){ toast('اتأكد الرقم'); loadVerify(); })
-      .catch(function(e){ b.disabled=false; b.textContent=old; toast('مش قادر: '+e.message); });
+    b.disabled=true; b.textContent='...';
+    call.then(function(){ toast('تم'); loadVerify(); })
+        .catch(function(e){ b.disabled=false; b.textContent=old; toast('مش قادر: '+e.message); });
   });
 
   /* ---------- upload ---------- */
