@@ -807,6 +807,11 @@
   </div>
 </div>
 
+<div class="modal" id="rowModal">
+  <div class="sheet">
+  </div>
+</div>
+
 <div class="toast" id="toast"><span></span></div>
 
 <script src="admin-send-push.js"></script>
@@ -2794,6 +2799,12 @@
     device_id:'الجهاز', results_count:'نتايج', role:'الدور', display_name:'الاسم'
   };
   var TBL_ARCHIVABLE={leads:1,visits:1,searches:1,ratings:1,submissions:1,emergency:1};
+  var TBL_EDIT={
+    emergency:[{k:'name',label:'الاسم'},{k:'number',label:'الرقم'},{k:'sort_order',label:'الترتيب',type:'number'},{k:'is_active',label:'مفعّل',type:'bool'}],
+    submissions:[{k:'business_name',label:'اسم المحل',ro:true},{k:'phone',label:'التليفون',ro:true},
+      {k:'status',label:'الحالة',type:'select',opts:[['new','جديد'],['reviewing','تحت المراجعة'],['approved','مقبول'],['rejected','مرفوض']]},
+      {k:'note',label:'ملاحظة المراجعة'}]
+  };
   var tblState={entity:'businesses',q:'',page:1,per:20,total:0,rows:[],cols:[]};
 
   function tblLoad(){
@@ -2834,14 +2845,16 @@
        '<button class="btn soft sm" id="tblCsv">تصدير CSV</button></div>';
     h+='<div class="panel" style="padding:0;overflow:auto"><table class="dtbl"><thead><tr>';
     tblState.cols.forEach(function(c){ if(c==='id') return; h+='<th>'+esc(tblLabel(c))+'</th>'; });
-    if(TBL_ARCHIVABLE[tblState.entity]) h+='<th></th>';
+    if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]) h+='<th></th>';
     h+='</tr></thead><tbody>';
     if(!tblState.rows.length) h+='<tr><td colspan="'+(tblState.cols.length+1)+'" class="muted" style="padding:18px">مفيش صفوف</td></tr>';
     tblState.rows.forEach(function(r){
       h+='<tr>';
       tblState.cols.forEach(function(c){ if(c==='id') return; h+='<td>'+tblCell(c,r[c])+'</td>'; });
-      if(TBL_ARCHIVABLE[tblState.entity]){
-        h+='<td><button class="btn soft sm" data-tarch="'+esc(r.id)+'">أرشفة</button></td>';
+      if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]){
+        h+='<td style="white-space:nowrap">'+
+           (TBL_EDIT[tblState.entity]?'<button class="btn soft sm" data-tedit="'+esc(r.id)+'">تعديل</button> ':'')+
+           (TBL_ARCHIVABLE[tblState.entity]?'<button class="btn soft sm" data-tarch="'+esc(r.id)+'">أرشفة</button>':'')+'</td>';
       }
       h+='</tr>';
     });
@@ -2888,12 +2901,63 @@
       }).catch(function(e){ toast(e.message); });
   }
 
+  /* ---------- generic row edit (emergency numbers / service submissions) ---------- */
+  function tblOpenEdit(id){
+    var ent=tblState.entity, spec=TBL_EDIT[ent];
+    if(!spec) return;
+    var row=tblState.rows.filter(function(r){ return String(r.id)===String(id); })[0]||{};
+    tblState.editRow=row;
+    var label=(TBL_LIST.filter(function(t){ return t[0]===ent; })[0]||['',''])[1];
+    var h='<h3>تعديل '+esc(label)+'</h3>';
+    spec.forEach(function(f){
+      if(f.ro){ h+='<label>'+esc(f.label)+'</label><input value="'+esc(row[f.k]||'')+'" disabled>'; return; }
+      h+='<label>'+esc(f.label)+'</label>';
+      if(f.type==='select'){
+        h+='<select data-rf="'+f.k+'">'+f.opts.map(function(o){
+          return '<option value="'+o[0]+'"'+(String(row[f.k])===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';
+        }).join('')+'</select>';
+      } else if(f.type==='bool'){
+        var on=(row[f.k]===false||row[f.k]===0)?'0':'1';
+        h+='<select data-rf="'+f.k+'"><option value="1"'+(on==='1'?' selected':'')+'>نعم</option>'+
+           '<option value="0"'+(on==='0'?' selected':'')+'>لا</option></select>';
+      } else {
+        h+='<input data-rf="'+f.k+'" '+(f.type==='number'?'inputmode="numeric" dir="ltr"':'')+' value="'+esc(row[f.k]==null?'':row[f.k])+'">';
+      }
+    });
+    h+='<p class="err" id="rowErr"></p><div class="foot"><button class="btn soft" id="rowCancel">إلغاء</button>'+
+       '<button class="btn primary" id="rowSave">حفظ</button></div>';
+    var box=$('rowModal');
+    box.querySelector('.sheet').innerHTML=h;
+    box.classList.add('on');
+    $('rowCancel').addEventListener('click',function(){ box.classList.remove('on'); });
+    $('rowSave').addEventListener('click',tblSaveEdit);
+  }
+
+  function tblSaveEdit(){
+    var ent=tblState.entity, row=tblState.editRow||{}, err=$('rowErr');
+    function val(k){ var el=document.querySelector('[data-rf="'+k+'"]'); return el?el.value:null; }
+    var p, name;
+    if(ent==='emergency'){
+      p={p_token:state.token,p_id:row.id,p_name:val('name'),p_number:val('number'),
+         p_sort:Number(val('sort_order')||0),p_active:val('is_active')==='1'};
+      name='api_admin_emergency_save';
+    } else if(ent==='submissions'){
+      p={p_token:state.token,p_id:row.id,p_status:val('status'),p_note:val('note')||null};
+      name='api_admin_submission_update';
+    } else return;
+    rpc(name,p).then(function(){
+      $('rowModal').classList.remove('on'); toast('اتحفظ'); tblLoad();
+    }).catch(function(e){ err.textContent=e.message; });
+  }
+
   /* ---------- tables wiring ---------- */
   if($('vTables')){
     $('vTables').addEventListener('click',function(ev){
       var p=ev.target.closest('[data-tpage]');
       if(p){ tblState.page=Math.max(1,tblState.page+Number(p.getAttribute('data-tpage'))); tblLoad(); return; }
       if(ev.target.closest('#tblCsv')){ tblCsv(); return; }
+      var ed=ev.target.closest('[data-tedit]');
+      if(ed){ tblOpenEdit(ed.getAttribute('data-tedit')); return; }
       var a=ev.target.closest('[data-tarch]');
       if(a){
         var id=a.getAttribute('data-tarch');
