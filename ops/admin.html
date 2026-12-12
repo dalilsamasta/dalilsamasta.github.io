@@ -178,6 +178,7 @@
   .vstat.red{background:linear-gradient(160deg,#FDEDED,#FBDCDC);border-color:#F3C9CA}
   .vstat.red b,.vstat.red span{color:#B43636}
   .vstat.red small{color:#C46666}
+  .vchk{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--orange)}
 </style>
 </head>
 <body>
@@ -370,14 +371,14 @@
     <input id="uArea" placeholder="مثال: سمeسطا">
     <label for="uExtra">رقم إضافي</label>
     <input id="uExtra" inputmode="tel" dir="ltr" placeholder="اختياري">
-    <div class="row" style="margin-top:14px;justify-content:space-between">
+    <label class="row" for="uVerified" style="margin-top:14px;justify-content:space-between;cursor:pointer">
       <span style="font-size:13px;font-weight:800;color:var(--navy)">موثق</span>
-      <input type="checkbox" id="uVerified" style="width:auto">
-    </div>
-    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <input type="checkbox" id="uVerified" class="vchk">
+    </label>
+    <label class="row" for="uSusp" style="margin-top:12px;justify-content:space-between;cursor:pointer">
       <span style="font-size:13px;font-weight:800;color:#B43636">موقوف (حصر الحساب)</span>
-      <input type="checkbox" id="uSusp" style="width:auto">
-    </div>
+      <input type="checkbox" id="uSusp" class="vchk">
+    </label>
     <div id="uReasonWrap" class="hide">
       <label for="uReason">سبب الإيقاف</label>
       <input id="uReason" placeholder="سبب قصير يظهر للأدمن">
