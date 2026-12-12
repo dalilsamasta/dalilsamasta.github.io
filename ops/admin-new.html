@@ -309,12 +309,13 @@
   .scrim{position:fixed;inset:0;background:rgba(9,17,38,.45);z-index:65;display:none}
   .scrim.on{display:block}
   @media(max-width:980px){
-    .side{position:fixed;top:0;inset-inline-end:0;height:100vh;z-index:70;transform:translateX(110%);
+    .side{position:fixed;top:0;inset-inline-start:0;height:100vh;z-index:70;transform:translateX(110%);
           transition:transform .22s ease;box-shadow:-14px 0 44px rgba(6,14,35,.4)}
     .side.open{transform:none}
     .burger{display:flex}
-    .wrap .topbar{gap:8px}
-    .gsearch{max-width:none}
+    .wrap .topbar{gap:8px;flex-wrap:wrap;row-gap:8px}
+    .gsearch{order:9;flex:1 0 100%;max-width:none}
+    .topbar .dot{display:none}
     .topbar .t b{font-size:13.5px}
     .topbar .t small{font-size:10.5px}
     .wrap .main{padding:14px 12px 80px}
