@@ -3247,9 +3247,8 @@
   /* ---------- shell: drawer + global search ---------- */
   function goTab(t){
     if(!t) return;
-    [].forEach.call(document.querySelectorAll('.tab'),function(x){ x.classList.toggle('on', x.getAttribute('data-tab')===t); });
-    state.tab=t; show();
     closeDrawer();
+    applyTab(t,false);
   }
   function openDrawer(){ $('side').classList.add('open'); $('scrim').classList.add('on'); }
   function closeDrawer(){ $('side').classList.remove('open'); $('scrim').classList.remove('on'); }
@@ -3366,6 +3365,109 @@
     clearTimeout(rsTimer);
     rsTimer=setTimeout(function(){ if(dashData&&$('dchart')) drawChart(); },180);
   });
+
+  /* ---------- hash routing (mobile back button) ---------- */
+  var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
+    tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
+    notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
+    rate:'reviews',tables:'tables',settings:'settings'};
+  var HASH_TAB={};
+  for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
+  var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
+                 'couponModal','officeModal','staffModal','rowModal'];
+
+  function hashOf(t){ return TAB_HASH[t]||'dashboard'; }
+  function tabFromHash(){
+    var h=(location.hash||'').replace(/^#/,'').split('?')[0];
+    return HASH_TAB[h]||null;
+  }
+  function openModalId(){
+    for(var i=0;i<MODAL_IDS.length;i++){
+      var el=document.getElementById(MODAL_IDS[i]);
+      if(el && el.classList.contains('on')) return MODAL_IDS[i];
+    }
+    return null;
+  }
+  function closeModalId(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.remove('on');
+  }
+  function applyTab(t, noHistory){
+    if(!TAB_HASH[t]) return;
+    if(openModalId()) closeModalId(openModalId());
+    [].forEach.call(document.querySelectorAll('.tab'),function(x){
+      x.classList.toggle('on', x.getAttribute('data-tab')===t);
+    });
+    state.tab=t; show();
+    if(!noHistory){
+      var st=history.state||{};
+      if(st.tab!==t) history.pushState({tab:t}, '', '#'+hashOf(t));
+      else history.replaceState({tab:t}, '', '#'+hashOf(t));
+    }
+  }
+
+  /* push a history entry when any modal opens (so back closes it) */
+  var lastModal=null, modalCloseByCode=false;
+  function scanModals(){
+    var cur=openModalId();
+    if(cur && cur!==lastModal){
+      lastModal=cur;
+      var st=history.state||{};
+      if(st.modal!==cur) history.pushState({tab:state.tab, modal:cur}, '', '#'+hashOf(state.tab));
+    } else if(!cur && lastModal){
+      lastModal=null;
+      if(history.state && history.state.modal && !modalCloseByCode){
+        modalCloseByCode=true;
+        history.back();
+      }
+    }
+  }
+  var mo=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].attributeName==='class'){ scanModals(); return; }
+    }
+  });
+  MODAL_IDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) mo.observe(el,{attributes:true,attributeFilter:['class']});
+  });
+
+  window.addEventListener('popstate',function(ev){
+    if(modalCloseByCode){ modalCloseByCode=false; return; }
+    var open=openModalId();
+    if(open){ closeModalId(open); lastModal=null; return; }
+    var t=(ev.state && ev.state.tab) || tabFromHash() || 'home';
+    if(t!==state.tab) applyTab(t, true);
+    else if(location.hash!=='#'+hashOf(t)) history.replaceState({tab:t},'','#'+hashOf(t));
+  });
+
+  if($('tabs')){
+    $('tabs').addEventListener('click',function(ev){
+      var b=ev.target.closest('.tab');
+      if(!b) return;
+      var t=b.getAttribute('data-tab');
+      if(!t||!TAB_HASH[t]) return;
+      setTimeout(function(){
+        var st=history.state||{};
+        if(st.tab===t && !st.modal) return;
+        history.pushState({tab:t}, '', '#'+hashOf(t));
+      },0);
+    });
+  }
+
+  /* boot: honour an incoming #hash once the app is visible */
+  var bootTries=0;
+  function bootHash(){
+    bootTries++;
+    if($('app') && !$('app').classList.contains('hide')){
+      var t=tabFromHash();
+      if(t && t!==state.tab) applyTab(t, true);
+      else if(!history.state) history.replaceState({tab:state.tab}, '', '#'+hashOf(state.tab));
+      return;
+    }
+    if(bootTries<40) setTimeout(bootHash,300);
+  }
+  setTimeout(bootHash,300);
 
 })();
 </script>
