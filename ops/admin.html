@@ -143,6 +143,27 @@
        font-size:10.5px;font-weight:800;margin:2px 2px 0 0}
   .soc.loc{background:#EAF1FD;color:#1E4C9A}
   .soc-none{color:#94A1B8;font-weight:700}
+
+  /* ---------- توثيق الأرقام ---------- */
+  .vrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);
+        border-radius:14px;margin-bottom:10px;background:#fff}
+  .vrow.ok{background:#FBFDFB;border-color:#DCEDE3}
+  .vav{width:44px;height:44px;border-radius:12px;background:#EEF2F9;display:flex;align-items:center;
+       justify-content:center;font-weight:800;color:#5B6784;font-size:16px;flex:0 0 auto}
+  .vmain{flex:1;min-width:0}
+  .vnm{font-size:14.5px;font-weight:800;color:var(--navy)}
+  .vph{font-size:12.5px;color:var(--muted);font-weight:700;direction:ltr;text-align:right}
+  .vcode{display:inline-block;margin-top:6px;background:#FFF4EA;border:1px solid #FBE3CC;color:#9A5B1B;
+         border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:800;letter-spacing:2.5px;direction:ltr}
+  .vdate{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:5px}
+  .vact{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+  .vdone{display:flex;align-items:center;gap:6px;color:#12764A;font-size:12.5px;font-weight:800}
+  .vdone svg{width:15px;height:15px;stroke:#1B9C63;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .vstat{background:linear-gradient(160deg,#FFF4EA,#FFEBD9);border:1px solid #FBE3CC;border-radius:16px;
+         padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .vstat b{font-size:30px;font-weight:800;color:#9A5B1B;line-height:1}
+  .vstat span{font-size:13px;font-weight:800;color:#9A5B1B}
+  .vstat small{display:block;font-size:11.5px;color:#B4783E;font-weight:700;margin-top:3px}
 </style>
 </head>
 <body>
@@ -181,6 +202,7 @@
     <button class="tab" data-tab="ads">البنرات والإعلانات</button>
     <button class="tab" data-tab="shops">المحلات</button>
     <button class="tab" data-tab="reqs">طلبات المحلات</button>
+    <button class="tab" data-tab="verify">توثيق الأرقام</button>
     <button class="tab" data-tab="notif">الإشعارات</button>
     <button class="tab" data-tab="tax">الأقسام والمناطق</button>
     <button class="tab" data-tab="zones">التوصيل</button>
@@ -192,6 +214,7 @@
     <div id="vHome"></div>
     <div id="vShops" class="hide"></div>
     <div id="vReqs" class="hide"></div>
+    <div id="vVerify" class="hide"></div>
     <div id="vAds" class="hide"></div>
     <div id="vNotif" class="hide"></div>
     <div id="vTax" class="hide"></div>
@@ -385,6 +408,58 @@
       });
   }
 
+  /* ---------- توثيق الأرقام ---------- */
+  function loadVerify(){
+    $('vVerify').innerHTML='<div class="empty">بيحمّل…</div>';
+    rpc('api_admin_unverified',{p_token:state.token}).then(function(rows){
+      rows=rows||[];
+      if(!rows.length){
+        $('vVerify').innerHTML='<div class="card"><h3>توثيق الأرقام</h3>'+
+          '<div class="empty">مفيش أرقام مستنية توثيق</div></div>';
+        return;
+      }
+      $('vVerify').innerHTML=
+        '<div class="card"><h3 style="margin:0 0 4px">توثيق الأرقام</h3>'+
+        '<div class="muted">الأرقام اللي بعتت الكود على واتساب. راجع الرقم والكود وبعدين أكّد.</div>'+
+        '<div class="vstat" style="margin-top:12px"><b>'+num(rows.length)+'</b><div>'+
+        '<span>مستنيين التوثيق</span><small>بعد ما تتأكد الأرقام دي هتقدر تضيف محل وتطلب</small></div></div></div>'+
+        '<div class="card"><h3>مستنيين التوثيق ('+num(rows.length)+')</h3>'+
+        rows.map(function(u){
+          var ini=(u.name||u.phone||'؟').trim().charAt(0);
+          return '<div class="vrow">'+
+            '<div class="vav">'+esc(ini)+'</div>'+
+            '<div class="vmain">'+
+              '<div class="vnm">'+esc(u.name||'بدون اسم')+'</div>'+
+              '<div class="vph">'+esc(u.phone||'-')+'</div>'+
+              (u.verify_code?'<div><span class="vcode">'+esc(u.verify_code)+'</span></div>':'')+
+              (u.created_at?'<div class="vdate">سجّل في '+esc(fmtDate(u.created_at))+'</div>':'')+
+            '</div>'+
+            '<div class="vact"><button class="btn orange sm" data-verify="'+esc(u.id)+'">تأكيد</button></div>'+
+          '</div>';
+        }).join('')+'</div>';
+    }).catch(function(e){
+      $('vVerify').innerHTML='<div class="empty">مش قادر أجيب القايمة<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function fmtDate(s){
+    var d=new Date(s);
+    if(isNaN(d.getTime())) return String(s).slice(0,16).replace('T',' ');
+    var p=function(n){ return (n<10?'0':'')+n; };
+    var h=d.getHours(), ap=h<12?'ص':'م', hh=h%12; if(hh===0) hh=12;
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' - '+hh+':'+p(d.getMinutes())+' '+ap;
+  }
+
+  $('vVerify').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-verify]'); if(!b) return;
+    if(!confirm('تأكيد الرقم ده؟')) return;
+    var old=b.textContent;
+    b.disabled=true; b.textContent='بيأكد…';
+    rpc('api_admin_verify_user',{p_token:state.token,p_id:b.getAttribute('data-verify')})
+      .then(function(){ toast('اتأكد الرقم'); loadVerify(); })
+      .catch(function(e){ b.disabled=false; b.textContent=old; toast('مش قادر: '+e.message); });
+  });
+
   /* ---------- upload ---------- */
   function uploadImage(file,prefix){
     if(!file) return Promise.resolve(null);
@@ -458,7 +533,7 @@
     show();
   });
   function show(){
-    ['home','ads','shops','reqs','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -470,6 +545,7 @@
     if(state.tab==='reqs') loadReqs();
     if(state.tab==='rate') loadRate();
     if(state.tab==='offers') loadOffers();
+    if(state.tab==='verify') loadVerify();
   }
 
   /* ---------- home ---------- */
