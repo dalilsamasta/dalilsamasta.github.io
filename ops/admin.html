@@ -2261,6 +2261,7 @@
 
   function loadOrderDetail(id){
     ordState.id=id;
+    pushSub();
     $('vOrders').innerHTML='<div class="skel" style="height:120px"></div><div class="skel" style="height:240px"></div>';
     rpc('api_admin_order',{p_token:state.token,p_id:id}).then(function(d){
       d=d||{}; var o=d.order||{}, b=d.business||{}, dr=d.driver||{}, items=d.items||[], pay=d.payment||null;
@@ -2327,7 +2328,7 @@
       h+='</div></div>';
       $('vOrders').innerHTML=h;
 
-      $('ordBack').addEventListener('click',function(){ ordState.id=null; loadOrders(); });
+      $('ordBack').addEventListener('click',function(){ backSub(); });
       var pf=$('proofFile');
       if(pf) pf.addEventListener('change',function(){
         var f=this.files&&this.files[0]; if(!f) return;
@@ -3399,10 +3400,13 @@
       x.classList.toggle('on', x.getAttribute('data-tab')===t);
     });
     state.tab=t; show();
+    if(t!=='orders' && typeof ordState!=='undefined' && ordState) ordState.id=null;
     if(!noHistory){
       var st=history.state||{};
       if(st.tab!==t) history.pushState({tab:t}, '', '#'+hashOf(t));
       else history.replaceState({tab:t}, '', '#'+hashOf(t));
+    } else if(!history.state){
+      history.replaceState({tab:t}, '', '#'+hashOf(t));
     }
   }
 
@@ -3432,10 +3436,25 @@
     if(el) mo.observe(el,{attributes:true,attributeFilter:['class']});
   });
 
+  /* in-section detail views (e.g. one order) get their own history entry */
+  function pushSub(){
+    var st=history.state||{};
+    if(st.sub) return;
+    history.pushState({tab:state.tab, sub:1}, '', '#'+hashOf(state.tab));
+  }
+  function backSub(){
+    var st=history.state||{};
+    if(st && st.sub){ history.back(); return; }
+    if(typeof ordState!=='undefined' && ordState && ordState.id){ ordState.id=null; loadOrders(); }
+  }
+
   window.addEventListener('popstate',function(ev){
     if(modalCloseByCode){ modalCloseByCode=false; return; }
     var open=openModalId();
     if(open){ closeModalId(open); lastModal=null; return; }
+    if(!(ev.state && ev.state.sub) && typeof ordState!=='undefined' && ordState && ordState.id){
+      ordState.id=null; loadOrders(); return;
+    }
     var t=(ev.state && ev.state.tab) || tabFromHash() || 'home';
     if(t!==state.tab) applyTab(t, true);
     else if(location.hash!=='#'+hashOf(t)) history.replaceState({tab:t},'','#'+hashOf(t));
