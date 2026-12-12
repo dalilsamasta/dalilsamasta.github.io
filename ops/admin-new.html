@@ -3228,7 +3228,10 @@
   function closeDrawer(){ $('side').classList.remove('open'); $('scrim').classList.remove('on'); }
   if($('burger')) $('burger').addEventListener('click',openDrawer);
   if($('scrim')) $('scrim').addEventListener('click',closeDrawer);
-  if($('tabs')) $('tabs').addEventListener('click',function(ev){ if(ev.target.closest('.tab')) closeDrawer(); });
+  if($('tabs')) $('tabs').addEventListener('click',function(ev){
+    if(ev.target.closest('.tab')) closeDrawer();
+    [].forEach.call(document.querySelectorAll('.modal.on'),function(m){ m.classList.remove('on'); });
+  });
 
   var navItems=[];
   function navIndex(){
