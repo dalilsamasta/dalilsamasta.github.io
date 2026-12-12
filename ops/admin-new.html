@@ -366,6 +366,20 @@
   .tl b{display:block;font-size:12.5px;font-weight:800;color:var(--navy)}
   .tl small{display:block;font-size:11px;color:var(--muted);font-weight:700}
 
+  /* ================= activity feed ================= */
+  .feed{max-height:430px;overflow:auto;margin:-2px -4px 6px}
+  .fe{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid #F2F5FA}
+  .fe:last-child{border-bottom:0}
+  .fic{width:30px;height:30px;border-radius:10px;background:#F2F5FA;display:flex;align-items:center;
+       justify-content:center;font-size:14px;flex:0 0 auto}
+  .fb{flex:1;min-width:0}
+  .fb b{display:block;font-size:11.5px;font-weight:800;color:var(--orange);letter-spacing:.2px}
+  .fb span{display:block;font-size:12.5px;font-weight:700;color:var(--text);margin-top:1px}
+  .fb small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .fgo{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;
+       color:var(--navy);background:#fff;flex:0 0 auto}
+  .fgo:hover{background:#F5F8FD}
+
 </style>
 </head>
 <body>
@@ -1125,6 +1139,7 @@
       '<div class="skel" style="height:90px"></div><div class="skel" style="height:230px"></div>';
     rpc('api_admin_dashboard',{p_token:state.token}).then(function(d){
       renderDash(d||{});
+      rpc('api_admin_activity',{p_token:state.token,p_limit:30}).then(function(a){ dashActivity(a||[]); }).catch(function(){});
     }).catch(function(e){
       rpc('api_admin_stats',{p_token:state.token}).then(function(s){
         s=s||{};
@@ -1202,8 +1217,12 @@
     h+='</tbody></table></div>';
     h+='</div>';
 
+    h+='<div class="duo"><div class="panel"><div class="ph"><h3>آخر الأحداث</h3>'+
+       '<span class="tot">كل اللي بيحصل في التطبيق والموقع</span></div>'+
+       '<div id="dActivity"><div class="muted">بيحمّل…</div></div></div>';
+
     h+='<div class="panel"><div class="ph"><h3>آخر الأوردرات</h3>'+
-       '<a class="go" style="margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--navy)" href="/ops/office.html">كل الطلبات ↗</a></div>'+
+       '<a class="go" style="margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--navy)" data-go="orders">كل الطلبات</a></div>'+
        '<table class="dtbl"><thead><tr><th>الكود</th><th>المحل</th><th class="hide-sm">العميل</th><th>الإجمالي</th><th>الحالة</th><th class="hide-sm">الوقت</th></tr></thead><tbody>';
     if(!(d.latest_orders||[]).length) h+='<tr><td colspan="6" class="muted">مفيش أوردرات لسه</td></tr>';
     (d.latest_orders||[]).forEach(function(o){
@@ -1216,6 +1235,7 @@
          '<td class="hide-sm">'+esc(fmtDate(o.created_at))+'</td></tr>';
     });
     h+='</tbody></table></div>';
+    h+='</div>';
 
     if(d.note) h+='<div class="muted" style="margin:4px 2px 0">بعض الأرقام جاية من الإحصائيات القديمة: '+esc(d.note)+'</div>';
 
@@ -1224,12 +1244,28 @@
     badge('cntOffers',c.offers_pending);
     badge('cntVerify',c.users_pending);
     badge('cntReqs',c.leads_pending);
+    badge('cntOrders',c.orders_new);
   }
 
   function badge(id,n){
     var el=$(id); if(!el) return;
     if(n>0){ el.textContent=num(n); el.classList.remove('hide'); }
     else { el.classList.add('hide'); }
+  }
+
+  var ACT_IC={lead:'👤',shop:'🏬',order:'🧾',order_status:'🔄',rating:'⭐',offer:'🏷️',verify:'✅',notif:'🔔'};
+  var ACT_LABEL={lead:'تسجيل جديد',shop:'محل جديد',order:'أوردر جديد',order_status:'تغيير حالة أوردر',
+    rating:'تقييم جديد',offer:'عرض من محل',verify:'توثيق حساب',notif:'إشعار مرسل'};
+  function dashActivity(rows){
+    var el=$('dActivity'); if(!el) return;
+    if(!rows.length){ el.innerHTML='<div class="muted">مفيش أحداث لسه</div>'; return; }
+    el.innerHTML='<div class="feed">'+rows.map(function(r){
+      return '<div class="fe"><span class="fic">'+(ACT_IC[r.kind]||'•')+'</span>'+
+        '<div class="fb"><b>'+esc(ACT_LABEL[r.kind]||r.kind)+'</b>'+
+        '<span>'+esc(r.title||'')+(r.sub?' · '+esc(r.sub):'')+'</span>'+
+        '<small>'+esc(fmtDate(r.at))+'</small></div>'+
+        (r.tab?'<button class="fgo" data-go="'+esc(r.tab)+'">فتح</button>':'')+'</div>';
+    }).join('')+'</div>';
   }
 
   function drawChart(){
