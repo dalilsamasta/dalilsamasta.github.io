@@ -427,6 +427,9 @@
           <button class="tab" data-tab="zones">
             <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
             التوصيل</button>
+          <button class="tab" data-tab="zones2">
+            <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+            خريطة المناطق</button>
         </div>
 
         <div class="ngrp">
@@ -507,6 +510,7 @@
     <div id="vOffers" class="hide"></div>
     <div id="vOrders" class="hide"></div>
     <div id="vCoupons" class="hide"></div>
+    <div id="vZones2" class="hide"></div>
       </div>
     </div>
   </div>
@@ -1069,7 +1073,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1084,6 +1088,7 @@
     if(state.tab==='verify') loadVerify();
     if(state.tab==='orders') loadOrders();
     if(state.tab==='coupons') loadCoupons();
+    if(state.tab==='zones2') zgLoad();
   }
 
   /* ---------- home ---------- */
@@ -2346,6 +2351,187 @@
   }
   if($('couCancel')) $('couCancel').addEventListener('click',function(){ $('couponModal').classList.remove('on'); });
   if($('couSave')) $('couSave').addEventListener('click',saveCoupon);
+
+  /* ---------- delivery zones on map ---------- */
+  var zgState={rows:[],map:null,pts:[],shape:null,layer:null,edit:null,ready:false};
+
+  function zgLoad(){
+    $('vZones2').innerHTML='<div class="dhead"><h2>مناطق التوصيل</h2></div><div class="skel" style="height:340px"></div>';
+    rpc('api_admin_zones_geo',{p_token:state.token}).then(function(rows){
+      zgState.rows=rows||[]; zgRender();
+    }).catch(function(e){
+      $('vZones2').innerHTML='<div class="empty">مش قادر أجيب المناطق<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function zgNoFee(){ return zgState.rows.filter(function(z){ return z.fee==null; }); }
+
+  function zgRender(){
+    var h='<div class="dhead"><h2>مناطق التوصيل</h2><span class="dt">'+num(zgState.rows.length)+' منطقة</span></div>';
+    h+='<div class="duo" style="grid-template-columns:1.5fr 1fr">';
+    h+='<div class="panel" style="padding:8px"><div id="zmap" style="height:440px;border-radius:12px;background:#EEF2F8"></div>'+
+       '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">'+
+       '<span class="muted" style="flex:1">دوس على الخريطة تحدد حدود المنطقة، ودوس تاني على أول نقطة تقفل الشكل.</span>'+
+       '<button class="btn soft sm" id="zClear">مسح الرسم</button>'+
+       '<button class="btn orange sm" id="zSavePoly">حفظ المنطقة</button></div></div>';
+
+    h+='<div><div class="panel"><div class="ph"><h3 id="zFormTitle">منطقة جديدة</h3>'+
+       '<button class="btn soft sm" id="zNew" style="margin-inline-start:auto">+ جديدة</button></div>'+
+       '<label>اسم المنطقة</label><input id="zName" placeholder="مثال: سمسطا — وسط البلد">'+
+       '<div class="grid2"><div><label>سعر التوصيل (ج.م)</label><input id="zFee" inputmode="decimal" dir="ltr" placeholder="سيبه فاضي لو مش متحدد"></div>'+
+       '<div><label>الوقت (دقيقة)</label><input id="zMin" inputmode="numeric" dir="ltr" placeholder="20"></div></div>'+
+       '<div class="grid2"><div><label>الحالة</label><select id="zAct"><option value="1">مفعّلة</option><option value="0">موقوفة</option></select></div>'+
+       '<div><label>الترتيب</label><input id="zSort" type="number" inputmode="numeric" value="0"></div></div>'+
+       '<p class="err" id="zErr"></p></div>';
+
+    var nofee=zgNoFee();
+    if(nofee.length){
+      h+='<div class="need" style="border-color:#F3C9CA"><div class="hd" style="background:linear-gradient(90deg,#FDEDED,#FFFBFB);border-color:#F3C9CA">'+
+         '<span class="dr" style="background:#D64545;box-shadow:0 0 0 4px rgba(214,69,69,.14)"></span>'+
+         '<b style="color:#B43636">مناطق من غير سعر ('+num(nofee.length)+')</b></div>';
+      nofee.forEach(function(z){
+        h+='<div class="it"><span>'+esc(z.name)+'</span>'+
+           '<input data-zfee="'+esc(z.id)+'" inputmode="decimal" placeholder="سعر" dir="ltr" style="width:90px;margin-inline-start:auto">'+
+           '<button class="go" data-zsavefee="'+esc(z.id)+'">حفظ</button></div>';
+      });
+      h+='</div>';
+    }
+
+    h+='<div class="panel" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr><th>المنطقة</th><th>السعر</th><th class="hide-sm">الوقت</th><th>الرسم</th><th></th></tr></thead><tbody>';
+    if(!zgState.rows.length) h+='<tr><td colspan="5" class="muted" style="padding:16px">مفيش مناطق لسه</td></tr>';
+    zgState.rows.forEach(function(z){
+      var has=z.polygon&&z.polygon.length>2;
+      h+='<tr><td><span class="nm">'+esc(z.name)+'</span>'+(z.is_active?'':'<span class="sub">موقوفة</span>')+'</td>'+
+         '<td>'+(z.fee==null?'<span class="st rej">مفيش سعر</span>':num(z.fee)+' ج')+'</td>'+
+         '<td class="hide-sm">'+(z.minutes?num(z.minutes)+' د':'—')+'</td>'+
+         '<td>'+(has?'<span class="st done">مرسومة</span>':'<span class="st new">مش مرسومة</span>')+'</td>'+
+         '<td><button class="btn soft sm" data-zedit2="'+esc(z.id)+'">فتح</button></td></tr>';
+    });
+    h+='</tbody></table></div></div></div>';
+    $('vZones2').innerHTML=h;
+    zgInitMap();
+  }
+
+  function zgInitMap(){
+    function boot(){
+      if(zgState.map){ zgState.map.remove(); zgState.map=null; }
+      var el=$('zmap'); if(!el||!window.L) return;
+      var m=L.map(el,{zoomControl:true}).setView([28.9253,30.8569],13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OSM'}).addTo(m);
+      zgState.map=m;
+      m.on('click',function(ev){
+        var p=[Number(ev.latlng.lat.toFixed(6)),Number(ev.latlng.lng.toFixed(6))];
+        if(zgState.pts.length>2){
+          var f=zgState.pts[0];
+          if(Math.abs(f[0]-p[0])<0.0004&&Math.abs(f[1]-p[1])<0.0004){ zgDraw(); return; }
+        }
+        zgState.pts.push(p); zgDraw();
+      });
+      zgState.rows.forEach(function(z){
+        if(z.polygon&&z.polygon.length>2){
+          L.polygon(z.polygon,{color:'#14224A',weight:2,fillOpacity:.12}).addTo(m)
+            .bindTooltip(z.name,{permanent:false});
+        }
+      });
+      if(zgState.edit){
+        var z=zgState.rows.filter(function(x){ return String(x.id)===String(zgState.edit); })[0];
+        if(z&&z.polygon&&z.polygon.length>2){
+          zgState.pts=z.polygon.slice();
+          zgDraw();
+          try{ m.fitBounds(L.latLngBounds(zgState.pts).pad(0.2)); }catch(e){}
+        }
+      }
+      setTimeout(function(){ m.invalidateSize(); },150);
+    }
+    if(window.L){ boot(); return; }
+    var css=document.createElement('link');
+    css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    var js=document.createElement('script');
+    js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload=boot;
+    document.head.appendChild(js);
+  }
+
+  function zgDraw(){
+    var m=zgState.map; if(!m) return;
+    if(zgState.shape){ m.removeLayer(zgState.shape); zgState.shape=null; }
+    if(zgState.pts.length>1){
+      zgState.shape=L.polygon(zgState.pts,{color:'#F5822A',weight:2.5,fillOpacity:.18}).addTo(m);
+    }
+    zgState.pts.forEach(function(p){
+      L.circleMarker(p,{radius:4,color:'#F5822A',fillColor:'#fff',fillOpacity:1,weight:2}).addTo(m);
+    });
+  }
+
+  function zgOpen(id){
+    zgState.edit=id||null; zgState.pts=[];
+    var z=id?zgState.rows.filter(function(x){ return String(x.id)===String(id); })[0]:null;
+    if(z){
+      $('zName').value=z.name||''; $('zFee').value=(z.fee==null?'':z.fee);
+      $('zMin').value=(z.minutes==null?'':z.minutes); $('zAct').value=z.is_active?'1':'0';
+      $('zSort').value=z.sort_order||0;
+      $('zFormTitle').textContent='تعديل: '+z.name;
+      if(z.polygon) zgState.pts=z.polygon.slice();
+    }
+    $('zErr').textContent='';
+    zgInitMap();
+    if(zgState.map&&zgState.pts.length>2){ try{ zgState.map.fitBounds(L.latLngBounds(zgState.pts).pad(0.2)); }catch(e){} }
+  }
+
+  function zgSave(){
+    var name=$('zName').value.trim(), err=$('zErr');
+    if(!name){ err.textContent='اكتب اسم المنطقة'; return; }
+    var fee=$('zFee').value.trim()===''?null:Number($('zFee').value);
+    var mins=$('zMin').value.trim()===''?null:Number($('zMin').value);
+    var btn=$('zSavePoly'); btn.disabled=true; btn.textContent='بيحفظ…';
+    var id=zgState.edit;
+    rpc('api_admin_zone_save',{p_token:state.token,p_id:id,p_name:name,p_fee:fee,p_minutes:mins,
+        p_is_active:$('zAct').value==='1',p_sort_order:Number($('zSort').value||0)})
+      .then(function(){
+        return rpc('api_admin_zones_geo',{p_token:state.token});
+      })
+      .then(function(rows){
+        zgState.rows=rows||[];
+        var z=id? zgState.rows.filter(function(x){ return String(x.id)===String(id); })[0]
+                : zgState.rows.filter(function(x){ return x.name===name; })[0];
+        if(z&&zgState.pts.length>2){
+          return rpc('api_admin_zone_polygon',{p_token:state.token,p_id:z.id,p_polygon:zgState.pts})
+            .then(function(){ return z.id; });
+        }
+        return z?z.id:null;
+      })
+      .then(function(newid){
+        toast('اتحفظت المنطقة'); zgState.edit=newid||null; zgLoad();
+      })
+      .catch(function(e){ err.textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ btn.disabled=false; btn.textContent='حفظ المنطقة'; });
+  }
+
+  function zgSaveFee(id){
+    var inp=document.querySelector('[data-zfee="'+id+'"]');
+    if(!inp) return;
+    var v=inp.value.trim();
+    if(v===''){ toast('اكتب السعر الأول'); return; }
+    var z=zgState.rows.filter(function(x){ return String(x.id)===String(id); })[0]||{};
+    rpc('api_admin_zone_save',{p_token:state.token,p_id:id,p_name:z.name,p_fee:Number(v),
+        p_minutes:z.minutes,p_is_active:!!z.is_active,p_sort_order:z.sort_order||0})
+      .then(function(){ toast('اتحفظ السعر'); zgLoad(); })
+      .catch(function(e){ toast(e.message); });
+  }
+
+  /* ---------- zones map wiring ---------- */
+  if($('vZones2')){
+    $('vZones2').addEventListener('click',function(ev){
+      if(ev.target.closest('#zClear')){ zgState.pts=[]; zgDraw(); return; }
+      if(ev.target.closest('#zSavePoly')){ zgSave(); return; }
+      if(ev.target.closest('#zNew')){ zgOpen(null); return; }
+      var e1=ev.target.closest('[data-zedit2]');
+      if(e1){ zgOpen(e1.getAttribute('data-zedit2')); return; }
+      var e2=ev.target.closest('[data-zsavefee]');
+      if(e2){ zgSaveFee(e2.getAttribute('data-zsavefee')); return; }
+    });
+  }
 
 
   /* ---------- shell: drawer + global search ---------- */
