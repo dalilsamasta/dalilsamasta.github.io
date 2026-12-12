@@ -1260,9 +1260,13 @@
     var el=$('dActivity'); if(!el) return;
     if(!rows.length){ el.innerHTML='<div class="muted">مفيش أحداث لسه</div>'; return; }
     el.innerHTML='<div class="feed">'+rows.map(function(r){
+      var title=r.title||'';
+      if(r.kind==='order_status'){
+        title=title.replace(/\b(new|accepted|on_way|done|rejected)\b/g,function(m){ return ST_LABEL[m]||m; });
+      }
       return '<div class="fe"><span class="fic">'+(ACT_IC[r.kind]||'•')+'</span>'+
         '<div class="fb"><b>'+esc(ACT_LABEL[r.kind]||r.kind)+'</b>'+
-        '<span>'+esc(r.title||'')+(r.sub?' · '+esc(r.sub):'')+'</span>'+
+        '<span>'+esc(title)+(r.sub?' · '+esc(r.sub):'')+'</span>'+
         '<small>'+esc(fmtDate(r.at))+'</small></div>'+
         (r.tab?'<button class="fgo" data-go="'+esc(r.tab)+'">فتح</button>':'')+'</div>';
     }).join('')+'</div>';
