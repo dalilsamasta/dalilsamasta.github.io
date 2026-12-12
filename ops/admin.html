@@ -1226,10 +1226,10 @@
   function renderDash(d){
     dashData=d;
     var c=d.counts||{}, pend=[];
-    if(c.orders_new>0) pend.push({n:c.orders_new,t:'طلب جديد مستني موافقة المكتب',go:'office'});
+    if(c.orders_new>0) pend.push({n:c.orders_new,t:'طلب جديد مستني موافقة المكتب',go:'orders'});
     if(c.offers_pending>0) pend.push({n:c.offers_pending,t:'عرض من محل مستني موافقة',go:'offers'});
     if(c.users_pending>0) pend.push({n:c.users_pending,t:'حساب مستني توثيق الرقم',go:'verify'});
-    if(c.leads_pending>0) pend.push({n:c.leads_pending,t:'تسجيل جديد مستني متابعة',go:'reqs'});
+    if(c.leads_pending>0) pend.push({n:c.leads_pending,t:'طلب محل جديد مستني متابعة',go:'reqs'});
 
     var h='<div class="dhead"><h2>نظرة عامة</h2>'+
       '<span class="dt">آخر تحديث '+esc(fmtDate(new Date().toISOString()))+'</span></div>';
@@ -1260,7 +1260,7 @@
       h+=pend.map(function(p){
         var act=p.go==='office'
           ? '<a class="go" href="/ops/office.html">افتح المكتب ↗</a>'
-          : '<button class="go" data-go="'+p.go+'">افتح القسم</button>';
+          : '<button class="go" data-dgo="'+p.go+'">افتح المستني</button>';
         return '<div class="it"><span class="n">'+num(p.n)+'</span><span>'+esc(p.t)+'</span>'+act+'</div>';
       }).join('');
     }
@@ -1719,7 +1719,13 @@
       rows=rows||[];
       var newN=0;
       rows.forEach(function(r){ if(!r.handled_at && r.source!=='admin-test') newN++; });
+      var allN=rows.length;
+      if(state.reqPendingOnly) rows=rows.filter(function(r){ return !r.handled_at && r.source!=='admin-test'; });
       var h='<div class="card"><h3>طلبات المحلات <span class="muted">('+num(rows.length)+')</span></h3>'+
+        '<div class="obar" style="margin:6px 0 8px">'+
+          '<button class="otab'+(state.reqPendingOnly?' on':'')+'" data-reqf="pending">مستني متابعة ('+num(newN)+')</button>'+
+          '<button class="otab'+(state.reqPendingOnly?'':' on')+'" data-reqf="all">الكل ('+num(allN)+')</button>'+
+        '</div>'+
         '<p class="muted" style="margin:0 2px 10px">'+countText2(newN)+'</p>'+
         (rows.length? rows.map(function(r){
           var shop=r.business_name||r.name||'محل';
@@ -3336,7 +3342,23 @@
         dashMetric=m.getAttribute('data-metric');
         [].forEach.call($('vHome').querySelectorAll('[data-metric]'),function(b){ b.classList.toggle('on',b===m); });
         drawChart();
+        return;
       }
+      var g=ev.target.closest('[data-dgo]');
+      if(g){ dashGo(g.getAttribute('data-dgo')); }
+    });
+  }
+
+  function dashGo(t){
+    if(t==='orders'){ ordState.tab='new'; ordState.page=1; ordState.id=null; ordState.q=''; }
+    if(t==='verify'){ state.vTab='pending'; state.vSearch=''; }
+    if(t==='reqs'){ state.reqPendingOnly=true; }
+    goTab(t);
+  }
+  if($('vReqs')){
+    $('vReqs').addEventListener('click',function(ev){
+      var b=ev.target.closest('[data-reqf]');
+      if(b){ state.reqPendingOnly=b.getAttribute('data-reqf')==='pending'; loadReqs(); }
     });
   }
   var rsTimer=null;
