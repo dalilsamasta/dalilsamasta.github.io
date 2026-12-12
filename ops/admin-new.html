@@ -455,6 +455,9 @@
           <button class="tab" data-tab="notif">
             <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
             الإشعارات</button>
+          <button class="tab" data-tab="notify2">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M2 8h4M18 8h4"/></svg>
+            إشعارات مستهدفة</button>
           <button class="tab" data-tab="offers">
             <svg viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
             عروض مستنية <span class="cnt hide" id="cntOffers"></span></button>
@@ -532,6 +535,7 @@
     <div id="vOffices" class="hide"></div>
     <div id="vTables" class="hide"></div>
     <div id="vSettings" class="hide"></div>
+    <div id="vNotify2" class="hide"></div>
       </div>
     </div>
   </div>
@@ -1144,7 +1148,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','tables','settings','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1163,6 +1167,7 @@
     if(state.tab==='offices') offLoad();
     if(state.tab==='tables') tblLoad();
     if(state.tab==='settings') setLoad();
+    if(state.tab==='notify2') ntfLoad();
   }
 
   /* ---------- home ---------- */
@@ -3038,6 +3043,114 @@
   }
   if($('stCancel')) $('stCancel').addEventListener('click',function(){ $('staffModal').classList.remove('on'); });
   if($('stSaveBtn')) $('stSaveBtn').addEventListener('click',setSaveStaff);
+
+  /* ---------- targeted notifications ---------- */
+  var ntfState={aud:'all',zone:'',zones:[],preview:null,list:[]};
+  var AUD_LABEL={all:'الكل',customers:'العملاء (أجهزة التطبيق)',drivers:'المناديب',shops:'المحلات',office:'المكتب'};
+
+  function ntfLoad(){
+    $('vNotify2').innerHTML='<div class="dhead"><h2>إشعارات مستهدفة</h2></div><div class="skel" style="height:260px"></div>';
+    Promise.all([
+      rpc('api_admin_zones_geo',{p_token:state.token}).catch(function(){ return []; }),
+      rpc('api_admin_notifications',{p_token:state.token}).catch(function(){ return []; })
+    ]).then(function(res){
+      ntfState.zones=res[0]||[]; ntfState.list=res[1]||[];
+      ntfRender();
+    });
+  }
+
+  function ntfRender(){
+    var h='<div class="dhead"><h2>إشعارات مستهدفة</h2><span class="dt">اختار الفئة والمنطقة، وشوف المعاينة قبل الإرسال</span></div>';
+    h+='<div class="duo" style="grid-template-columns:1fr 1fr">';
+    h+='<div class="panel"><div class="ph"><h3>الإشعار</h3></div>'+
+       '<label>العنوان</label><input id="ntTitle" placeholder="مثال: عروض النهاردة في سمسطا">'+
+       '<label>النص</label><textarea id="ntBody" placeholder="اكتب نص الإشعار"></textarea>'+
+       '<div class="grid2">'+
+       '<div><label>النوع</label><select id="ntKind">'+
+         '<option value="broadcast">عام</option><option value="promo">عرض وخصم</option>'+
+         '<option value="shop">محل جديد</option><option value="update">تحديث التطبيق</option>'+
+         '<option value="rating">تقييم</option></select></div>'+
+       '<div><label>الفئة المستهدفة</label><select id="ntAud">'+
+         ['all','customers','drivers','shops','office'].map(function(a){
+           return '<option value="'+a+'"'+(ntfState.aud===a?' selected':'')+'>'+AUD_LABEL[a]+'</option>';
+         }).join('')+'</select></div></div>'+
+       '<label>المنطقة (اختياري)</label><select id="ntZone"><option value="">كل المناطق</option>'+
+         ntfState.zones.map(function(z){ return '<option value="'+esc(z.id)+'"'+(ntfState.zone===String(z.id)?' selected':'')+'>'+esc(z.name)+'</option>'; }).join('')+
+       '</select>'+
+       '<div class="row" style="margin-top:12px;gap:8px">'+
+       '<button class="btn soft" id="ntPreview">معاينة</button>'+
+       '<button class="btn primary" id="ntSend2">إرسال</button></div>'+
+       '<p class="err" id="ntErr"></p></div>';
+
+    h+='<div class="panel"><div class="ph"><h3>المعاينة</h3><span class="tot" id="ntCount"></span></div>'+
+       '<div id="ntPrev"><div class="muted">دوس «معاينة» تشوف الإشعار والمستلمين قبل الإرسال.</div></div></div>';
+    h+='</div>';
+
+    h+='<div class="panel"><div class="ph"><h3>آخر الإشعارات</h3></div>'+
+       '<table class="dtbl"><thead><tr><th>العنوان</th><th class="hide-sm">الفئة</th><th>الحالة</th><th class="hide-sm">الوقت</th></tr></thead><tbody>';
+    if(!ntfState.list.length) h+='<tr><td colspan="4" class="muted" style="padding:16px">مفيش إشعارات</td></tr>';
+    ntfState.list.slice(0,15).forEach(function(n){
+      h+='<tr><td><span class="nm">'+esc(n.title||'—')+'</span><span class="sub">'+esc(String(n.body||'').slice(0,60))+'</span></td>'+
+         '<td class="hide-sm">'+esc(AUD_LABEL[n.target]||n.target||'الكل')+'</td>'+
+         '<td>'+(n.is_active?'<span class="st done">مفعّل</span>':'<span class="st rej">موقوف</span>')+'</td>'+
+         '<td class="hide-sm">'+esc(fmtDate(n.created_at))+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    $('vNotify2').innerHTML=h;
+  }
+
+  function ntfValues(){
+    return {t:$('ntTitle').value.trim(), b:$('ntBody').value.trim(), k:$('ntKind').value,
+            a:$('ntAud').value, z:$('ntZone').value||null};
+  }
+
+  function ntfPreview(){
+    var v=ntfValues(), err=$('ntErr');
+    if(!v.t||!v.b){ err.textContent='اكتب العنوان والنص'; return; }
+    err.textContent='';
+    rpc('api_admin_notify_preview',{p_token:state.token,p_audience:v.a,p_zone_id:v.z})
+      .then(function(r){
+        r=r||{};
+        $('ntCount').textContent=num(r.devices)+' جهاز + '+num(r.web)+' اشتراك ويب';
+        $('ntPrev').innerHTML='<div class="notifcard"><b>'+esc(v.t)+'</b><span>'+esc(v.b)+'</span>'+
+          '<small>هيوصل لـ: '+esc(AUD_LABEL[v.a]||v.a)+(v.z?' · '+esc(($('ntZone').selectedOptions[0]||{}).textContent||''):' · كل المناطق')+'</small></div>'+
+          '<div class="kv" style="margin-top:10px"><span>أجهزة التطبيق</span><b>'+num(r.devices)+'</b></div>'+
+          '<div class="kv"><span>اشتراكات الويب (مكتب/مندوب/محل)</span><b>'+num(r.web)+'</b></div>';
+      }).catch(function(e){ err.textContent=e.message; });
+  }
+
+  function ntfSend(){
+    var v=ntfValues(), err=$('ntErr');
+    if(!v.t||!v.b){ err.textContent='اكتب العنوان والنص'; return; }
+    if(!ntfState.previewed){ err.textContent='اعمل معاينة الأول قبل الإرسال'; return; }
+    err.textContent='';
+    var btn=$('ntSend2'); btn.disabled=true; btn.textContent='بيبعت…';
+    rpc('api_admin_notify_targeted',{p_token:state.token,p_title:v.t,p_body:v.b,p_kind:v.k,
+        p_audience:v.a,p_zone_id:v.z})
+      .then(function(r){
+        if((v.a==='all'||v.a==='customers') && typeof window.sendPushToAll==='function'){
+          return window.sendPushToAll(v.t,v.b).catch(function(){ return null; });
+        }
+        return null;
+      })
+      .then(function(push){
+        toast(push&&push.ok?('اتبعت لـ'+num(push.sent||0)+' جهاز'):'اتسجل الإشعار');
+        ntfState.previewed=false;
+        ntfLoad();
+      })
+      .catch(function(e){ err.textContent=e.message; })
+      .then(function(){ btn.disabled=false; btn.textContent='إرسال'; });
+  }
+
+  /* ---------- targeted notifications wiring ---------- */
+  if($('vNotify2')){
+    $('vNotify2').addEventListener('click',function(ev){
+      if(ev.target.closest('#ntPreview')){ ntfState.previewed=true; ntfPreview(); return; }
+      if(ev.target.closest('#ntSend2')){ ntfSend(); return; }
+    });
+    $('vNotify2').addEventListener('input',function(){ ntfState.previewed=false; });
+    $('vNotify2').addEventListener('change',function(){ ntfState.previewed=false; });
+  }
 
 
   /* ---------- shell: drawer + global search ---------- */
