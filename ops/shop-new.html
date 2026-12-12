@@ -375,6 +375,7 @@
     $('avatar').textContent=(state.name||'م').charAt(0);
     setDuty(sh.open_state!=='closed');
     applyTab(tabFromHash()||'ov',true);
+    startPoll();
   }
   $('loginForm').addEventListener('submit',function(ev){
     ev.preventDefault();
@@ -394,6 +395,29 @@
     if(state.token) rpc('api_logout',{p_token:state.token}).catch(function(){});
     clearSession(); location.reload();
   });
+
+  var pollT=null, lastNew=null;
+  function beep(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+      var c=new C(), o=c.createOscillator(), g=c.createGain();
+      o.type='sine'; o.frequency.value=880; g.gain.value=.08;
+      o.connect(g); g.connect(c.destination); o.start();
+      setTimeout(function(){ o.stop(); c.close(); },220);
+    }catch(e){}
+  }
+  function startPoll(){
+    if(pollT) clearInterval(pollT);
+    pollT=setInterval(function(){
+      if(!state.token) return;
+      rpc('api_shop_orders_v2',{p_token:state.token,p_status:'all',p_limit:1,p_offset:0}).then(function(r){
+        var n=((r&&r.counts)||{}).new||0;
+        var badge=$('cntOrders'); if(badge){ badge.textContent=n; badge.classList.toggle('hide',!n); }
+        if(lastNew!==null && n>lastNew){ toast('طلب جديد وصل — افتح الطلبات'); beep(); }
+        lastNew=n;
+      }).catch(function(){});
+    },30000);
+  }
 
   function tabFromHash(){ var h=(location.hash||'').replace(/^#/,'').split('?')[0]; return HASH_TAB[h]||null; }
   function closeDrawer(){ $('side').classList.remove('open'); $('scrim').classList.remove('on'); }
@@ -527,7 +551,7 @@
   }
   function renderOrders(){
     var v=$('vOrders');
-    v.innerHTML='<div class="phead"><h2>الطلبات</h2><div class="sp"><button class="btn soft sm" id="ordRefresh">تحديث</button></div></div>'+
+    v.innerHTML='<div class="phead"><h2>الطلبات</h2><div class="sp"><button class="btn soft sm" id="ordCsv">تصدير CSV</button><button class="btn soft sm" id="ordRefresh">تحديث</button></div></div>'+
       '<div class="panel"><div class="pb">'+statusTabs()+'</div><div class="otools">'+
       '<input class="inp" id="ordQ" placeholder="ابحث بالكود أو اسم العميل أو رقمه…" value="'+esc(state.ord.q)+'">'+
       '<input class="inp" id="ordFrom" type="date" value="'+esc(state.ord.from)+'" style="max-width:150px">'+
@@ -536,6 +560,7 @@
     [].forEach.call(v.querySelectorAll('.seg button'),function(b){
       b.addEventListener('click',function(){ state.ord.status=b.getAttribute('data-st'); state.ord.page=1; renderOrders(); }); });
     $('ordRefresh').addEventListener('click',renderOrders);
+    $('ordCsv').addEventListener('click',exportCsv);
     var q=$('ordQ');
     q.addEventListener('input',function(){ clearTimeout(q._t);
       q._t=setTimeout(function(){ state.ord.q=q.value.trim(); state.ord.page=1; loadOrders(); },380); });
@@ -574,6 +599,23 @@
       badge.textContent=n; badge.classList.toggle('hide',!n);
     }).catch(function(e){ L.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الطلبات')+'</div>'; });
   }
+  function exportCsv(){
+    rpc('api_shop_orders_v2',{p_token:state.token,p_status:state.ord.status,p_from:state.ord.from||null,
+      p_to:state.ord.to||null,p_q:state.ord.q||null,p_limit:200,p_offset:0}).then(function(r){
+      var rows=(r&&r.rows)||[];
+      var lines=[['code','customer','phone','address','subtotal','delivery','total','payment','driver','status','created_at'].join(',')];
+      rows.forEach(function(o){
+        lines.push([o.code,o.customer_name,o.customer_phone,o.address,o.subtotal,o.delivery_fee,o.total,
+          o.payment_method,o.driver_name,(ST_LABEL[o.status]||o.status),o.created_at].map(function(v){
+          return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','));
+      });
+      var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='shop-orders-'+today()+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+      toast('اتصدّر '+num(rows.length)+' طلب');
+    }).catch(fail);
+  }
+
   function openOrder(id){
     $('orderModal').classList.add('on');
     $('omTitle').textContent='تفاصيل الطلب'; $('omBody').innerHTML='<div class="skel"></div><div class="skel" style="height:150px"></div>';
