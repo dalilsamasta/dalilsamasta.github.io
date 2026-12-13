@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14224A">
+<meta name="robots" content="noindex,nofollow">
+<title>دليل سمسطا — تصميم 3: أقسام + عروض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--navy3:#1E3A6B;--orange:#F5822A;--orange2:#FFA45C;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3;--sh:0 8px 22px rgba(14,27,51,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#DDE3EC}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pvbar{max-width:430px;margin:0 auto;background:var(--navy2);color:#fff;font-size:11px;font-weight:800;text-align:center;padding:6px 0}
+.app{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:92px;overflow:hidden}
+.hd{background:linear-gradient(165deg,#0B1734 0%,#152F5B 55%,#1E4079 100%);padding:12px 16px 20px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;top:-160px;right:-70px;background:radial-gradient(circle,rgba(245,130,42,.26),transparent 68%)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;position:relative}
+.brand{display:flex;align-items:center;gap:8px}
+.brand .lg{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14)}
+.brand .lg svg{width:19px;height:19px;stroke:var(--orange2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand b{color:#fff;font-size:14px;font-weight:900;letter-spacing:-.2px}
+.brand span{display:block;color:rgba(255,255,255,.55);font-size:9.5px;font-weight:700;margin-top:1px}
+.bell{position:relative;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.bell svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;top:7px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid #16325F}
+.search{position:relative;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;height:44px;margin-top:13px;box-shadow:0 10px 20px rgba(4,12,30,.2)}
+.search svg{width:16px;height:16px;stroke:var(--navy3);fill:none;stroke-width:2.2;stroke-linecap:round}
+.search span{flex:1;font-size:12.5px;font-weight:700;color:#93A0B6}
+.search .go{width:26px;height:26px;border-radius:8px;background:var(--orange);display:flex;align-items:center;justify-content:center}
+.search .go svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pills{display:flex;gap:7px;margin-top:11px;position:relative;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 10px;font-size:10.5px;font-weight:800}
+.pill svg{width:12px;height:12px;stroke:var(--orange2);fill:none;stroke-width:2}
+.pill.hot{background:var(--orange);border-color:var(--orange);color:#fff}
+.pill.hot svg{stroke:#fff}
+.body{padding:0 16px}
+.sec{margin-top:18px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.sh h2{position:relative;margin:0;font-size:15px;font-weight:900;letter-spacing:-.2px;padding-bottom:6px}
+.sh h2:after{content:"";position:absolute;bottom:0;right:0;width:22px;height:3px;border-radius:99px;background:var(--orange)}
+.sh a{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--orange);text-decoration:none}
+.sh a svg{width:10px;height:10px;stroke:var(--orange);fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.offgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oc{position:relative;border-radius:18px;overflow:hidden;height:118px;box-shadow:0 10px 22px rgba(14,27,51,.13)}
+.oc img{width:100%;height:100%;object-fit:cover}
+.oc .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,17,38,.05) 25%,rgba(9,17,38,.88) 100%)}
+.oc .tx{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.oc .pc{position:absolute;top:9px;right:9px;background:var(--orange);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:3px 8px}
+.oc b{color:#fff;font-size:12.5px;font-weight:900;line-height:1.25}
+.oc span{color:rgba(255,255,255,.7);font-size:9.5px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ct{background:#fff;border-radius:16px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--sh)}
+.ct .ic{width:38px;height:38px;border-radius:12px;background:#F4F6FA;display:flex;align-items:center;justify-content:center}
+.ct .ic svg{width:19px;height:19px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ct b{font-size:10px;font-weight:800;line-height:1.2;text-align:center}
+.ct.on .ic{background:var(--orange)}
+.ct.on .ic svg{stroke:#fff}
+.row{display:flex;gap:11px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 -16px;padding-right:16px;padding-left:16px}
+.row::-webkit-scrollbar{display:none}
+.sm{flex:0 0 132px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.sm .im{position:relative;height:88px;background:#E7EBF3}
+.sm .im img{width:100%;height:100%;object-fit:cover}
+.sm .rk{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:7px;background:rgba(11,23,52,.82);color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sm .bd{padding:8px 9px 10px}
+.sm b{display:block;font-size:11.5px;font-weight:900;line-height:1.3}
+.sm .mt{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:9.5px;font-weight:800;color:var(--muted)}
+.sm .mt svg{width:9px;height:9px;fill:var(--orange);stroke:none}
+.wide{display:flex;gap:10px;background:#fff;border-radius:18px;padding:9px;box-shadow:var(--sh);margin-bottom:10px}
+.wide .im{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:0 0 84px;background:#E7EBF3}
+.wide .im img{width:100%;height:100%;object-fit:cover}
+.wide .inf{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.wide .tag{align-self:flex-start;background:#E9F7EF;color:#1B8A4B;font-size:9px;font-weight:900;border-radius:999px;padding:2px 7px}
+.wide b{font-size:12.5px;font-weight:900}
+.wide .sub{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wide .mt{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:var(--navy)}
+.wide .mt svg{width:9px;height:9px;fill:var(--orange);stroke:none}
+.wide .mt i{width:3px;height:3px;border-radius:50%;background:#C9D1DE}
+.tab{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(14,27,51,.06);z-index:9}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#9AA7BD;font-size:10px;font-weight:800;flex:1}
+.tab a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab a.on{color:var(--navy)}
+.tab a.on .ic{background:var(--orange);box-shadow:0 8px 16px rgba(245,130,42,.34)}
+.tab a.on .ic svg{stroke:#fff}
+.tab .ic{width:40px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+</style>
+</head>
+<body>
+<div class="pvbar">معاينة 3 من 3 · أقسام + عروض</div>
+<div class="app">
+<header class="hd">
+  <div class="brandrow">
+    <div class="brand">
+      <span class="lg"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6h5v6"/></svg></span>
+      <div><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+    </div>
+    <button class="bell"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span>دوّر على أكلة، محل أو خدمة</span>
+    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+  </div>
+  <div class="pills">
+    <span class="pill hot"><svg viewBox="0 0 24 24"><path d="M3 16h11l2-5h3l2 5v3h-2"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>توصيل في 30 دقيقة</span>
+    <span class="pill"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/></svg>كل سمسطا</span>
+    <span class="pill">الأقل رسوم</span>
+  </div>
+</header>
+<div class="body">
+  <section class="sec">
+    <div class="sh"><h2>عروض تخلص النهاردة</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    <div class="offgrid">
+      <div class="oc"><img src="img/banner-food.webp" alt=""><div class="ov"></div><span class="pc">-25%</span><div class="tx"><b>أول أوردر خصم 25%</b><span>دار القمر</span></div></div>
+      <div class="oc"><img src="img/banner-coffee.webp" alt=""><div class="ov"></div><span class="pc">-20%</span><div class="tx"><b>قهوة + حلو</b><span>كافيه الصفوة</span></div></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sh"><h2>اطلب من قسم</h2><a href="#">كل الأقسام <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    <div class="cats">
+      <button class="ct on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M6 11V8a2 2 0 0 1 4 0v3M14 11V8a2 2 0 0 1 4 0v3"/></svg></span><b>مطاعم</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 18c2-6 5-9 14-9-1 7-4 10-9 10-2 0-4-1-5-1z"/><path d="M4 20l4-4"/></svg></span><b>مشويات</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/></svg></span><b>كافيهات</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 19V11a6 6 0 0 1 12 0v8"/></svg></span><b>حلويات</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11H5.4z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>بقالة</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/></svg></span><b>صيدليات</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 16h11l2-5h3l2 5v3h-2"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span><b>توصيل</b></button>
+      <button class="ct"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h7v7H4zM13 6h7v7h-7zM4 15h7v5H4zM13 15h7v5h-7z"/></svg></span><b>الكل</b></button>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sh"><h2>الأكثر طلباً</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    <div class="row">
+      <div class="sm"><div class="im"><img src="img/shop-shawarma.webp" alt=""><span class="rk">1</span></div><div class="bd"><b>دار القمر</b><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.8 · 20 د</div></div></div>
+      <div class="sm"><div class="im"><img src="img/shop-grill.webp" alt=""><span class="rk">2</span></div><div class="bd"><b>مشويات الأصيل</b><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.6 · 30 د</div></div></div>
+      <div class="sm"><div class="im"><img src="img/shop-sweets.webp" alt=""><span class="rk">3</span></div><div class="bd"><b>حلويات النور</b><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.9 · 25 د</div></div></div>
+      <div class="sm"><div class="im"><img src="img/shop-coffee.webp" alt=""><span class="rk">4</span></div><div class="bd"><b>كافيه الصفوة</b><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.9 · 15 د</div></div></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sh"><h2>جديد في سمسطا</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    <div class="wide">
+      <div class="im"><img src="img/shop-pizza.webp" alt=""></div>
+      <div class="inf"><span class="tag">جديد</span><b>مطعم النخيل</b><div class="sub">بيتزا ومعجنات · فرن بلدي</div><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.5<i></i>20–30 د<i></i>توصيل مجاني</div></div>
+    </div>
+    <div class="wide">
+      <div class="im"><img src="img/shop-grocery.webp" alt=""></div>
+      <div class="inf"><span class="tag">جديد</span><b>بقالة البركة</b><div class="sub">بقالة وسوبر ماركت · طلبات البيت</div><div class="mt"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.7<i></i>30–40 د<i></i>توصيل 8 ج</div></div>
+    </div>
+  </section>
+</div>
+<nav class="tab">
+  <a href="#" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>استكشاف</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>طلباتي</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>حسابي</a>
+</nav>
+</div>
+</body>
+</html>

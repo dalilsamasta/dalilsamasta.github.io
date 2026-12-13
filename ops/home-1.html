@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14224A">
+<meta name="robots" content="noindex,nofollow">
+<title>دليل سمسطا — تصميم 1: كروت كبيرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--navy3:#1E3A6B;--orange:#F5822A;--orange2:#FFA45C;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3;--sh:0 8px 22px rgba(14,27,51,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#DDE3EC}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pvbar{max-width:430px;margin:0 auto;background:var(--navy2);color:#fff;font-size:11px;font-weight:800;text-align:center;padding:6px 0}
+.app{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:92px;overflow:hidden}
+.hd{background:linear-gradient(160deg,#0B1734 0%,#16325F 62%,#1E4079 100%);padding:14px 16px 16px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hd:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;top:-140px;left:-60px;background:radial-gradient(circle,rgba(245,130,42,.30),transparent 66%)}
+.hdtop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.loc{display:flex;align-items:center;gap:7px;color:#fff}
+.loc .pin{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.loc .pin svg{width:15px;height:15px;stroke:var(--orange2);fill:none;stroke-width:2}
+.loc span{display:block;font-size:9.5px;font-weight:700;color:rgba(255,255,255,.55);line-height:1}
+.loc b{display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;margin-top:3px;line-height:1}
+.loc b svg{width:9px;height:9px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:3}
+.bell{position:relative;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.bell svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;top:8px;left:9px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid #16325F}
+.hd h1{position:relative;margin:14px 0 10px;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px;line-height:1.25}
+.hd h1 em{font-style:normal;color:var(--orange2)}
+.search{position:relative;display:flex;align-items:center;gap:8px;background:#fff;border-radius:15px;padding:0 13px;height:46px;box-shadow:0 10px 22px rgba(4,12,30,.22)}
+.search svg.s{width:17px;height:17px;stroke:var(--navy3);fill:none;stroke-width:2.2;stroke-linecap:round}
+.search span{flex:1;font-size:12.5px;font-weight:700;color:#93A0B6}
+.search .fl{width:30px;height:30px;border-radius:9px;background:#F3F5F9;display:flex;align-items:center;justify-content:center}
+.search .fl svg{width:14px;height:14px;stroke:var(--navy);fill:none;stroke-width:2}
+.seg{position:relative;display:flex;gap:6px;margin-top:11px;background:rgba(255,255,255,.09);border-radius:13px;padding:4px}
+.seg b{flex:1;text-align:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.65);padding:8px 0;border-radius:10px}
+.seg b.on{background:#fff;color:var(--navy);box-shadow:0 4px 10px rgba(0,0,0,.14)}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:15px 16px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;width:58px}
+.cat .t{width:54px;height:54px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh)}
+.cat .t svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cat.on .t{background:var(--orange);box-shadow:0 8px 18px rgba(245,130,42,.32)}
+.cat.on .t svg{stroke:#fff}
+.cat b{font-size:10.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.banner{margin:14px 16px 0;position:relative;border-radius:22px;overflow:hidden;height:158px;box-shadow:0 12px 26px rgba(14,27,51,.14)}
+.banner img{width:100%;height:100%;object-fit:cover}
+.banner .ov{position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,17,38,.05) 30%,rgba(9,17,38,.88) 100%)}
+.banner .tx{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.banner .chip{display:inline-flex;align-self:flex-start;background:var(--orange);color:#fff;font-size:9.5px;font-weight:900;border-radius:999px;padding:4px 9px}
+.banner h3{margin:0;color:#fff;font-size:18px;font-weight:900;line-height:1.25;max-width:62%}
+.banner p{margin:0;color:rgba(255,255,255,.72);font-size:10.5px;font-weight:700}
+.banner .cta{align-self:flex-start;margin-top:3px;background:#fff;color:var(--navy);border-radius:10px;padding:6px 11px;font-size:10.5px;font-weight:900}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#C9D1DE}
+.dots i.on{width:16px;border-radius:99px;background:var(--orange)}
+.sec{margin-top:18px}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:11px}
+.sh h2{position:relative;margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.2px;padding-bottom:6px}
+.sh h2:after{content:"";position:absolute;bottom:0;right:0;width:24px;height:3px;border-radius:99px;background:var(--orange)}
+.sh a{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--orange);text-decoration:none}
+.sh a svg{width:10px;height:10px;stroke:var(--orange);fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.big{margin:0 16px 12px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.big .im{position:relative;height:146px;background:#E7EBF3}
+.big .im img{width:100%;height:100%;object-fit:cover}
+.big .rate{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:3px;background:#fff;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:900;color:var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.14)}
+.big .rate svg{width:10px;height:10px;fill:var(--orange);stroke:none}
+.big .eta{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;background:rgba(11,23,52,.82);color:#fff;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:800}
+.big .eta svg{width:11px;height:11px;stroke:var(--orange2);fill:none;stroke-width:2}
+.big .fav{position:absolute;bottom:10px;left:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.big .fav svg{width:14px;height:14px;stroke:var(--navy);fill:none;stroke-width:2}
+.big .bd{padding:11px 13px 13px}
+.big .r1{display:flex;align-items:center;gap:6px}
+.big .r1 b{font-size:14.5px;font-weight:900}
+.big .vf{width:14px;height:14px;flex:0 0 14px}
+.big .cat{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.big .meta{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:10.5px;font-weight:800;color:var(--navy);flex-wrap:wrap}
+.big .meta i{width:3px;height:3px;border-radius:50%;background:#C4CCD9}
+.big .meta .off{color:#1B8A4B}
+.row{display:flex;gap:11px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.offc{flex:0 0 186px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.offc .im{position:relative;height:96px;background:#E7EBF3}
+.offc .im img{width:100%;height:100%;object-fit:cover}
+.offc .pc{position:absolute;top:8px;right:8px;background:var(--orange);color:#fff;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900}
+.offc .bd{padding:8px 10px 10px}
+.offc .bd b{display:block;font-size:12px;font-weight:900;line-height:1.35}
+.offc .bd span{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted)}
+.sm{flex:0 0 128px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.sm .im{height:92px;background:#E7EBF3}
+.sm .im img{width:100%;height:100%;object-fit:cover}
+.sm .bd{padding:7px 9px 9px}
+.sm b{display:block;font-size:11.5px;font-weight:900;line-height:1.3}
+.sm span{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;font-weight:800;color:var(--muted)}
+.sm span svg{width:9px;height:9px;fill:var(--orange);stroke:none}
+.tab{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(14,27,51,.06);z-index:9}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#9AA7BD;font-size:10px;font-weight:800;flex:1}
+.tab a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab a.on{color:var(--navy)}
+.tab a.on .ic{background:var(--orange);box-shadow:0 8px 16px rgba(245,130,42,.34)}
+.tab a.on .ic svg{stroke:#fff}
+.tab .ic{width:40px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+</style>
+</head>
+<body>
+<div class="pvbar">معاينة 1 من 3 · كروت كبيرة</div>
+<div class="app">
+<header class="hd">
+  <div class="hdtop">
+    <div class="loc">
+      <span class="pin"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+      <div><span>التوصيل إلى</span><b>شارع الجمهورية، سمسطا <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></b></div>
+    </div>
+    <button class="bell"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+  </div>
+  <h1>إيه اللي هتاكل <em>النهاردة؟</em></h1>
+  <div class="search">
+    <svg class="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span>دوّر على مطعم أو أكلة</span>
+    <span class="fl"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>
+  </div>
+  <div class="seg"><b class="on">توصيل</b><b>استلام من المحل</b></div>
+</header>
+<div class="cats">
+  <button class="cat on"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M6 11V8a2 2 0 0 1 4 0v3M14 11V8a2 2 0 0 1 4 0v3"/></svg></span><b>مطاعم</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><path d="M5 18c2-6 5-9 14-9-1 7-4 10-9 10-2 0-4-1-5-1z"/><path d="M4 20l4-4"/></svg></span><b>مشويات</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M7 4v2M10.5 4v2"/></svg></span><b>كافيهات</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 19V11a6 6 0 0 1 12 0v8"/><path d="M12 5v2"/></svg></span><b>حلويات</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11H5.4z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>بقالة</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/></svg></span><b>صيدليات</b></button>
+  <button class="cat"><span class="t"><svg viewBox="0 0 24 24"><path d="M4 6h7v7H4zM13 6h7v7h-7zM4 15h7v5H4zM13 15h7v5h-7z"/></svg></span><b>كل الأقسام</b></button>
+</div>
+<div class="banner">
+  <img src="img/banner-food.webp" alt="">
+  <div class="ov"></div>
+  <div class="tx">
+    <span class="chip">عرض اليوم</span>
+    <h3>خصم 25% على أول أوردر</h3>
+    <p>من دار القمر · لآخر اليوم</p>
+    <span class="cta">اطلب دلوقتي</span>
+  </div>
+</div>
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<section class="sec">
+  <div class="sh"><h2>الأقرب ليك</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+  <article class="big">
+    <div class="im">
+      <img src="img/shop-shawarma.webp" alt="">
+      <span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.8</span>
+      <span class="eta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>20–30 د</span>
+      <span class="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></span>
+    </div>
+    <div class="bd">
+      <div class="r1"><b>دار القمر</b><svg class="vf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2C6BE0"/><path d="M8 12.4l2.6 2.6L16 9.6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="cat">كافيه ومطعم · شاورما وبرجر وبيتزا</div>
+      <div class="meta"><span>توصيل 10 ج</span><i></i><span>أقل أوردر 30 ج</span><i></i><span class="off">توصيل مجاني فوق 100 ج</span></div>
+    </div>
+  </article>
+  <article class="big">
+    <div class="im">
+      <img src="img/shop-grill.webp" alt="">
+      <span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.6</span>
+      <span class="eta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>25–35 د</span>
+      <span class="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></span>
+    </div>
+    <div class="bd">
+      <div class="r1"><b>مشويات الأصيل</b></div>
+      <div class="cat">مشويات · كفتة وفراخ مشوية</div>
+      <div class="meta"><span>توصيل 12 ج</span><i></i><span>أقل أوردر 50 ج</span><i></i><span class="off">خصم 15%</span></div>
+    </div>
+  </article>
+</section>
+<section class="sec">
+  <div class="sh"><h2>عروض النهاردة</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+  <div class="row">
+    <div class="offc"><div class="im"><img src="img/shop-pizza.webp" alt=""><span class="pc">-30%</span></div><div class="bd"><b>بيتزا مارجريتا كبيرة</b><span>مطعم النخيل · 85 ج</span></div></div>
+    <div class="offc"><div class="im"><img src="img/shop-coffee.webp" alt=""><span class="pc">-20%</span></div><div class="bd"><b>قهوة + قطعة حلو</b><span>كافيه الصفوة · 55 ج</span></div></div>
+    <div class="offc"><div class="im"><img src="img/shop-sweets.webp" alt=""><span class="pc">-25%</span></div><div class="bd"><b>كيلو كنافة بالمكسرات</b><span>حلويات النور · 140 ج</span></div></div>
+  </div>
+</section>
+<section class="sec">
+  <div class="sh"><h2>الأكثر طلباً في سمسطا</h2><a href="#">الكل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+  <div class="row">
+    <div class="sm"><div class="im"><img src="img/shop-shawarma.webp" alt=""></div><div class="bd"><b>دار القمر</b><span><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.8 · 20 د</span></div></div>
+    <div class="sm"><div class="im"><img src="img/shop-grocery.webp" alt=""></div><div class="bd"><b>بقالة البركة</b><span><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.7 · 30 د</span></div></div>
+    <div class="sm"><div class="im"><img src="img/shop-sweets.webp" alt=""></div><div class="bd"><b>حلويات النور</b><span><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.9 · 25 د</span></div></div>
+    <div class="sm"><div class="im"><img src="img/shop-grill.webp" alt=""></div><div class="bd"><b>مشويات الأصيل</b><span><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5 4.7 1.3 6.8L12 17.4 5.9 20.6 7.2 13.8l-5-4.7 6.9-.8z"/></svg>4.6 · 30 د</span></div></div>
+  </div>
+</section>
+<nav class="tab">
+  <a href="#" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>استكشاف</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>طلباتي</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>حسابي</a>
+</nav>
+</div>
+</body>
+</html>
