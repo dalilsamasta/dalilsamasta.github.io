@@ -382,6 +382,8 @@
   .fgo:hover{background:#F5F8FD}
 
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 
@@ -2895,15 +2897,16 @@
        '<button class="btn soft sm" id="tblCsv">تصدير CSV</button></div>';
     h+='<div class="panel" style="padding:0;overflow:auto"><table class="dtbl"><thead><tr>';
     tblState.cols.forEach(function(c){ if(c==='id') return; h+='<th>'+esc(tblLabel(c))+'</th>'; });
-    if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]) h+='<th></th>';
+    if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]||TBL_LOC[tblState.entity]) h+='<th></th>';
     h+='</tr></thead><tbody>';
     if(!tblState.rows.length) h+='<tr><td colspan="'+(tblState.cols.length+1)+'" class="muted" style="padding:18px">مفيش صفوف</td></tr>';
     tblState.rows.forEach(function(r){
       h+='<tr>';
       tblState.cols.forEach(function(c){ if(c==='id') return; h+='<td>'+tblCell(c,r[c])+'</td>'; });
-      if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]){
+      if(TBL_EDIT[tblState.entity]||TBL_ARCHIVABLE[tblState.entity]||TBL_LOC[tblState.entity]){
         h+='<td style="white-space:nowrap">'+
            (TBL_EDIT[tblState.entity]?'<button class="btn soft sm" data-tedit="'+esc(r.id)+'">تعديل</button> ':'')+
+           (TBL_LOC[tblState.entity]?'<button class="btn soft sm" data-tloc="'+esc(r.id)+'">الموقع</button> ':'')+
            (TBL_ARCHIVABLE[tblState.entity]?'<button class="btn soft sm" data-tarch="'+esc(r.id)+'">أرشفة</button>':'')+'</td>';
       }
       h+='</tr>';
@@ -3008,6 +3011,8 @@
       if(ev.target.closest('#tblCsv')){ tblCsv(); return; }
       var ed=ev.target.closest('[data-tedit]');
       if(ed){ tblOpenEdit(ed.getAttribute('data-tedit')); return; }
+      var lc=ev.target.closest('[data-tloc]');
+      if(lc){ openLocModal(lc.getAttribute('data-tloc')); return; }
       var a=ev.target.closest('[data-tarch]');
       if(a){
         var id=a.getAttribute('data-tarch');
@@ -3017,6 +3022,55 @@
         return;
       }
     });
+  }
+
+  /* ---------- تحديد موقع المحل على الخريطة (أدمن) ---------- */
+  var TBL_LOC = { businesses: 1 };
+  var locMap = null, locMarker = null, locVal = { lat: null, lng: null }, locBid = null;
+
+  function openLocModal(id) {
+    var row = tblState.rows.filter(function (r) { return String(r.id) === String(id); })[0] || {};
+    locBid = id;
+    locVal = { lat: (row.lat != null ? Number(row.lat) : null), lng: (row.lon != null ? Number(row.lon) : null) };
+    var lat = (locVal.lat != null ? locVal.lat : 28.9217);
+    var lng = (locVal.lng != null ? locVal.lng : 30.8554);
+
+    var h = '<h3>موقع ' + esc(row.name || 'المحل') + '</h3>' +
+      '<p class="muted" style="margin:0 0 8px;font-size:12px">' + esc(row.address || '') + '</p>' +
+      '<div id="admMap" style="height:260px;border-radius:14px;overflow:hidden;background:#EEF3FC;direction:ltr"></div>' +
+      '<p class="muted" style="margin:8px 0 0;font-size:11.5px;line-height:1.7">دوس على الخريطة أو حرّك الدبوس على مكان المحل بالظبط.</p>' +
+      '<p class="err" id="locErr2"></p>' +
+      '<div class="foot"><button class="btn soft" id="locCancel">إلغاء</button>' +
+      '<button class="btn primary" id="locSave2">حفظ الموقع</button></div>';
+
+    var box = $('rowModal');
+    box.querySelector('.sheet').innerHTML = h;
+    box.classList.add('on');
+
+    $('locCancel').addEventListener('click', function () { box.classList.remove('on'); });
+    $('locSave2').addEventListener('click', function () {
+      if (locVal.lat == null || locVal.lng == null) { $('locErr2').textContent = 'اختار مكان على الخريطة الأول'; return; }
+      var b = $('locSave2'); b.disabled = true;
+      rpc('api_admin_set_location', { p_token: state.token, p_business_id: locBid, p_lat: locVal.lat, p_lng: locVal.lng })
+        .then(function () { box.classList.remove('on'); toast('اتحفظ موقع المحل'); tblLoad(); })
+        .catch(function (e) { $('locErr2').textContent = (e && e.message) || 'مش قادر أحفظ'; })
+        .then(function () { b.disabled = false; });
+    });
+
+    setTimeout(function () {
+      if (!window.L) { $('admMap').innerHTML = '<div class="empty">الخريطة مش اتحملت، جرّب تحديث الصفحة</div>'; return; }
+      if (locMap) { try { locMap.remove(); } catch (e) {} locMap = null; }
+      locMap = L.map('admMap', { scrollWheelZoom: false }).setView([lat, lng], locVal.lat != null ? 17 : 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(locMap);
+      locMarker = L.marker([lat, lng], { draggable: true }).addTo(locMap);
+      locMarker.on('dragend', function () {
+        var p = locMarker.getLatLng(); locVal = { lat: p.lat, lng: p.lng };
+      });
+      locMap.on('click', function (e) {
+        locMarker.setLatLng(e.latlng); locVal = { lat: e.latlng.lat, lng: e.latlng.lng };
+      });
+      setTimeout(function () { try { locMap.invalidateSize(); } catch (e) {} }, 220);
+    }, 60);
   }
 
   /* ---------- settings / roles / audit ---------- */

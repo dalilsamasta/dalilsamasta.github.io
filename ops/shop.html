@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --navy:#14224A; --navy2:#0E1A3C; --navy3:#1B3A6B;
@@ -383,6 +384,7 @@
 
 <div class="toast" id="toast"><div id="toastMsg"></div></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
   'use strict';
@@ -994,12 +996,61 @@
       }).catch(function(e){ B.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الفلوس')+'</div>'; });
   }
 
+  /* ---------- موقع المحل على الخريطة ---------- */
+  var locMap=null, locMarker=null, locVal={lat:null,lng:null};
+  function renderShopLocation(){
+    var box=$('locBody'); if(!box) return;
+    box.innerHTML='<div id="shopMap" style="height:190px;border-radius:14px;overflow:hidden;background:#EEF3FC;direction:ltr"></div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+      '<button class="btn soft sm" id="locMe" type="button">استخدم موقعي الحالي</button>'+
+      '<button class="btn or sm" id="locSave" type="button">حفظ الموقع</button></div>'+
+      '<div style="font-size:11.5px;color:#61708C;margin-top:8px;line-height:1.7">حرّك الدبوس على مكان المحل بالظبط، أو دوس «استخدم موقعي الحالي» وانت واقف في المحل.</div>'+
+      '<div class="err" id="locErr"></div>';
+    rpc('api_shop_location_get',{p_token:state.token}).then(function(d){
+      d=d||{};
+      var lat=(d.lat!=null?Number(d.lat):28.9217), lng=(d.lng!=null?Number(d.lng):30.8554);
+      locVal={lat:(d.lat!=null?Number(d.lat):null), lng:(d.lng!=null?Number(d.lng):null)};
+      if(!window.L){ box.innerHTML='<div class="empty">الخريطة مش اتحملت، جرّب تحديث الصفحة</div>'; return; }
+      locMap=L.map('shopMap',{zoomControl:true,scrollWheelZoom:false}).setView([lat,lng], d.lat!=null?17:14);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(locMap);
+      locMarker=L.marker([lat,lng],{draggable:true}).addTo(locMap);
+      locMarker.on('dragend',function(){
+        var p=locMarker.getLatLng(); locVal={lat:p.lat,lng:p.lng}; setLocState('اتغير — دوس حفظ');
+      });
+      locMap.on('click',function(e){
+        locMarker.setLatLng(e.latlng); locVal={lat:e.latlng.lat,lng:e.latlng.lng}; setLocState('اتغير — دوس حفظ');
+      });
+      setLocState(d.lat!=null?'محفوظ':'لسه محددش');
+      setTimeout(function(){ try{ locMap.invalidateSize(); }catch(e){} },250);
+    }).catch(function(e){ box.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الموقع')+'</div>'; });
+
+    var me=$('locMe'); if(me) me.addEventListener('click',function(){
+      if(!navigator.geolocation){ toast('جهازك مش بيدعم تحديد الموقع'); return; }
+      setLocState('بجيب موقعك…');
+      navigator.geolocation.getCurrentPosition(function(pos){
+        locVal={lat:pos.coords.latitude,lng:pos.coords.longitude};
+        if(locMap&&locMarker){ locMap.setView([locVal.lat,locVal.lng],17); locMarker.setLatLng([locVal.lat,locVal.lng]); }
+        setLocState('اتغير — دوس حفظ');
+      },function(){ setLocState('مش قادر أجيب موقعك'); },{enableHighAccuracy:true,timeout:12000});
+    });
+    var sv=$('locSave'); if(sv) sv.addEventListener('click',function(){
+      if(locVal.lat==null||locVal.lng==null){ $('locErr').textContent='اختار مكان على الخريطة الأول'; return; }
+      sv.disabled=true;
+      rpc('api_shop_location',{p_token:state.token,p_lat:locVal.lat,p_lng:locVal.lng})
+        .then(function(){ toast('اتحفظ موقع المحل'); setLocState('محفوظ'); $('locErr').textContent=''; })
+        .catch(function(e){ $('locErr').textContent=(e&&e.message)||'مش قادر أحفظ الموقع'; })
+        .then(function(){ sv.disabled=false; });
+    });
+  }
+  function setLocState(t){ var el=$('locState'); if(el) el.textContent=t; }
+
   /* ---------- profile + working hours ---------- */
   var DAYS=[['0','الأحد'],['1','الاثنين'],['2','الثلاثاء'],['3','الأربعاء'],['4','الخميس'],['5','الجمعة'],['6','السبت']];
   function renderProfile(){
     var v=$('vProfile');
     v.innerHTML='<div class="phead"><h2>بيانات المحل</h2></div>'+
       '<div class="panel"><div class="pb" id="pfBody"><div class="skel"></div></div></div>'+
+      '<div class="panel"><div class="ph"><h3>موقع المحل على الخريطة</h3><span class="tot" id="locState"></span></div><div class="pb" id="locBody"><div class="skel" style="height:180px"></div></div></div>'+
       '<div class="panel"><div class="ph"><h3>ساعات العمل</h3><span class="tot" id="hrState"></span></div><div class="pb" id="hrBody"><div class="skel"></div></div></div>';
     rpc('api_shop_profile_get2',{p_token:state.token}).then(function(d){
       state.profile=d;
@@ -1040,6 +1091,7 @@
           .then(function(){ b.disabled=false; });
       });
       renderHours(d);
+      renderShopLocation();
     }).catch(function(e){ $('pfBody').innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب البيانات')+'</div>'; });
   }
   function renderHours(d){
