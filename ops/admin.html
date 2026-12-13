@@ -381,6 +381,12 @@
        color:var(--navy);background:#fff;flex:0 0 auto}
   .fgo:hover{background:#F5F8FD}
 
+  /* جدول المراكز: كل الأعمدة ظاهرة + سكرول أفقي + أول عمود ثابت */
+  .dtbl.citytbl{min-width:760px}
+  .dtbl.citytbl th:first-child,.dtbl.citytbl td:first-child{position:sticky;right:0;background:#fff;z-index:2;
+    box-shadow:inset 1px 0 0 #E6ECF6}
+  .dtbl.citytbl thead th:first-child{z-index:3}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2268,9 +2274,9 @@
     var act=rows.filter(function(c){ return c.is_active; }).length;
     var h='<div class="dhead"><h2>المراكز</h2><span class="dt">'+num(rows.length)+' مركز · '+num(act)+' شغال</span>'+
           '<div class="dsp"><button class="btn orange sm" id="cityAdd">+ مركز جديد</button></div></div>';
-    h+='<div class="panel" style="padding:0;overflow-x:auto"><table class="dtbl"><thead><tr>'+
-       '<th>المركز</th><th class="hide-sm">الـslug</th><th class="hide-sm">المحافظة</th><th class="hide-sm">الترتيب</th>'+
-       '<th>الحالة</th><th>أرقام</th><th class="hide-sm">محلات</th><th class="hide-sm">طلبات</th><th class="hide-sm">أوردرات</th>'+
+    h+='<div class="panel" style="padding:0;overflow-x:auto"><table class="dtbl citytbl"><thead><tr>'+
+       '<th>المركز</th><th>الـslug</th><th>المحافظة</th><th>الترتيب</th>'+
+       '<th>الحالة</th><th>أرقام</th><th>محلات</th><th>طلبات</th><th>أوردرات</th>'+
        '<th>أوامر</th></tr></thead><tbody>';
     if(!rows.length) h+='<tr><td colspan="10" class="muted" style="padding:16px">مفيش مراكز.</td></tr>';
     rows.forEach(function(c){
@@ -2278,14 +2284,14 @@
          '<td><span class="nm">'+esc(c.name)+'</span>'+
            (c.is_default?'<span class="sub">افتراضي</span>':'')+
            (c.is_active?'':'<span class="sub">قريباً</span>')+'</td>'+
-         '<td class="hide-sm" dir="ltr" style="font-size:12px;color:#5B6B85">'+esc(c.slug||'—')+'</td>'+
-         '<td class="hide-sm">'+esc(c.governorate||'—')+'</td>'+
-         '<td class="hide-sm"><span class="num">'+num(c.sort_order||0)+'</span></td>'+
+         '<td dir="ltr" style="font-size:12px;color:#5B6B85">'+esc(c.slug||'—')+'</td>'+
+         '<td>'+esc(c.governorate||'—')+'</td>'+
+         '<td><span class="num">'+num(c.sort_order||0)+'</span></td>'+
          '<td><span class="st '+(c.is_active?'done':'rej')+'">'+(c.is_active?'مفتوح':'مقفول')+'</span></td>'+
          '<td><span class="num">'+num(c.entries||0)+'</span></td>'+
-         '<td class="hide-sm"><span class="num">'+num(c.businesses||0)+'</span></td>'+
-         '<td class="hide-sm"><span class="num">'+num(c.subs||0)+'</span></td>'+
-         '<td class="hide-sm"><span class="num">'+num(c.orders||0)+'</span></td>'+
+         '<td><span class="num">'+num(c.businesses||0)+'</span></td>'+
+         '<td><span class="num">'+num(c.subs||0)+'</span></td>'+
+         '<td><span class="num">'+num(c.orders||0)+'</span></td>'+
          '<td style="white-space:nowrap">'+
            '<button class="btn soft sm" data-cityedit="'+esc(String(c.id))+'">تعديل</button> '+
            '<button class="btn soft sm" data-citytoggle="'+esc(String(c.id))+'">'+(c.is_active?'اقفل':'افتح')+'</button> '+
