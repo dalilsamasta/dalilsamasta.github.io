@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>دليل سمسطا — شاشة ضيف رقم (3 حالات)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--navy3:#1E3A6B;--orange:#F5822A;--orange2:#FFA45C;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3;--sh:0 8px 22px rgba(14,27,51,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#DDE3EC;font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:26px 24px 34px}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+.pagehead{max-width:1278px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between}
+.pagehead b{font-size:14px;font-weight:900;color:var(--navy)}
+.pagehead span{font-size:11px;font-weight:800;color:#7A879E}
+
+.stage{max-width:1278px;margin:0 auto;display:flex;align-items:flex-start;justify-content:center;gap:26px}
+.col{flex:0 0 390px}
+.cap{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:900;color:var(--navy);margin-bottom:10px}
+.cap i{width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block}
+.cap.g i{background:#1B8A4B}
+.cap.r i{background:#9AA7BD}
+
+.frame{width:390px;height:844px;border-radius:34px;overflow:hidden;background:var(--bg);box-shadow:0 22px 46px rgba(14,27,51,.18);position:relative;display:flex;flex-direction:column}
+
+/* header */
+.hd{background:linear-gradient(165deg,#0B1734 0%,#152F5B 55%,#1E4079 100%);padding:14px 16px 20px;border-radius:0 0 26px 26px;position:relative;overflow:hidden;flex:0 0 auto}
+.hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;top:-170px;right:-70px;background:radial-gradient(circle,rgba(245,130,42,.24),transparent 68%)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;position:relative}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .lg{width:46px;height:46px;border-radius:15px;background:linear-gradient(158deg,#FFFFFF 0%,#E9EFFA 100%);border:1.6px solid rgba(245,130,42,.92);box-shadow:0 10px 18px rgba(3,10,26,.34);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand .lg img{width:40px;height:40px;object-fit:contain}
+.brand b{color:#fff;font-size:15px;font-weight:900;letter-spacing:-.2px}
+.brand span{display:block;color:rgba(255,255,255,.55);font-size:10px;font-weight:700;margin-top:1px}
+.bell{position:relative;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.bell svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;top:7px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid #16325F}
+.phead{margin-top:14px;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.phead h1{margin:0;color:#fff;font-size:17px;font-weight:900;letter-spacing:-.3px}
+.phead span{color:rgba(255,255,255,.6);font-size:10px;font-weight:800;padding-bottom:2px;text-align:left}
+
+.addbar{margin-top:14px;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--orange);color:#fff;border-radius:14px;height:46px;font-size:12.5px;font-weight:900;box-shadow:0 12px 22px rgba(245,130,42,.34)}
+.addbar svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.addbar.wait{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);box-shadow:none;color:rgba(255,255,255,.92)}
+
+/* body */
+.body{flex:1;display:flex;align-items:center;justify-content:center;padding:0 18px}
+.card{width:100%;background:var(--card);border-radius:20px;padding:24px 18px 22px;box-shadow:0 16px 34px rgba(14,27,51,.10);text-align:center}
+.badge{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.badge svg{width:26px;height:26px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.badge.wait{background:#F1F4FA;border:1px solid var(--line)}
+.badge.wait svg{stroke:var(--navy)}
+.badge.ok{background:var(--orange);box-shadow:0 12px 24px rgba(245,130,42,.34)}
+.badge.ok svg{stroke:#fff;stroke-width:2.6}
+.card h2{margin:0;font-size:15.5px;font-weight:900;color:var(--navy);line-height:1.55;letter-spacing:-.2px}
+.card p{margin:7px 0 0;font-size:11px;font-weight:800;color:var(--muted);line-height:1.6}
+
+.kv{margin-top:16px;text-align:right}
+.kv .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.kv .row:first-child{border-top:1px solid var(--line)}
+.kv .k{font-size:10.5px;font-weight:800;color:var(--muted)}
+.kv .v{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv .v.num{font-variant-numeric:tabular-nums;letter-spacing:.4px;color:var(--navy)}
+
+.why{margin-top:14px;background:#F2F4F9;border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:right}
+.why b{display:block;font-size:12px;font-weight:900;color:var(--navy);text-align:right}
+
+.btn{display:block;width:100%;background:var(--orange);color:#fff;border-radius:14px;height:48px;font-size:12.5px;font-weight:900;box-shadow:0 12px 22px rgba(245,130,42,.32);margin-top:16px}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <b>دليل سمسطا — شاشة «ضيف رقم»</b>
+  <span>3 حالات · 390 × 844</span>
+</div>
+
+<div class="stage">
+
+  <!-- 1) قيد المراجعة -->
+  <div class="col">
+    <div class="cap"><i></i>قيد المراجعة</div>
+    <div class="frame">
+      <header class="hd">
+        <div class="brandrow">
+          <div class="brand">
+            <span class="lg"><img src="img/falcon-head.webp" alt="صقر سمسطا"></span>
+            <div><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+          </div>
+          <button class="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+        </div>
+        <div class="phead">
+          <h1>ضيف رقم</h1>
+          <span>بنراجع كل رقم قبل النشر</span>
+        </div>
+        <div class="addbar wait">قيد المراجعة</div>
+      </header>
+      <div class="body">
+        <div class="card">
+          <div class="badge wait"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg></div>
+          <h2>طلبك قيد المراجعة</h2>
+          <div class="kv">
+            <div class="row"><span class="k">الاسم</span><span class="v">د. أحمد سامي</span></div>
+            <div class="row"><span class="k">الرقم</span><span class="v num">01012345678</span></div>
+            <div class="row"><span class="k">التخصص</span><span class="v">دكاترة — أسنان</span></div>
+          </div>
+          <p>هنراجعه وننزله في الدليل قريب</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2) تمت الموافقة -->
+  <div class="col">
+    <div class="cap g"><i></i>تمت الموافقة</div>
+    <div class="frame">
+      <header class="hd">
+        <div class="brandrow">
+          <div class="brand">
+            <span class="lg"><img src="img/falcon-head.webp" alt="صقر سمسطا"></span>
+            <div><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+          </div>
+          <button class="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+        </div>
+        <div class="phead">
+          <h1>ضيف رقم</h1>
+          <span>بنراجع كل رقم قبل النشر</span>
+        </div>
+        <div class="addbar"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>ضيف رقم</div>
+      </header>
+      <div class="body">
+        <div class="card">
+          <div class="badge ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-10.5"/></svg></div>
+          <h2>تمت الموافقة، رقمك بقى في الدليل</h2>
+          <p>رقمك ظاهر دلوقتي لكل أهل سمسطا</p>
+          <button class="btn" type="button">شوفه في الدليل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3) اترفض -->
+  <div class="col">
+    <div class="cap r"><i></i>اترفض</div>
+    <div class="frame">
+      <header class="hd">
+        <div class="brandrow">
+          <div class="brand">
+            <span class="lg"><img src="img/falcon-head.webp" alt="صقر سمسطا"></span>
+            <div><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+          </div>
+          <button class="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+        </div>
+        <div class="phead">
+          <h1>ضيف رقم</h1>
+          <span>بنراجع كل رقم قبل النشر</span>
+        </div>
+        <div class="addbar"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>ضيف رقم</div>
+      </header>
+      <div class="body">
+        <div class="card">
+          <h2>طلبك اترفض</h2>
+          <div class="why"><b>الرقم مش صح</b></div>
+          <button class="btn" type="button">عدّل وابعت تاني</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
