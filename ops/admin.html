@@ -545,7 +545,7 @@
     <div id="vTables" class="hide"></div>
     <div id="vSettings" class="hide"></div>
     <div id="vNotify2" class="hide"></div>
-    <div id="vDirSubs" class="hide"></div>
+    <div id="vDirsubs" class="hide"></div>
     <div id="vDir" class="hide"></div>
       </div>
     </div>
@@ -2223,7 +2223,7 @@
 
   /* ---------- طلبات الأرقام ---------- */
   function dirSubs(){
-    var v=$('vDirSubs');
+    var v=$('vDirsubs');
     v.innerHTML='<div class="dhead"><h2>طلبات الأرقام</h2></div><div class="skel" style="height:180px"></div>';
     rpc('api_admin_dir_subs',{p_token:state.token,p_status:dirState.subFilter}).then(function(rows){
       dirState.subs=rows||[]; dirSubsRender();
@@ -2241,7 +2241,7 @@
        '<button class="otab'+(dirState.subFilter==='all'?' on':'')+'" data-dsub="all">الكل</button></div>';
     if(!rows.length){
       h+='<div class="panel"><div class="muted">مفيش طلبات في الحالة دي.</div></div>';
-      $('vDirSubs').innerHTML=h; return;
+      $('vDirsubs').innerHTML=h; return;
     }
     rows.forEach(function(s){
       h+='<div class="panel"><div class="ph"><h3>'+esc(s.name)+'</h3>'+
@@ -2262,7 +2262,7 @@
       }
       h+='</div>';
     });
-    $('vDirSubs').innerHTML=h;
+    $('vDirsubs').innerHTML=h;
   }
 
   function dirSubApprove(id){
@@ -2485,8 +2485,8 @@
   }
 
   /* ---------- الدليل wiring ---------- */
-  if($('vDirSubs')){
-    $('vDirSubs').addEventListener('click',function(ev){
+  if($('vDirsubs')){
+    $('vDirsubs').addEventListener('click',function(ev){
       var f=ev.target.closest('[data-dsub]');
       if(f){ dirState.subFilter=f.getAttribute('data-dsub'); dirSubs(); return; }
       var ok=ev.target.closest('[data-dsubok]');
