@@ -67,6 +67,9 @@
   .hero .foot2 .live{display:flex;align-items:center;gap:5px}
   .hero .foot2 .live .d{width:6px;height:6px;border-radius:50%;background:#3DDC84;box-shadow:0 0 0 3px rgba(61,220,132,.18)}
 
+  .strip{display:flex;align-items:center;gap:9px;background:linear-gradient(120deg,#1B3A6B,#14224A);color:#fff;
+    border-radius:14px;padding:12px 14px;font-size:12.5px;font-weight:800;box-shadow:0 8px 20px rgba(14,26,51,.18)}
+  .strip .d{width:7px;height:7px;border-radius:50%;background:#FFB020;flex:0 0 7px;box-shadow:0 0 0 3px rgba(255,176,32,.18)}
   .code{background:var(--cream);border:1px solid #F6DDBE;box-shadow:none}
   .code .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .code .ch b{font-size:14px;font-weight:900;color:var(--navy)}
@@ -230,6 +233,10 @@
     </div>
   </section>
 
+  <section class="card strip" id="stripCard" style="display:none">
+    <span class="d"></span><span id="stripTxt"></span>
+  </section>
+
   <section class="card code" id="codeCard">
     <div class="ch"><b>كود التسليم</b><span class="pill" id="codePill">قبل الاستلام</span></div>
     <div class="digits"><i>4</i><i>8</i><i>2</i><i>1</i></div>
@@ -361,22 +368,22 @@ var STEPS = [
 
 var STATES = [
   { key: "waiting",  label: "مستني المطعم",   step: 1, code: "off",    rating: false, cancel: true,  banner: true,
-    mapText: "لسه المطعم ما قبلش الطلب", route: null,
+    map: false, driver: false, strip: "لسه المطعم ما قبلش الطلب", route: null,
     title: "طلبك وصل للمطعم",     note: "مستنيين دار القمر يقبل الطلب", stateTxt: "المطعم لسه ماقبلش" },
   { key: "accepted", label: "المطعم قبله",     step: 2, code: "soft",   rating: false, cancel: false, banner: false,
-    mapText: "لسه المطعم ما بعتش الأوردر لسواق", route: null,
+    map: false, driver: false, strip: "لسه المطعم ما بعتش الأوردر لسواق", route: null,
     title: "المطعم قبل طلبك",     note: "بيحضر الأكل دلوقتي",            stateTxt: "بيتحضر" },
   { key: "prepared", label: "الأكل اتحضر",     step: 3, code: "soft",   rating: false, cancel: false, banner: false,
-    mapText: "السواق رايح المطعم", route: "to_shop",
-    title: "الأكل جاهز",          note: "السواق في السكة للمطعم",        stateTxt: "جاهز للاستلام" },
+    map: false, driver: false, strip: "الأكل جاهز — مستنيين السواق يوصله", route: null,
+    title: "الأكل جاهز",          note: "مستنيين السواق يستلم من المطعم", stateTxt: "جاهز للاستلام" },
   { key: "picked",   label: "استلم من المطعم", step: 4, code: "strong", rating: false, cancel: false, banner: false,
-    mapText: "السواق في الطريق ليك", route: "to_customer",
+    map: true, driver: true, mapText: "السواق استلم الأكل وفي الطريق ليك", route: "to_customer",
     title: "السواق استلم طلبك",   note: "هيطلعلك في الطريق حالًا",       stateTxt: "اتسلم من المطعم" },
   { key: "onway",    label: "في الطريق",       step: 5, code: "strong", rating: false, cancel: false, banner: false,
-    mapText: "السواق في الطريق ليك", route: "to_customer",
+    map: true, driver: true, mapText: "السواق في الطريق ليك", route: "to_customer",
     title: "طلبك في الطريق ليك",  note: "وصول خلال 4 دقايق",             stateTxt: "في الطريق" },
   { key: "done",     label: "اتسلّم",          step: 6, code: "off",    rating: true,  cancel: false, banner: false,
-    mapText: "الأوردر وصل — تم التسليم", route: null,
+    map: false, driver: false, strip: "الأوردر وصل — تم التسليم", route: null,
     title: "أوردرك وصل",          note: "اتأكد استلامك بكود التسليم",     stateTxt: "تم التسليم" }
 ];
 
@@ -532,6 +539,10 @@ function render(key) {
   $("rateCard").style.display = s.rating ? "" : "none";
   $("banner").style.display = s.banner ? "" : "none";
   $("cancelBar").style.display = s.cancel ? "flex" : "none";
+  $("stripCard").style.display = s.strip ? "" : "none";
+  if (s.strip) $("stripTxt").textContent = s.strip;
+  $("mapCard").style.display = s.map ? "" : "none";
+  $("drvCard").style.display = s.driver ? "" : "none";
 
   $("tlNow").textContent = s.label;
   $("tl").innerHTML = STEPS.map(function(st, idx){
@@ -546,7 +557,7 @@ function render(key) {
   var btns = $("seg").querySelectorAll("button");
   for (var j = 0; j < btns.length; j++) btns[j].className = (btns[j].getAttribute("data-k") === s.key) ? "on" : "";
 
-  setMapState(s);
+  if (s.map) setMapState(s); else stopLive();
 }
 
 $("seg").addEventListener("click", function(e){
