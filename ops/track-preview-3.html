@@ -454,13 +454,81 @@ var ICONS = {
     '<path d="M8.6 17h6.6l1.4-7h-3.2"/><path d="M15.2 10l1.4 7"/><path d="M14.4 6h2.4"/></svg></div>' })
 };
 
+/* مسار الطريق الحقيقي من OSRM — مجاني ومن غير مفتاح */
+var pathPts = null, pathCum = null, pathLen = 0, pathProg = 0;
+var routeAt = 0, routeProg = 0, routeSeq = 0;
+var REROUTE_M = 100, REROUTE_MS = 45000;
+
+function distM(a, b) {
+  var R = 6371000, r = Math.PI / 180;
+  var dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function setPath(pts) {
+  if (!pts || pts.length < 2) return;
+  pathPts = pts; pathCum = [0]; pathLen = 0;
+  for (var i = 1; i < pts.length; i++) {
+    pathLen += distM(pts[i - 1], pts[i]);
+    pathCum.push(pathLen);
+  }
+  pathProg = 0;
+}
+
+function pointAt(d) {
+  if (!pathPts) return null;
+  if (d <= 0) return pathPts[0];
+  if (d >= pathLen) return pathPts[pathPts.length - 1];
+  var lo = 0, hi = pathCum.length - 1;
+  while (lo < hi - 1) { var mid = (lo + hi) >> 1; if (pathCum[mid] <= d) lo = mid; else hi = mid; }
+  var seg = (pathCum[hi] - pathCum[lo]) || 1;
+  var f = (d - pathCum[lo]) / seg;
+  return [pathPts[lo][0] + (pathPts[hi][0] - pathPts[lo][0]) * f,
+          pathPts[lo][1] + (pathPts[hi][1] - pathPts[lo][1]) * f];
+}
+
+function osrmRoute(a, b, done) {
+  var url = "https://router.project-osrm.org/route/v1/driving/" +
+    a.lng.toFixed(6) + "," + a.lat.toFixed(6) + ";" +
+    b.lng.toFixed(6) + "," + b.lat.toFixed(6) +
+    "?overview=full&geometries=geojson";
+  var ctl = window.AbortController ? new AbortController() : null;
+  var tmo = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+  fetch(url, ctl ? { signal: ctl.signal } : undefined)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      clearTimeout(tmo);
+      var rt = d && d.code === "Ok" && d.routes && d.routes[0];
+      if (!rt || !rt.geometry || !rt.geometry.coordinates) { done(null); return; }
+      done(rt.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }));
+    })
+    .catch(function () { clearTimeout(tmo); done(null); });
+}
+
+/* الخط على الشوارع، ولو الخدمة فشلت خط مستقيم كخطة بديلة */
+function drawRoute(a, b) {
+  var seq = ++routeSeq;
+  var straight = [[a.lat, a.lng], [b.lat, b.lng]];
+  routeLine.setLatLngs(straight);
+  setPath(straight);
+  routeAt = Date.now(); routeProg = 0;
+  osrmRoute(a, b, function (pts) {
+    if (seq !== routeSeq || !pts) return;
+    routeLine.setLatLngs(pts);
+    setPath(pts);
+    routeAt = Date.now(); routeProg = 0;
+  });
+}
+
 function initMap() {
   if (map) return;
   map = L.map('map', { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: true })
          .setView([GEO.shop.lat, GEO.shop.lng], 15);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '© OpenStreetMap'
+    attribution: '© OpenStreetMap · <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>'
   }).addTo(map);
 
   L.marker([GEO.shop.lat, GEO.shop.lng], { icon: ICONS.shop }).addTo(map).bindTooltip('دار القمر');
@@ -496,11 +564,11 @@ function setRoute(phase) {
     target = { lat: GEO.customer.lat, lng: GEO.customer.lng };
     $("mapAway").textContent = "السواق في الطريق ليك";
   }
-  routeLine.setLatLngs([[from.lat, from.lng], [target.lat, target.lng]]);
-  map.fitBounds(L.latLngBounds([[GEO.shop.lat, GEO.shop.lng], [GEO.customer.lat, GEO.customer.lng],
-                                [GEO.driver.lat, GEO.driver.lng]]).pad(0.25));
   drvPos = { lat: from.lat, lng: from.lng };
   driverMarker.setLatLng([drvPos.lat, drvPos.lng]);
+  drawRoute(from, target);
+  map.fitBounds(L.latLngBounds([[GEO.shop.lat, GEO.shop.lng], [GEO.customer.lat, GEO.customer.lng],
+                                [GEO.driver.lat, GEO.driver.lng]]).pad(0.25));
   map.invalidateSize();
   clearTimeout(window.__followT);
   window.__followT = setTimeout(function () {
@@ -509,21 +577,25 @@ function setRoute(phase) {
   startLive();
 }
 
-/* حركة النقطة عشان يبان إنها حية */
+/* حركة النقطة عشان يبان إنها حية — ماشية على مسار الشوارع */
 function startLive() {
   if (moveTimer) clearInterval(moveTimer);
-  moveTimer = setInterval(function(){
-    if (!driverMarker || !target || !from) return;
-    var t = driverMarker.__t || 0;
-    t += 0.09;
-    if (t > 1) t = 0;
-    driverMarker.__t = t;
-    var lat = from.lat + (target.lat - from.lat) * t;
-    var lng = from.lng + (target.lng - from.lng) * t;
-    driverMarker.setLatLng([lat, lng]);
+  moveTimer = setInterval(function () {
+    if (!driverMarker || !target || !pathPts) return;
+    var step = Math.max(6, pathLen / 26);
+    pathProg += step;
+    if (pathProg >= pathLen) pathProg = 0;
+    var p = pointAt(pathProg);
+    if (!p) return;
+    driverMarker.setLatLng(p);
     if (map) {
       if (map.getZoom() < 15) map.setZoom(16, { animate: true });
-      map.panTo([lat, lng], { animate: true, duration: 0.9, easeLinearity: 0.35 });
+      map.panTo(p, { animate: true, duration: 0.9, easeLinearity: 0.35 });
+    }
+    /* إعادة حساب المسار كل ١٠٠ متر أو ٤٥ ثانية، مش مع كل تحديث */
+    if ((pathProg - routeProg >= REROUTE_M || Date.now() - routeAt >= REROUTE_MS) &&
+        distM(p, [target.lat, target.lng]) > 45) {
+      drawRoute({ lat: p[0], lng: p[1] }, target);
     }
     var d = new Date();
     var hh = d.getHours(), mm = d.getMinutes(), sfx = hh < 12 ? "ص" : "م";
