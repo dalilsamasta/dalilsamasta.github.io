@@ -121,7 +121,14 @@
   .livepill{display:flex;align-items:center;gap:5px;background:#E9F9F0;color:#0F8B52;font-size:10.5px;
     font-weight:900;padding:4px 9px;border-radius:999px}
   .livepill .d{width:6px;height:6px;border-radius:50%;background:#1FA463}
+  .mapwrap{position:relative}
   #map{height:176px;background:#E9EEF6;direction:ltr}
+  .mapov{position:absolute;top:10px;inset-inline:10px;z-index:500;display:flex;align-items:center;gap:8px;
+    background:rgba(20,34,74,.93);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800;
+    box-shadow:0 8px 20px rgba(14,26,51,.28)}
+  .mapov .d{width:7px;height:7px;border-radius:50%;background:#3DDC84;flex:0 0 7px;box-shadow:0 0 0 3px rgba(61,220,132,.2)}
+  .code.strong{border-color:#F3B978;box-shadow:0 12px 26px rgba(245,130,42,.18)}
+  .code.strong .digits i{border-color:#F6C48E;color:#E06A0F}
   .mapfoot{display:flex;align-items:center;justify-content:space-between;padding:11px 15px 13px;font-size:11.5px}
   .mapfoot .l{display:flex;align-items:center;gap:6px;color:#0F8B52;font-weight:900}
   .mapfoot .l .d{width:7px;height:7px;border-radius:50%;background:#1FA463;box-shadow:0 0 0 3px rgba(31,164,99,.15)}
@@ -224,7 +231,7 @@
   </section>
 
   <section class="card code" id="codeCard">
-    <div class="ch"><b>كود التسليم</b><span class="pill">مهم</span></div>
+    <div class="ch"><b>كود التسليم</b><span class="pill" id="codePill">قبل الاستلام</span></div>
     <div class="digits"><i>4</i><i>8</i><i>2</i><i>1</i></div>
     <div class="hint">ادّي الكود للمندوب وقت التسليم</div>
   </section>
@@ -252,7 +259,10 @@
 
   <section class="card mapcard" id="mapCard">
     <div class="maphead"><b>السواق على الخريطة</b><span class="livepill"><span class="d"></span>مباشر</span></div>
-    <div id="map"></div>
+    <div class="mapwrap">
+      <div id="map"></div>
+      <div class="mapov"><span class="d"></span><span id="mapOv">السواق في الطريق ليك</span></div>
+    </div>
     <div class="mapfoot">
       <span class="l"><span class="d"></span><span id="mapAway">السواق في الطريق ليك</span></span>
       <span class="r" id="mapUpd">آخر تحديث الآن</span>
@@ -350,18 +360,24 @@ var STEPS = [
 ];
 
 var STATES = [
-  { key: "waiting",  label: "مستني المطعم",       step: 1, map: "none",       code: false, rating: false, cancel: true,  banner: true,
+  { key: "waiting",  label: "مستني المطعم",   step: 1, code: "off",    rating: false, cancel: true,  banner: true,
+    mapText: "لسه المطعم ما قبلش الطلب", route: null,
     title: "طلبك وصل للمطعم",     note: "مستنيين دار القمر يقبل الطلب", stateTxt: "المطعم لسه ماقبلش" },
-  { key: "accepted", label: "المطعم قبله",         step: 2, map: "to_shop",    code: false, rating: false, cancel: false, banner: false,
-    title: "المطعم قبل طلبك",     note: "السواق رايح المطعم يستلم",     stateTxt: "بيتحضر" },
-  { key: "prepared", label: "الأكل اتحضر",         step: 3, map: "to_shop",    code: false, rating: false, cancel: false, banner: false,
-    title: "الأكل جاهز",          note: "السواق في السكة للمطعم",       stateTxt: "جاهز للاستلام" },
-  { key: "picked",   label: "استلم من المطعم",     step: 4, map: "to_customer", code: false, rating: false, cancel: false, banner: false,
-    title: "السواق استلم طلبك",   note: "هيطلعلك في الطريق حالًا",      stateTxt: "اتسلم من المطعم" },
-  { key: "onway",    label: "في الطريق",           step: 5, map: "to_customer", code: true,  rating: false, cancel: false, banner: false,
-    title: "طلبك في الطريق ليك",  note: "وصول خلال 4 دقايق",            stateTxt: "في الطريق" },
-  { key: "done",     label: "اتسلّم",              step: 6, map: "none",       code: false, rating: true,  cancel: false, banner: false,
-    title: "أوردرك وصل",          note: "اتأكد استلامك بكود التسليم",    stateTxt: "تم التسليم" }
+  { key: "accepted", label: "المطعم قبله",     step: 2, code: "soft",   rating: false, cancel: false, banner: false,
+    mapText: "لسه المطعم ما بعتش الأوردر لسواق", route: null,
+    title: "المطعم قبل طلبك",     note: "بيحضر الأكل دلوقتي",            stateTxt: "بيتحضر" },
+  { key: "prepared", label: "الأكل اتحضر",     step: 3, code: "soft",   rating: false, cancel: false, banner: false,
+    mapText: "السواق رايح المطعم", route: "to_shop",
+    title: "الأكل جاهز",          note: "السواق في السكة للمطعم",        stateTxt: "جاهز للاستلام" },
+  { key: "picked",   label: "استلم من المطعم", step: 4, code: "strong", rating: false, cancel: false, banner: false,
+    mapText: "السواق في الطريق ليك", route: "to_customer",
+    title: "السواق استلم طلبك",   note: "هيطلعلك في الطريق حالًا",       stateTxt: "اتسلم من المطعم" },
+  { key: "onway",    label: "في الطريق",       step: 5, code: "strong", rating: false, cancel: false, banner: false,
+    mapText: "السواق في الطريق ليك", route: "to_customer",
+    title: "طلبك في الطريق ليك",  note: "وصول خلال 4 دقايق",             stateTxt: "في الطريق" },
+  { key: "done",     label: "اتسلّم",          step: 6, code: "off",    rating: true,  cancel: false, banner: false,
+    mapText: "الأوردر وصل — تم التسليم", route: null,
+    title: "أوردرك وصل",          note: "اتأكد استلامك بكود التسليم",     stateTxt: "تم التسليم" }
 ];
 
 function $(id){ return document.getElementById(id); }
@@ -438,6 +454,22 @@ function initMap() {
   routeLine = L.polyline([], { color: '#F5822A', weight: 4, opacity: .9, dashArray: '1 0' }).addTo(map);
 }
 
+function setMapState(s) {
+  initMap();
+  $("mapOv").textContent = s.mapText;
+  if (!s.route) {
+    stopLive();
+    if (map.hasLayer(driverMarker)) map.removeLayer(driverMarker);
+    if (map.hasLayer(routeLine)) map.removeLayer(routeLine);
+    map.fitBounds(L.latLngBounds([[GEO.shop.lat, GEO.shop.lng], [GEO.customer.lat, GEO.customer.lng]]).pad(0.35));
+    map.invalidateSize();
+    return;
+  }
+  if (!map.hasLayer(driverMarker)) driverMarker.addTo(map);
+  if (!map.hasLayer(routeLine)) routeLine.addTo(map);
+  setRoute(s.route);
+}
+
 function setRoute(phase) {
   initMap();
   if (phase === 'to_shop') {
@@ -492,11 +524,12 @@ function render(key) {
     if (i < s.step) segs[i].classList.add("on"); else segs[i].classList.remove("on");
   }
 
-  $("codeCard").style.display = s.code ? "" : "none";
+  $("codeCard").style.display = (s.code === "off") ? "none" : "";
+  $("codeCard").className = "card code" + (s.code === "strong" ? " strong" : "");
+  $("codePill").textContent = (s.code === "strong") ? "جاهز للتسليم" : "قبل الاستلام";
   $("rateCard").style.display = s.rating ? "" : "none";
   $("banner").style.display = s.banner ? "" : "none";
   $("cancelBar").style.display = s.cancel ? "flex" : "none";
-  $("mapCard").style.display = (s.map === "none") ? "none" : "";
 
   $("tlNow").textContent = s.label;
   $("tl").innerHTML = STEPS.map(function(st, idx){
@@ -511,8 +544,7 @@ function render(key) {
   var btns = $("seg").querySelectorAll("button");
   for (var j = 0; j < btns.length; j++) btns[j].className = (btns[j].getAttribute("data-k") === s.key) ? "on" : "";
 
-  if (s.map === "none") { stopLive(); }
-  else { setRoute(s.map); }
+  setMapState(s);
 }
 
 $("seg").addEventListener("click", function(e){
