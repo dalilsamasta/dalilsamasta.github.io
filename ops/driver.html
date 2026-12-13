@@ -377,9 +377,13 @@
   }
   function fail(e){ toast((e&&e.message)||'حصلت مشكلة'); }
 
-  var ST_LABEL={new:'جديد',accepted:'مقبول',in_progress:'قيد التنفيذ',on_way:'في الطريق',done:'تم التسليم',rejected:'مرفوض'};
-  var ST_CLS={new:'new',accepted:'acc',in_progress:'prog',on_way:'way',done:'done',rejected:'rej'};
-  function stChip(s){ return '<span class="st '+(ST_CLS[s]||'mut')+'">'+(ST_LABEL[s]||s||'—')+'</span>'; }
+  var ST7={new:'جديد',accepted:'مقبول',preparing:'بيتحضّر',ready:'جاهز للاستلام',picked_up:'استلمت من المحل',on_way:'في الطريق',delivered:'اتسلّم',rejected:'مرفوض',cancelled:'ملغي'};
+  var ST_ALIAS={in_progress:'preparing',done:'delivered',canceled:'cancelled'};
+  var ST_LABEL=ST7;
+  var ST_CLS={new:'new',accepted:'acc',preparing:'prog',ready:'prog',picked_up:'way',on_way:'way',delivered:'done',rejected:'rej',cancelled:'rej'};
+  function st7(x){ x=String(x==null?'':x); return ST_ALIAS[x]||x; }
+  function stChip(s){ s=st7(s); return '<span class="st '+(ST_CLS[s]||'mut')+'">'+(ST7[s]||s||'—')+'</span>'; }
+  function hhmm(ts){ if(!ts) return ''; var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 
   function saveSession(t,n){ try{ localStorage.setItem(SKEY,JSON.stringify({t:t,n:n})); }catch(e){} }
   function readSession(){ try{ return JSON.parse(localStorage.getItem(SKEY)||'null'); }catch(e){ return null; } }
@@ -515,7 +519,7 @@
     hideGeo();
   }
   function syncGeo(){
-    var act=(state.orders||[]).filter(function(o){ return o.status==='on_way'; })[0];
+    var act=(state.orders||[]).filter(function(o){ return ['picked_up','on_way'].indexOf(st7(o.status))>=0; })[0];
     if(act) startGeo(act.id); else stopGeo();
   }
 
@@ -523,14 +527,22 @@
   function renderOrders(){
     var v=$('vOrders');
     v.innerHTML='<div class="phead"><h2>الأوردرات</h2><div class="sp"><button class="btn soft sm" id="ordRefresh">تحديث</button></div></div>'+
+      '<div class="kpis" id="drKpis" style="margin-bottom:10px;grid-template-columns:repeat(3,minmax(0,1fr))"></div>'+
       '<div class="seg" id="ordSeg">'+
-        ['active|الشغال','new|مستني البدء','done|تم التسليم','rejected|مرفوضة'].map(function(t){
+        ['active|الشغال','new|مستني المحل','done|اتسلّمت','rejected|مرفوضة'].map(function(t){
           var p=t.split('|');
           return '<button data-t2="'+p[0]+'" class="'+(state.tab2===p[0]?'on':'')+'">'+p[1]+'</button>';
         }).join('')+'</div><div id="ordList"><div class="skel"></div></div>';
     [].forEach.call(v.querySelectorAll('[data-t2]'),function(b){
       b.addEventListener('click',function(){ state.tab2=b.getAttribute('data-t2'); renderOrders(); }); });
     $('ordRefresh').addEventListener('click',renderOrders);
+    var K=$('drKpis');
+    if(K) rpc('api_driver_me',{p_token:state.token}).then(function(me){
+      state.me=me;
+      K.innerHTML='<div class="kpi"><div class="t">كسبت النهاردة</div><div class="v">'+egp(me.commission_today||0)+'</div></div>'+
+        '<div class="kpi"><div class="t">كاش معاك</div><div class="v">'+egp(me.cash_today||0)+'</div></div>'+
+        '<div class="kpi"><div class="t">سلّمت النهاردة</div><div class="v">'+num(me.done_today||0)+'</div></div>';
+    }).catch(function(){});
     var L=$('ordList');
     rpc('api_driver_orders_v2',{p_token:state.token,p_tab:state.tab2}).then(function(rows){
       return rpc('api_driver_stages',{p_token:state.token}).then(function(st){
@@ -554,35 +566,30 @@
           var id=b.getAttribute('data-oid'), act=b.getAttribute('data-act');
           if(act==='deliver'){ openOtp(id); return; }
           b.disabled=true;
-          if(act==='picked'){
-            rpc('api_driver_picked_up',{p_token:state.token,p_order_id:id})
-              .then(function(){ toast('اتسجل استلام الأكل من المطعم'); renderOrders(); })
+          if(act==='to_shop'){
+            rpc('api_driver_to_shop',{p_token:state.token,p_order_id:id})
+              .then(function(){ toast('اتسجل إنك مستني في المحل'); renderOrders(); refreshMe(); })
               .catch(function(e){ b.disabled=false; fail(e); });
             return;
           }
-          if(act==='to_customer'){
-            rpc('api_driver_on_way',{p_token:state.token,p_order_id:id})
-              .then(function(){ toast('اتسجل إنك في الطريق للعميل'); renderOrders(); })
-              .catch(function(e){ b.disabled=false; fail(e); });
-            return;
-          }
-          rpc('api_driver_status',{p_token:state.token,p_order_id:id,p_status:act})
-            .then(function(){ toast('اتحدّث لـ '+(ST_LABEL[act]||act)); renderOrders(); refreshMe(); })
+          var tgt={picked:'picked_up',to_customer:'on_way'}[act];
+          rpc('api_order_move',{p_actor:'driver',p_target:tgt,p_order_id:id,p_token:state.token})
+            .then(function(){ toast(act==='picked'?'اتسجل استلامك من المحل':'اتسجل إنك في الطريق للعميل'); renderOrders(); refreshMe(); })
             .catch(function(e){ b.disabled=false; fail(e); });
         });
       });
     }).catch(function(e){ L.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الأوردرات')+'</div>'; });
   }
   function card(o){
-    var acts='';
-    if(o.status==='accepted') acts='<button class="btn or sm" data-act="in_progress" data-oid="'+esc(o.id)+'">قبول وبدء التحضير</button>'+
-      '<button class="btn danger sm" data-act="rejected" data-oid="'+esc(o.id)+'">رفض</button>';
-    else if(o.status==='in_progress') acts='<button class="btn or sm" data-act="on_way" data-oid="'+esc(o.id)+'">طلعت للمطعم</button>';
-    if(o.status==='on_way'&&!o.picked_up_at) acts='<button class="btn or sm" data-act="picked" data-oid="'+esc(o.id)+'">استلمت من المطعم</button>';
-    else if(o.status==='on_way'&&!o.on_way_at) acts='<button class="btn or sm" data-act="to_customer" data-oid="'+esc(o.id)+'">طلعت للعميل</button>';
-    else if(o.status==='on_way') acts='<button class="btn ok sm" data-act="deliver" data-oid="'+esc(o.id)+'">تم التسليم (كود)</button>';
+    var s7=st7(o.status), acts='';
+    var waitBtn=o.to_shop_at?'':'<button class="btn soft sm" data-act="to_shop" data-oid="'+esc(o.id)+'">مستني في المحل</button>';
+    if(s7==='ready') acts='<button class="btn or sm" data-act="picked" data-oid="'+esc(o.id)+'">استلمت من المحل</button>'+waitBtn;
+    else if(s7==='picked_up') acts='<button class="btn or sm" data-act="to_customer" data-oid="'+esc(o.id)+'">في الطريق للعميل</button>'+waitBtn;
+    else if(s7==='on_way') acts='<button class="btn ok sm" data-act="deliver" data-oid="'+esc(o.id)+'">اتسلّم (كود)</button>'+waitBtn;
+    else if(s7==='accepted'||s7==='preparing') acts='<span class="pill">المحل بيحضّر'+(o.prep_minutes?(' · '+num(o.prep_minutes)+' دقيقة'):'')+' — استنى الإشعار</span>';
     return '<div class="ocard">'+
       '<div class="top"><span class="code">'+esc(o.code)+'</span>'+stChip(o.status)+
+        (o.to_shop_at?'<span class="pill warn">مستني في المحل '+hhmm(o.to_shop_at)+'</span>':'')+
         (o.assigned_manual?'<span class="pill warn">من المكتب</span>':'')+
         (o.locked?'<span class="pill warn">كود مقفول</span>':'')+
         (o.exception_status==='pending'?'<span class="pill warn">استثناء مستني</span>':'')+
@@ -633,24 +640,25 @@
         '<div><span>عمولتك</span><b>'+egp(d.commission)+'</b></div></div>';
       if(c&&c.locked) h+='<div class="need" style="margin-top:10px"><div class="n">!</div><div><b>كود التسليم مقفول</b><small>المكتب لازم يوافق على التسليم</small></div></div>';
       $('omBody').innerHTML=h;
+      var s7m=st7(o.status);
       var f='<button class="btn soft" data-close="orderModal">إغلاق</button>';
-      if(o.status==='on_way'&&!stage.picked_up_at) f='<button class="btn or" id="omPicked">استلمت من المطعم</button>'+f;
-      else if(o.status==='on_way'&&!stage.on_way_at) f='<button class="btn or" id="omToCustomer">طلعت للعميل</button>'+f;
-      else if(o.status==='on_way') f='<button class="btn ok" id="omDeliver">تم التسليم (كود)</button>'+f;
+      if(s7m==='ready') f='<button class="btn or" id="omPicked">استلمت من المحل</button>'+f;
+      else if(s7m==='picked_up') f='<button class="btn or" id="omToCustomer">في الطريق للعميل</button>'+f;
+      else if(s7m==='on_way') f='<button class="btn ok" id="omDeliver">اتسلّم (كود)</button>'+f;
       $('omFoot').innerHTML=f;
       [].forEach.call($('omFoot').querySelectorAll('[data-close]'),function(bb){
         bb.addEventListener('click',function(){ $('orderModal').classList.remove('on'); }); });
       if($('omDeliver')) $('omDeliver').addEventListener('click',function(){ $('orderModal').classList.remove('on'); openOtp(id); });
       if($('omPicked')) $('omPicked').addEventListener('click',function(){
         var b=$('omPicked'); b.disabled=true;
-        rpc('api_driver_picked_up',{p_token:state.token,p_order_id:id})
-          .then(function(){ toast('اتسجل استلام الأكل من المطعم'); $('orderModal').classList.remove('on'); renderOrders(); })
+        rpc('api_order_move',{p_actor:'driver',p_target:'picked_up',p_order_id:id,p_token:state.token})
+          .then(function(){ toast('اتسجل استلامك من المحل'); $('orderModal').classList.remove('on'); renderOrders(); refreshMe(); })
           .catch(function(e){ b.disabled=false; fail(e); });
       });
       if($('omToCustomer')) $('omToCustomer').addEventListener('click',function(){
         var b=$('omToCustomer'); b.disabled=true;
-        rpc('api_driver_on_way',{p_token:state.token,p_order_id:id})
-          .then(function(){ toast('اتسجل إنك في الطريق للعميل'); $('orderModal').classList.remove('on'); renderOrders(); })
+        rpc('api_order_move',{p_actor:'driver',p_target:'on_way',p_order_id:id,p_token:state.token})
+          .then(function(){ toast('اتسجل إنك في الطريق للعميل'); $('orderModal').classList.remove('on'); renderOrders(); refreshMe(); })
           .catch(function(e){ b.disabled=false; fail(e); });
       });
     }).catch(function(e){ $('omBody').innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب الأوردر')+'</div>'; });
