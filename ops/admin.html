@@ -2324,7 +2324,10 @@
   function dirRender(){
     var tree=dirState.tree||[], rows=dirState.rows||[];
     var total=0;
-    tree.forEach(function(g){ total+=Number(g.count||0); });
+    tree.forEach(function(g){
+      (g.specs||[]).forEach(function(s){ total+=Number(s.count||0); });
+      total+=(g.entries||[]).length;
+    });
     var h='<div class="dhead"><h2>الدليل</h2><span class="dt">'+num(total)+' رقم · '+num(tree.length)+' قسم</span>'+
           '<div class="dsp"><button class="btn orange sm" id="dirAddEntry">+ رقم جديد</button>'+
           '<button class="btn soft sm" id="dirAddGroup">+ قسم جديد</button></div></div>';
