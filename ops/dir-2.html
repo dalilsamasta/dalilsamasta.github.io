@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14224A">
+<meta name="robots" content="noindex,nofollow">
+<title>دليل سمسطا — تصميم الدليل 2: بحث أول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14224A;--navy2:#0F1B3D;--navy3:#1E3A6B;--orange:#F5822A;--orange2:#FFA45C;--bg:#F2F4F7;--card:#fff;--ink:#0E1B33;--muted:#7A879E;--line:#E8ECF3;--sh:0 8px 22px rgba(14,27,51,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#DDE3EC}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pvbar{max-width:430px;margin:0 auto;background:var(--navy2);color:#fff;font-size:11px;font-weight:800;text-align:center;padding:6px 0}
+.app{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:92px;overflow:hidden}
+.hd{background:linear-gradient(165deg,#0B1734 0%,#152F5B 55%,#1E4079 100%);padding:12px 16px 18px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;top:-170px;right:-70px;background:radial-gradient(circle,rgba(245,130,42,.24),transparent 68%)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;position:relative}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .lg{width:46px;height:46px;border-radius:15px;background:linear-gradient(158deg,#FFFFFF 0%,#E9EFFA 100%);border:1.6px solid rgba(245,130,42,.92);box-shadow:0 10px 18px rgba(3,10,26,.34);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand .lg img{width:40px;height:40px;object-fit:contain}
+.brand b{color:#fff;font-size:15px;font-weight:900;letter-spacing:-.2px}
+.brand span{display:block;color:rgba(255,255,255,.55);font-size:10px;font-weight:700;margin-top:1px}
+.bell{position:relative;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.bell svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;top:7px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid #16325F}
+
+/* search hero */
+.shero{position:relative;margin-top:15px;background:#fff;border-radius:18px;padding:8px;box-shadow:0 14px 26px rgba(4,12,30,.24)}
+.shero .in{display:flex;align-items:center;gap:9px;height:46px;padding:0 6px 0 4px}
+.shero .in>svg{width:18px;height:18px;stroke:var(--navy3);fill:none;stroke-width:2.2;stroke-linecap:round;flex:0 0 18px}
+.shero .in span{flex:1;font-size:12.5px;font-weight:700;color:#9AA7BD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shero .in .go{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:var(--orange);color:#fff;font-size:11px;font-weight:900;border-radius:12px;padding:9px 12px}
+.shero .go svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.gchips{display:flex;gap:7px;margin-top:11px;overflow-x:auto;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(to left,#000 84%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to left,#000 84%,rgba(0,0,0,0) 100%)}
+.gchips::-webkit-scrollbar{display:none}
+.gc1{flex:0 0 auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 11px;font-size:10px;font-weight:800;white-space:nowrap}
+.gc1.on{background:var(--orange);border-color:var(--orange)}
+
+.body{padding:0 16px}
+.sec{margin-top:18px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.sh h2{position:relative;margin:0;font-size:15px;font-weight:900;letter-spacing:-.2px;padding-bottom:6px}
+.sh h2:after{content:"";position:absolute;bottom:0;right:0;width:22px;height:3px;border-radius:99px;background:var(--orange)}
+.sh span{font-size:10px;font-weight:800;color:var(--muted)}
+
+/* category tiles */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tl{background:#fff;border-radius:16px;padding:10px 5px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:var(--sh);position:relative;text-align:center}
+.tl .ic{position:relative;width:36px;height:36px;border-radius:12px;background:#F1F4FA;display:flex;align-items:center;justify-content:center}
+.tl .ic svg{width:19px;height:19px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tl b{font-size:9.5px;font-weight:800;line-height:1.3;color:var(--navy);height:25px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;padding:0 1px}
+.tl.on{box-shadow:0 10px 22px rgba(245,130,42,.18);border:1px solid rgba(245,130,42,.3)}
+.tl.on .ic{background:var(--orange)}
+.tl.on .ic svg{stroke:#fff}
+.tl.on b{color:var(--ink)}
+.tl .n{position:absolute;top:-5px;left:-5px;min-width:16px;height:16px;border-radius:999px;background:var(--navy);color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;padding:0 3px}
+.tl.off{background:#FAFBFD;box-shadow:none;border:1px solid var(--line)}
+.tl.off .ic{background:#F2F4F9}
+.tl.off .ic svg{stroke:#A9B4C6}
+.tl.off b{color:#8A97AD}
+
+/* note */
+.note{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #F7CDA8;border-radius:18px;padding:11px 12px}
+.note img{width:42px;height:42px;object-fit:contain;flex:0 0 42px}
+.note .nt{flex:1;min-width:0}
+.note .nt b{display:block;font-size:11.5px;font-weight:900;line-height:1.3}
+.note .nt span{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.4}
+.note .btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;background:var(--orange);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:8px 10px}
+.note .btn svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+.tab{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(14,27,51,.06);z-index:9}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#9AA7BD;font-size:10px;font-weight:800;flex:1}
+.tab a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab a.on{color:var(--navy)}
+.tab a.on .ic{background:var(--orange);box-shadow:0 8px 16px rgba(245,130,42,.34)}
+.tab a.on .ic svg{stroke:#fff}
+.tab .ic{width:40px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+</style>
+</head>
+<body>
+<div class="pvbar">تصميم 2 من 3 · بحث أول</div>
+<div class="app">
+<header class="hd">
+  <div class="brandrow">
+    <div class="brand">
+      <span class="lg"><img src="img/falcon-head.webp" alt="صقر سمسطا"></span>
+      <div><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+    </div>
+    <button class="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg><i></i></button>
+  </div>
+  <div class="shero">
+    <div class="in">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>دوّر على محل، دكتور، صيدلية…</span>
+      <span class="go">دوّر <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+    </div>
+  </div>
+  <div class="gchips">
+    <span class="gc1 on">كل الأقسام</span>
+    <span class="gc1">مطاعم وكافيهات</span>
+    <span class="gc1">تسوق</span>
+    <span class="gc1">صحة وطب</span>
+    <span class="gc1">صيانة</span>
+    <span class="gc1">خدمات</span>
+  </div>
+</header>
+
+<div class="body">
+  <section class="sec">
+    <div class="sh"><h2>الأقسام</h2><span>24 قسم</span></div>
+    <div class="grid">
+      <button class="tl on" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 9v12"/><path d="M16 3c1.8 1 2 3.4 2 5.4s-1.6 3-1.6 3V21"/></svg><i class="n">1</i></span><b>مطاعم</b></button>
+      <button class="tl on" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/></svg><i class="n">1</i></span><b>كافيهات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3s5 4.6 5 9a5 5 0 0 1-10 0c0-2 1-3.6 2-4.6 0 2 1 3 2 3 0-3 1-5.4 1-7.4z"/></svg></span><b>مشويات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20v-6h12v6"/><path d="M12 14V9"/><circle cx="12" cy="7" r="1.6"/></svg></span><b>حلويات</b></button>
+
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.5 10h9L19 8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><b>سوبر ماركت</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><b>بقالة</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 8c4 0 6 3 6 6a5.5 5.5 0 0 1-6 5 5.5 5.5 0 0 1-6-5c0-3 2-6 6-6z"/><path d="M12 8V5"/></svg></span><b>خضار وفاكهة</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4l3 2 3-2 4 3-2 3-1-.8V20H8V9.2L7 10 5 7z"/></svg></span><b>ملابس</b></button>
+
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 17h13a4 4 0 0 0 4-4c-3 0-4-1-6-2.5L12 9l-3 2H3z"/><path d="M3 17v2h14"/></svg></span><b>أحذية</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M11 18h2"/></svg></span><b>موبايلات وإكسسوارات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M9 21h6"/><path d="M12 17v4"/></svg></span><b>إلكترونيات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 12h18v5H3z"/><path d="M6 17v2M18 17v2"/></svg></span><b>أدوات منزلية</b></button>
+
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5z"/><path d="M19 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span><b>مكتبات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="6" rx="2"/><path d="M14 7h4v5h-6"/><path d="M12 12v3"/><rect x="10" y="15" width="4" height="5" rx="1.5"/></svg></span><b>حدايد وبويات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.4 5.6a4.5 4.5 0 0 1-5.9 5.9l-8.5 8.5-2-2 8.5-8.5a4.5 4.5 0 0 1 5.9-5.9l-2.7 2.7 1.4 1.4z"/></svg></span><b>صنايعية</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.5 7.5l1.5 1M18 15.5l1.5 1M4.5 16.5l1.5-1M18 8.5l1.5-1"/></svg></span><b>صيانة أجهزة</b></button>
+
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.4"/><circle cx="7" cy="17" r="2.4"/><path d="M9.2 8.6L20 18M9.2 15.4L20 6"/></svg></span><b>كوافير</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8.5 7h2"/></svg></span><b>مغسلة</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="11" r="2"/></svg></span><b>عيادات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 1.8 3h8.4A2 2 0 0 0 18 17l-4-8V3"/></svg></span><b>معامل تحاليل</b></button>
+
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><b>صيدليات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9.5l9-4.5 9 4.5-9 4.5z"/><path d="M7 11.4v4.2c0 1.6 2.2 2.6 5 2.6s5-1 5-2.6v-4.2"/></svg></span><b>تعليم ودروس</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 15l1.6-4.4A2 2 0 0 1 7.5 9.2h9a2 2 0 0 1 1.9 1.4L20 15v3h-2.2"/><path d="M6.2 18H4v-3"/><circle cx="8" cy="17.6" r="1.6"/><circle cx="16" cy="17.6" r="1.6"/></svg></span><b>سيارات ومواصلات</b></button>
+      <button class="tl off" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6.5 20V10M10.5 20V10M13.5 20V10M17.5 20V10"/><path d="M3 9.6L12 4l9 5.6z"/></svg></span><b>خدمات حكومية</b></button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="note">
+      <img src="img/falcon-head.webp" alt="صقر سمسطا">
+      <div class="nt"><b>الأقسام اللي لسه فاضية بنضيفها كل يوم</b><span>سجّل محلك وخلّي قسمك أول واحد فيه</span></div>
+      <span class="btn">سجّل <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+    </div>
+  </section>
+</div>
+
+<nav class="tab">
+  <a href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</a>
+  <a href="#" class="on"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>استكشاف</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>طلباتي</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>حسابي</a>
+</nav>
+</div>
+</body>
+</html>
