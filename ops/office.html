@@ -354,6 +354,7 @@
       <input type="hidden" id="dmId">
       <div class="fld"><label>الاسم</label><input class="inp" id="dmName" placeholder="اسم المندوب"></div>
       <div class="fld"><label>الموبايل</label><input class="inp" id="dmPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="fld"><label>رقم العربية</label><input class="inp" id="dmVehicle" placeholder="مثال: 1234 أ ب ج"></div>
       <div class="fld"><label>نسبة عمولته من التوصيل (%)</label><input class="inp" id="dmPct" type="number" min="0" max="100" step="5" value="70"></div>
       <div class="fld"><label>ملاحظات</label><input class="inp" id="dmNotes" placeholder="اختياري"></div>
       <div class="fld"><label>حالة الحساب</label>
@@ -969,6 +970,7 @@
     $('dmId').value=d.id||'';
     $('dmName').value=d.name||'';
     $('dmPhone').value=d.phone||'';
+    $('dmVehicle').value=d.vehicle_no||'';
     $('dmPct').value=(d.commission_pct!=null?d.commission_pct:70);
     $('dmNotes').value=d.notes||'';
     $('dmActive').value=(d.is_active===false?'0':'1');
@@ -982,9 +984,17 @@
       p_is_active:$('dmActive').value==='1',p_commission:Number($('dmPct').value||70),p_duty:null};
     if(!body.p_name||!body.p_phone){ toast('الاسم والموبايل مطلوبين'); return; }
     $('dmSave').disabled=true;
-    rpc('api_office_driver_upsert',body).then(function(){
+    var veh=($('dmVehicle').value||'').trim();
+    rpc('api_office_driver_upsert',body).then(function(r){
+      var did=(r&&r.id)||id;
       toast(id?'اتحفظ التعديل':'اتضاف المندوب');
-      $('driverModal').classList.remove('on'); renderDrivers();
+      $('driverModal').classList.remove('on');
+      if(did){
+        return rpc('api_office_driver_vehicle',{p_token:state.token,p_driver_id:did,p_vehicle_no:veh})
+          .then(function(){ renderDrivers(); })
+          .catch(function(){ renderDrivers(); });
+      }
+      renderDrivers();
     }).catch(function(e){ fail(e); }).then(function(){ $('dmSave').disabled=false; });
   });
 
