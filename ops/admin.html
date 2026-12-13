@@ -1259,11 +1259,11 @@
       '<div class="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div>'+
       '<div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
       '<div class="skel" style="height:90px"></div><div class="skel" style="height:230px"></div>';
-    rpc('api_admin_dashboard',{p_token:state.token}).then(function(d){
+    rpc('api_admin_dashboard',{p_city:cityState.cur,p_token:state.token}).then(function(d){
       renderDash(d||{});
-      rpc('api_admin_activity',{p_token:state.token,p_limit:30}).then(function(a){ dashActivity(a||[]); }).catch(function(){});
+      rpc('api_admin_activity',{p_city:cityState.cur,p_token:state.token,p_limit:30}).then(function(a){ dashActivity(a||[]); }).catch(function(){});
     }).catch(function(e){
-      rpc('api_admin_stats',{p_token:state.token}).then(function(s){
+      rpc('api_admin_stats',{p_city:cityState.cur,p_token:state.token}).then(function(s){
         s=s||{};
         renderDash({counts:{shops_total:s.shops_total,shops_active:s.shops_active,products:s.products,
           ratings_total:s.ratings,ads_active:s.ads,visits_7d:s.visits_7d,categories:s.categories,
@@ -3019,7 +3019,7 @@
     var box=$('vOrders'); if(!box) return;
     if(ordState.id){ loadOrderDetail(ordState.id); return; }
     box.innerHTML='<div class="dhead"><h2>الطلبات</h2></div><div class="skel" style="height:70px"></div><div class="skel" style="height:260px"></div>';
-    rpc('api_admin_orders',{p_token:state.token,p_status:ordState.tab,p_q:ordState.q,
+    rpc('api_admin_orders',{p_city:cityState.cur,p_token:state.token,p_status:ordState.tab,p_q:ordState.q,
         p_limit:ordState.per,p_offset:(ordState.page-1)*ordState.per})
       .then(function(d){
         d=d||{}; ordState.rows=d.rows||[]; ordState.total=d.total||0; ordState.counts=d.counts||{};
@@ -3077,7 +3077,7 @@
   }
 
   function ordCsv(){
-    rpc('api_admin_orders',{p_token:state.token,p_status:ordState.tab,p_q:ordState.q,p_limit:500,p_offset:0})
+    rpc('api_admin_orders',{p_city:cityState.cur,p_token:state.token,p_status:ordState.tab,p_q:ordState.q,p_limit:500,p_offset:0})
       .then(function(d){
         var rows=(d&&d.rows)||[];
         var head=['code','business','customer','phone','address','total','status','payment','created_at'];
@@ -3233,7 +3233,7 @@
 
   function loadCoupons(){
     $('vCoupons').innerHTML='<div class="dhead"><h2>الكوبونات</h2></div><div class="skel" style="height:220px"></div>';
-    rpc('api_admin_coupons',{p_token:state.token,p_q:couState.q}).then(function(rows){
+    rpc('api_admin_coupons',{p_city:cityState.cur,p_token:state.token,p_q:couState.q}).then(function(rows){
       couState.rows=rows||[]; renderCoupons();
     }).catch(function(e){
       $('vCoupons').innerHTML='<div class="empty">مش قادر أجيب الكوبونات<br><small>'+esc(e.message)+'</small></div>';
@@ -3677,7 +3677,7 @@
 
   function tblLoad(){
     $('vTables').innerHTML='<div class="dhead"><h2>كل الجداول</h2></div><div class="skel" style="height:220px"></div>';
-    rpc('api_admin_table',{p_token:state.token,p_entity:tblState.entity,p_q:tblState.q,
+    rpc('api_admin_table',{p_city:cityState.cur,p_token:state.token,p_entity:tblState.entity,p_q:tblState.q,
         p_limit:tblState.per,p_offset:(tblState.page-1)*tblState.per})
       .then(function(d){
         d=d||{}; tblState.rows=d.rows||[]; tblState.total=d.total||0;
@@ -3749,7 +3749,7 @@
   }
 
   function tblCsv(){
-    rpc('api_admin_table',{p_token:state.token,p_entity:tblState.entity,p_q:tblState.q,p_limit:500,p_offset:0})
+    rpc('api_admin_table',{p_city:cityState.cur,p_token:state.token,p_entity:tblState.entity,p_q:tblState.q,p_limit:500,p_offset:0})
       .then(function(d){
         var rows=(d&&d.rows)||[];
         if(!rows.length){ toast('مفيش صفوف'); return; }
@@ -4237,7 +4237,7 @@
     var seq=++gsSeq;
     clearTimeout(gsTimer);
     gsTimer=setTimeout(function(){
-      rpc('api_admin_shops',{p_token:state.token,p_q:q}).then(function(rows){
+      rpc('api_admin_shops',{p_city:cityState.cur,p_token:state.token,p_q:q}).then(function(rows){
         if(seq!==gsSeq) return;
         gsRender(navHits.slice(0,5),(rows||[]).slice(0,6),q);
       }).catch(function(){});
