@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة صفحة العناوين — دليل سمسطا</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#14224A;--orange:#F07A1A;--sub:#6B7184;--red:#B4271C;--line:#E6EAF2;--bg:#F4F6FB}
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;background:#dfe4ee;font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy)}
+  .stage{display:flex;justify-content:center;padding:24px 0}
+  .phone{width:390px;background:var(--bg);min-height:760px;position:relative;overflow:hidden;border-radius:22px;box-shadow:0 18px 50px rgba(20,34,74,.22)}
+  .bar{background:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .back{font-size:13px;font-weight:800;color:var(--navy);background:#F4F6FA;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .page{padding:14px}
+  .head{display:flex;align-items:center;gap:8px}
+  .head h1{margin:0;font-size:17px;font-weight:800;color:var(--navy);flex:1}
+  .add{font-size:12px;font-weight:800;color:var(--orange);background:transparent;border:1px solid #F0B27A;border-radius:12px;padding:6px 10px;white-space:nowrap}
+  .card{margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:6px}
+  .card .col{flex:1;min-width:0}
+  .name{font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .addr{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dflt{font-size:9.5px;font-weight:800;color:var(--orange);margin-top:4px}
+  .btn{font-size:11px;font-weight:800;border-radius:10px;padding:5px 9px;white-space:nowrap;border:1px solid transparent}
+  .edit{color:var(--navy);background:#F4F6FA;border-color:var(--line)}
+  .del{color:var(--red);background:#FFF1EF;border-color:#F3C7C1}
+  .sec{margin-top:22px;font-size:11px;font-weight:800;color:var(--sub)}
+  .empty{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.8}
+  .hint{font-size:10px;color:#9AA4B8;margin-top:6px}
+  .scrim{position:absolute;inset:0;background:rgba(20,34,74,.45);display:flex;align-items:center;justify-content:center;padding:26px}
+  .sheet{width:100%;background:#fff;border-radius:20px;padding:20px 18px 14px;box-shadow:0 12px 34px rgba(20,34,74,.28)}
+  .sheet h2{margin:0;font-size:15px;font-weight:800;color:var(--navy)}
+  .sheet p{margin:10px 0 0;font-size:12.5px;color:var(--sub);line-height:1.9}
+  .sheet p b{color:var(--navy)}
+  .sheet .row{display:flex;gap:8px;margin-top:18px}
+  .sheet .row div{flex:1;text-align:center;font-size:13px;font-weight:800;border-radius:14px;padding:11px 0}
+  .yes{background:#FFF1EF;color:var(--red);border:1px solid #F3C7C1}
+  .no{background:var(--orange);color:#fff}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="bar"><span class="back">رجوع</span></div>
+    <div class="page">
+      <div class="head">
+        <h1>عناويني</h1>
+        <span class="add">+ عنوان جديد</span>
+      </div>
+      <div class="card">
+        <div class="col">
+          <div class="name">البيت</div>
+          <div class="addr">سمسطا، شارع حمدي الدكروري، عمارة 4، جنب صيدلية النور</div>
+          <div class="dflt">العنوان الافتراضي</div>
+        </div>
+        <span class="btn edit">تعديل</span>
+        <span class="btn del">حذف</span>
+      </div>
+      <div class="card">
+        <div class="col">
+          <div class="name">الشغل</div>
+          <div class="addr">سمسطا، شارع الجامع الصغير، عمارة 12، الدور التاني</div>
+        </div>
+        <span class="btn edit">تعديل</span>
+        <span class="btn del">حذف</span>
+      </div>
+      <div class="card">
+        <div class="col">
+          <div class="name">بيت الوالد</div>
+          <div class="addr">سمسطا، الزهراء، عمارة 30، فوق المخبز</div>
+        </div>
+        <span class="btn edit">تعديل</span>
+        <span class="btn del">حذف</span>
+      </div>
+      <div class="sec">لو مفيش عناوين</div>
+      <div class="empty">مفيش عناوين محفوظة لسه. دوس «+ عنوان جديد».</div>
+      <div class="hint">نفس الشكل بالظبط في التطبيق (DalilAddresses.java).</div>
+    </div>
+    <div class="scrim">
+      <div class="sheet">
+        <h2>حذف العنوان</h2>
+        <p>تحذف <b>«البيت»</b>؟<br><br>ده عنوانك الافتراضي — لو مسحته هنستخدم اللي بعده.</p>
+        <div class="row">
+          <div class="yes">احذف</div>
+          <div class="no">إلغاء</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  if (location.search.indexOf("nosheet") >= 0) {
+    var sc = document.querySelector(".scrim");
+    if (sc) { sc.style.display = "none"; }
+  }
+</script>
+</body>
+</html>

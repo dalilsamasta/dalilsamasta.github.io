@@ -68,9 +68,15 @@ public class TrackScreen {
     private static final String SB  = "https://gqpaeycopasvkyqziivt.supabase.co";
     private static final String KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k";
     private static final String MAP_BASE = "https://dalilsamasta.github.io/ops/map-driver.html";
-    private static final int    POLL_MS  = 15000;
+    private static final int    POLL_MS  = 5000;
 
     private static final int NAVY   = Color.parseColor("#14224A");
+    private static final int NAVY2  = Color.parseColor("#0E1A3C");
+    private static final int NAVY3  = Color.parseColor("#1B3A6B");
+    private static final int PAGE   = Color.parseColor("#F3F5FA");
+    private static final int CREAM  = Color.parseColor("#FFF7EC");
+    private static final int SOFT   = Color.parseColor("#F1F4FA");
+    private static final int MUTED2 = Color.parseColor("#8C99B2");
     private static final int ORANGE = Color.parseColor("#F5822A");
     private static final int GREEN  = Color.parseColor("#12925A");
     private static final int MUTED  = Color.parseColor("#6C7A94");
@@ -101,6 +107,14 @@ public class TrackScreen {
         if (phone == null) phone = "";
         if (ui == null) ui = new Handler(Looper.getMainLooper());
         initMapCard(a);
+        refresh();
+        startPolling();
+    }
+
+    /** ناديها من onResume: نداء واحد فورًا ويرجع يحدّث كل ٥ ثواني. */
+    public static void resume(Activity a) {
+        act = a;
+        if (ui == null) ui = new Handler(Looper.getMainLooper());
         refresh();
         startPolling();
     }
@@ -293,7 +307,57 @@ public class TrackScreen {
 
     // ===================== رسم الشاشة =====================
 
+    /** نفس قيم التصميم المعتمد: كارت أبيض، نصف قطر 18dp، حشو 15dp، مسافة 12dp. */
+    private static void styleCard(Activity a, String id) {
+        View v = find(a, id);
+        if (v == null) return;
+        v.setBackground(DalilOrdersUi.round(DalilOrdersUi.WHITE, 18, a));
+        v.setPadding(dp(a, 15), dp(a, 15), dp(a, 15), dp(a, 15));
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp instanceof ViewGroup.MarginLayoutParams) {
+            ((ViewGroup.MarginLayoutParams) lp).topMargin = dp(a, 12);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 21) v.setElevation(dp(a, 2));
+    }
+
+    private static void styleAll(Activity a) {
+        String[] cards = {"cardCode", "cardStrip", "cardRate", "cardMap", "cardDriver",
+                "cardSum", "cardTimeline", "cardBanner", "cancelBar"};
+        for (String id : cards) styleCard(a, id);
+
+        View hero = find(a, "cardHero");
+        if (hero != null) {
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[]{NAVY3, NAVY, Color.parseColor("#0C1633")});
+            g.setCornerRadius(dp(a, 18));
+            hero.setBackground(g);
+            hero.setPadding(dp(a, 16), dp(a, 16), dp(a, 16), dp(a, 16));
+            ViewGroup.LayoutParams lp = hero.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) lp).topMargin = dp(a, 12);
+            }
+        }
+        TextView t = find(a, "tvTitle");
+        if (t != null) { t.setTextSize(20f); t.setTextColor(Color.WHITE); t.setTypeface(Typeface.DEFAULT_BOLD); }
+        TextView n = find(a, "tvNote");
+        if (n != null) { n.setTextSize(12.5f); n.setTextColor(0xBFFFFFFF); }
+        TextView eta = find(a, "tvEta");
+        if (eta != null) {
+            eta.setTextSize(12f);
+            eta.setTextColor(NAVY);
+            eta.setTypeface(Typeface.DEFAULT_BOLD);
+            eta.setBackground(DalilOrdersUi.round(Color.WHITE, 99, a));
+            eta.setPadding(dp(a, 11), dp(a, 6), dp(a, 11), dp(a, 6));
+        }
+        TextView st = find(a, "tvState");
+        if (st != null) { st.setTextSize(11f); st.setTextColor(0xFFB9C4D8); }
+        TextView cod = find(a, "tvCode");
+        if (cod != null) { cod.setTextSize(11.5f); cod.setTextColor(MUTED2); cod.setTypeface(Typeface.DEFAULT_BOLD); }
+    }
+
     private static void bind(Activity a, JSONObject d) {
+        styleAll(a);
         JSONObject o = d.optJSONObject("order");
         if (o == null) o = new JSONObject();
         JSONObject shop = d.optJSONObject("shop");
