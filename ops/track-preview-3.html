@@ -502,6 +502,10 @@ function setRoute(phase) {
   drvPos = { lat: from.lat, lng: from.lng };
   driverMarker.setLatLng([drvPos.lat, drvPos.lng]);
   map.invalidateSize();
+  clearTimeout(window.__followT);
+  window.__followT = setTimeout(function () {
+    if (map && driverMarker) map.setView(driverMarker.getLatLng(), 16, { animate: true });
+  }, 1600);
   startLive();
 }
 
@@ -517,6 +521,10 @@ function startLive() {
     var lat = from.lat + (target.lat - from.lat) * t;
     var lng = from.lng + (target.lng - from.lng) * t;
     driverMarker.setLatLng([lat, lng]);
+    if (map) {
+      if (map.getZoom() < 15) map.setZoom(16, { animate: true });
+      map.panTo([lat, lng], { animate: true, duration: 0.9, easeLinearity: 0.35 });
+    }
     var d = new Date();
     var hh = d.getHours(), mm = d.getMinutes(), sfx = hh < 12 ? "ص" : "م";
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
