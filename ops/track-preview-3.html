@@ -23,7 +23,7 @@
 
   /* أداة المعاينة — مش جزء من الشاشة */
   .pv{max-width:430px;margin:14px auto 0;padding:0 13px}
-  .pv .lbl{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#7C8AA5;margin-bottom:7px}
+  .pv .lbl{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:11px;font-weight:800;color:#7C8AA5;margin:2px 0 8px;line-height:1.7}
   .pv .lbl .tagp{background:#14224A;color:#fff;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:900}
   .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
   .seg::-webkit-scrollbar{display:none}
@@ -503,7 +503,9 @@ function startLive() {
     var lng = from.lng + (target.lng - from.lng) * t;
     driverMarker.setLatLng([lat, lng]);
     var d = new Date();
-    $("mapUpd").textContent = "آخر تحديث " + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    var hh = d.getHours(), mm = d.getMinutes(), sfx = hh < 12 ? "ص" : "م";
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    $("mapUpd").textContent = "آخر تحديث " + h12 + ":" + (mm < 10 ? "0" + mm : mm) + " " + sfx;
   }, 1400);
 }
 function stopLive() {
