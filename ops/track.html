@@ -387,12 +387,15 @@
 
   function stateOf(d) {
     var o = d.order || {};
-    var st = String(o.status || "");
-    if (st === "done") return "done";
+    var st = String(o.status7 || o.status || "");
+    if (st === "delivered" || st === "done") return "done";
     if (st === "rejected" || st === "canceled" || st === "cancelled") return "rejected";
+    if (st === "on_way") return "onway";
+    if (st === "picked_up") return "picked";
     if (o.picked_up_at) return o.on_way_at ? "onway" : "picked";
+    if (st === "ready") return d.driver ? "prepared" : "accepted";
     if (d.driver) return "prepared";
-    if (st === "accepted" || st === "in_progress" || st === "on_way") return "accepted";
+    if (st === "accepted" || st === "in_progress" || st === "preparing") return "accepted";
     return "waiting";
   }
 
