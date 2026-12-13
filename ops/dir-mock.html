@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة قيم الجافا</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F2F4F7;font-family:Tajawal,Arial,sans-serif;color:#0E1B33}
+.app{max-width:430px;margin:0 auto;background:#F2F4F7;min-height:100vh;padding-bottom:20px}
+.hero{background:linear-gradient(165deg,#0B1734 0%,#152F5B 55%,#1E4079 100%);
+  padding:12px 16px 18px;border-radius:0 0 26px 26px}
+.brandrow{display:flex;align-items:center}
+.brand{flex:1}
+.brand b{display:block;color:#fff;font-size:15px;font-weight:900}
+.brand span{display:block;color:rgba(255,255,255,.55);font-size:10px;font-weight:800;margin-top:1px}
+.bell{width:34px;height:34px;border-radius:17px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.bell svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9}
+.phead{display:flex;align-items:flex-end;margin-top:13px}
+.phead h1{margin:0;flex:1;color:#fff;font-size:17px;font-weight:900}
+.phead span{color:rgba(255,255,255,.6);font-size:10px;font-weight:800;padding-bottom:2px}
+.sbox{display:flex;align-items:center;margin-top:13px;background:#fff;border-radius:16px;padding:6px}
+.sbox svg{width:18px;height:18px;stroke:#1E3A6B;fill:none;stroke-width:2.2;margin:0 4px 0 9px;flex:0 0 18px}
+.sbox i{flex:1;font-size:12.5px;font-weight:800;color:#9AA7BD;font-style:normal;height:44px;display:flex;align-items:center}
+.go{background:#F5822A;color:#fff;font-size:11px;font-weight:900;border-radius:11px;padding:9px 12px}
+.chips{display:flex;gap:7px;margin-top:11px;overflow:hidden;align-items:center}
+.chips .q{color:rgba(255,255,255,.5);font-size:10px;font-weight:900}
+.fc{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:13px;padding:6px 11px;font-size:10px;font-weight:900;white-space:nowrap}
+.body{padding:0 16px}
+.sh{display:flex;align-items:center;margin:18px 0 11px}
+.sh .t{flex:1}
+.sh h2{margin:0;font-size:15px;font-weight:900;color:#0E1B33}
+.sh .line{width:22px;height:3px;border-radius:2px;background:#F5822A;margin-top:3px}
+.sh .c{font-size:10px;font-weight:900;color:#7A879E}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tl{background:#fff;border:1px solid rgba(245,130,42,.3);border-radius:16px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center}
+.tl .ic{width:34px;height:34px;border-radius:11px;background:#F5822A;display:flex;align-items:center;justify-content:center}
+.tl .ic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.7}
+.tl b{font-size:10px;font-weight:900;color:#0E1B33;height:25px;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:6px;line-height:1.2}
+.tl .cn{font-size:9px;font-weight:900;color:#F5822A;margin-top:2px}
+.tl.off{background:#FAFBFD;border-color:#E8ECF3}
+.tl.off .ic{background:#F2F4F9}
+.tl.off .ic svg{stroke:#8B97AD}
+.tl.off b{color:#6D788E}
+.tl.off .cn{color:#8B97AD}
+.en{display:flex;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:9px}
+.av{width:40px;height:40px;border-radius:13px;background:#F1F4FA;display:flex;align-items:center;justify-content:center;margin-left:10px;flex:0 0 40px}
+.av svg{width:19px;height:19px;stroke:#14224A;fill:none;stroke-width:1.7}
+.ei{flex:1;min-width:0}
+.ei b{display:block;font-size:12.5px;font-weight:900;color:#0E1B33}
+.ei .n2{font-size:10px;font-weight:800;color:#7A879E;margin-top:2px}
+.ei .n3{font-size:11.5px;font-weight:900;color:#0E1B33;margin-top:3px;direction:ltr;text-align:right}
+.cl{background:#F5822A;color:#fff;font-size:10.5px;font-weight:900;border-radius:12px;padding:9px 11px}
+.more{background:#fff;border:1px solid #E8ECF3;border-radius:14px;padding:9px;text-align:center;font-size:10.5px;font-weight:900;color:#0E1B33;margin-bottom:2px}
+.emg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.em{background:linear-gradient(150deg,#152F5B 0%,#0E1B3D 100%);border-radius:16px;padding:11px 8px 10px;display:flex;flex-direction:column;align-items:center}
+.em .ic{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.em .ic svg{width:15px;height:15px;stroke:#FFA45C;fill:none;stroke-width:1.9}
+.em b{color:#fff;font-size:15px;font-weight:900;margin-top:5px;direction:ltr}
+.em span{color:rgba(255,255,255,.62);font-size:9.5px;font-weight:900}
+.add{display:flex;align-items:center;background:#fff;border:1px solid #E8ECF3;border-radius:16px;padding:10px;margin-top:14px}
+.add .t{flex:1}
+.add .t b{display:block;font-size:12px;font-weight:900}
+.add .t span{display:block;font-size:9.5px;font-weight:800;color:#7A879E;margin-top:2px}
+.add .b{background:#F5822A;color:#fff;font-size:10.5px;font-weight:900;border-radius:12px;padding:9px 11px}
+</style></head><body><div class="app">
+<div class="hero">
+  <div class="brandrow"><div class="brand"><b>دليل سمسطا</b><span>سمسطا · بني سويف</span></div>
+    <div class="bell"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></div></div>
+  <div class="phead"><h1>الدليل</h1><span>3 رقم في 40 تخصص</span></div>
+  <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><i>دوّر باسم الدكتور أو الصنعة</i><span class="go">دوّر</span></div>
+  <div class="chips"><span class="q">بحث شائع:</span><span class="fc">أسنان</span><span class="fc">سباك</span><span class="fc">كهربائي</span><span class="fc">معمل</span></div>
+</div>
+<div class="body">
+  <div class="sh"><div class="t"><h2>دكاترة</h2><div class="line"></div></div><div class="c">لسه فاضي</div></div>
+  <div class="grid">
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 4c2-1 3 0 5 0s3-1 5 0c2 1 2 4 1 7-.6 2-.6 6-2 6s-1-3-2-3-1 3-2 3-1.4-4-2-6c-1-3-1-6 1-7z"/></svg></div><b>أسنان</b><span class="cn">لسه فاضي</span></div>
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/></svg></div><b>باطنة</b><span class="cn">لسه فاضي</span></div>
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div><b>أطفال</b><span class="cn">لسه فاضي</span></div>
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></div><b>عيون</b><span class="cn">لسه فاضي</span></div>
+  </div>
+  <div class="sh"><div class="t"><h2>صنايعية</h2><div class="line"></div></div><div class="c">رقمين</div></div>
+  <div class="grid">
+    <div class="tl"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h6a4 4 0 0 1 4 4v7"/></svg></div><b>سباك</b><span class="cn">رقم واحد</span></div>
+    <div class="tl"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><b>كهربائي</b><span class="cn">رقم واحد</span></div>
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3l7 7-3 3-7-7z"/></svg></div><b>نجار</b><span class="cn">لسه فاضي</span></div>
+    <div class="tl off"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="6" rx="2"/></svg></div><b>نقاش</b><span class="cn">لسه فاضي</span></div>
+  </div>
+  <div class="en" style="margin-top:11px"><div class="av"><svg viewBox="0 0 24 24"><path d="M4 9h6a4 4 0 0 1 4 4v7"/></svg></div>
+    <div class="ei"><b>محمود عبد الحميد</b><div class="n2">سباك · الميدان</div><div class="n3">0111 000 0001</div></div>
+    <div class="cl">اتصل</div></div>
+  <div class="more">كل أرقام صنايعية</div>
+  <div class="sh"><div class="t"><h2>طوارئ وأرقام مهمة</h2><div class="line"></div></div><div class="c">3 رقم</div></div>
+  <div class="emg">
+    <div class="em"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v7M12 15h.01"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg></div><b>123</b><span>الإسعاف</span></div>
+    <div class="em"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div><b>122</b><span>الشرطة</span></div>
+    <div class="em"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3s5 4.6 5 9a5 5 0 0 1-10 0c0-2 1-3.6 2-4.6"/></svg></div><b>180</b><span>المطافئ</span></div>
+  </div>
+  <div class="add"><div class="t"><b>الرقم مش موجود؟ ضيفه</b><span>ابعت الاسم والتخصص والرقم — هيتراجع وينزل الدليل</span></div><div class="b">ضيف رقم</div></div>
+</div></div></body></html>
