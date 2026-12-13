@@ -78,6 +78,8 @@ public class TrackScreen {
 
     private static Activity act;
     private static String code, phone;
+    private static String authTok = "";
+    private static String dev = "";
     private static Handler ui;
     private static Runnable poller;
     private static MapCard mapCard;
@@ -90,6 +92,13 @@ public class TrackScreen {
 
     public static void start(Activity a, String orderCode, String orderPhone) {
         act = a; code = orderCode; phone = orderPhone;
+        dev = deviceId(a);
+        if (phone == null || phone.trim().length() == 0) {
+            android.content.SharedPreferences sp =
+                    a.getSharedPreferences("dalil_last_order", Context.MODE_PRIVATE);
+            phone = sp.getString("buyer_phone", sp.getString("phone", ""));
+        }
+        if (phone == null) phone = "";
         if (ui == null) ui = new Handler(Looper.getMainLooper());
         initMapCard(a);
         refresh();
@@ -193,14 +202,43 @@ public class TrackScreen {
 
     // ===================== جلب البيانات =====================
 
+    /** معرّف الجهاز من نفس مكان DalilPush (بدون اعتماد على كلاس تاني). */
+    private static String deviceId(Activity a) {
+        try {
+            return a.getSharedPreferences("dl_rating", Context.MODE_PRIVATE)
+                    .getString("dalil_device_id", "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** توكن جلسة الحساب لو موجود (بريفلكشن عشان الملف يشتغل لوحده). */
+    private static String sessionToken(Activity a) {
+        try {
+            Class<?> c = Class.forName(a.getPackageName() + ".DalilAccount");
+            java.lang.reflect.Method m = c.getMethod("token", Context.class);
+            Object v = m.invoke(null, a);
+            return v == null ? "" : String.valueOf(v).trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     private static void refresh() {
         if (act == null) return;
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
+                    authTok = sessionToken(act);
+                    if (dev == null || dev.length() == 0) dev = deviceId(act);
                     JSONObject body = new JSONObject();
                     body.put("p_code", code == null ? "" : code);
-                    body.put("p_phone", phone == null ? "" : phone);
+                    if (phone != null && phone.trim().length() > 0) {
+                        body.put("p_phone", phone.trim());
+                    }
+                    if (dev != null && dev.length() > 0) {
+                        body.put("p_device", dev);
+                    }
                     String res = post(SB + "/rest/v1/rpc/api_order_track_full", body.toString());
                     final JSONObject d = new JSONObject(res);
                     lastData = d;
@@ -211,7 +249,14 @@ public class TrackScreen {
                     final String m = (e.getMessage() == null || e.getMessage().length() == 0)
                             ? "تعذر تحميل بيانات الطلب" : e.getMessage();
                     if (ui != null) ui.post(new Runnable() {
-                        @Override public void run() { setText("tvStrip", m); show("cardStrip", true); }
+                        @Override public void run() {
+                            if (lastData == null) {
+                                setText("tvStrip", m);
+                                show("cardStrip", true);
+                            } else {
+                                setText("tvMapUpd", "التحديث فشل — بنحاول تاني");
+                            }
+                        }
                     });
                 }
             }
@@ -225,7 +270,7 @@ public class TrackScreen {
         c.setReadTimeout(20000);
         c.setDoOutput(true);
         c.setRequestProperty("apikey", KEY);
-        c.setRequestProperty("Authorization", "Bearer " + KEY);
+        c.setRequestProperty("Authorization", "Bearer " + (authTok.length() > 0 ? authTok : KEY));
         c.setRequestProperty("Content-Type", "application/json");
         OutputStream os = c.getOutputStream();
         os.write(json.getBytes("UTF-8"));
@@ -317,11 +362,17 @@ public class TrackScreen {
         boolean hasDrv = hasMap && drv != null;
         show("cardDriver", hasDrv);
         if (hasDrv) {
-            setText("tvDrvAvatar", firstChar(drv.optString("name", "؟")));
-            setText("tvDrvName", drv.optString("name", ""));
-            String plate = drv.optString("vehicle_no", "");
-            setText("tvDrvPlate", plate.length() > 0 ? ("رقم العربية " + plate)
-                    : ("مندوب التوصيل · " + drv.optString("phone", "")));
+            String dvName = dash(drv.optString("name", ""));
+            String dvPhone = dash(drv.optString("phone", ""));
+            String dvOffice = dash(drv.optString("office_name", ""));
+            String dvVeh = dash(drv.optString("vehicle_no", ""));
+            setText("tvDrvAvatar", "—".equals(dvName) ? "؟" : dvName.substring(0, 1));
+            setText("tvDrvName", dvName);
+            StringBuilder line = new StringBuilder();
+            line.append("—".equals(dvOffice) ? "مندوب توصيل" : ("مندوب " + dvOffice));
+            if (!"—".equals(dvPhone)) line.append(" · ").append(dvPhone);
+            if (!"—".equals(dvVeh)) line.append(" · عربية ").append(dvVeh);
+            setText("tvDrvPlate", line.toString());
         }
 
         // ملخص الطلب
@@ -356,6 +407,7 @@ public class TrackScreen {
         LinearLayout box = find(a, "boxPbar");
         if (box == null) return;
         box.removeAllViews();
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         for (int i = 0; i < 6; i++) {
             View v = new View(a);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(a, 7), 1f);
@@ -366,6 +418,7 @@ public class TrackScreen {
         }
         LinearLayout lbl = find(a, "boxLabels");
         if (lbl != null && lbl.getChildCount() == 0) {
+            lbl.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             String[] names = {"اتأكد", "قبله", "اتحضر", "استلم", "في الطريق", "اتسلّم"};
             for (String n : names) {
                 TextView t = new TextView(a);
@@ -443,11 +496,15 @@ public class TrackScreen {
 
     private static void buildDigits(Activity a, String codeTxt) {
         LinearLayout box = find(a, "boxDigits");
-        if (box == null) return;
+        if (box == null || a == null) return;
         box.removeAllViews();
-        for (int i = 0; i < codeTxt.length(); i++) {
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        String digits = asciiDigits(codeTxt);
+        for (int i = 0; i < digits.length(); i++) {
             TextView t = new TextView(a);
-            t.setText(String.valueOf(codeTxt.charAt(i)));
+            t.setText(String.valueOf(digits.charAt(i)));
+            t.setTextDirection(View.TEXT_DIRECTION_LTR);
+            t.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             t.setTextSize(20f);
             t.setTypeface(Typeface.DEFAULT_BOLD);
             t.setTextColor(NAVY);
@@ -593,6 +650,30 @@ public class TrackScreen {
         int m = Math.round(sec / 60f);
         if (m < 60) return "آخر تحديث قبل " + m + " د";
         return "آخر تحديث قبل " + Math.round(m / 60f) + " س";
+    }
+
+    private static String asciiDigits(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                b.append(ch);
+            } else if (ch >= 0x0660 && ch <= 0x0669) {
+                b.append((char) ('0' + (ch - 0x0660)));
+            } else if (ch >= 0x06F0 && ch <= 0x06F9) {
+                b.append((char) ('0' + (ch - 0x06F0)));
+            }
+        }
+        if (b.length() == 0) return s.trim();
+        return b.toString();
+    }
+
+    private static String dash(String s) {
+        if (s == null) return "—";
+        String v = s.trim();
+        if (v.length() == 0 || "null".equalsIgnoreCase(v)) return "—";
+        return v;
     }
 
     private static String firstChar(String s) { return (s == null || s.length() == 0) ? "؟" : s.substring(0, 1); }
