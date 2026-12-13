@@ -2248,6 +2248,9 @@
            esc(c.name)+(c.is_active?'':' — قريباً')+'</option>';
       });
       sel.innerHTML=h||'<option>—</option>';
+      if(cityState.cur){ sel.value=String(cityState.cur); }
+      if(sel.selectedIndex<0){ sel.selectedIndex=0; cityState.cur=sel.value||null;
+        try{ localStorage.setItem('smasta_city', cityState.cur||''); }catch(e){} }
     }).catch(function(){});
   }
 
@@ -2397,29 +2400,11 @@
     });
   }
 
-  /* ---------- المراكز wiring ---------- */
   if($('citySel')){
-    $('citySel').addEventListener('change',function(){
-      cityPick(this.value);
-    });
+    $('citySel').addEventListener('change',function(){ cityPick(this.value); });
   }
-  if($('vCities')){
-    $('vCities').addEventListener('click',function(ev){
-      if(ev.target.closest('#cityAdd')){ cityModal(null); return; }
-      var e1=ev.target.closest('[data-cityedit]');
-      if(e1){ cityModal(cityById(e1.getAttribute('data-cityedit'))); return; }
-      var e2=ev.target.closest('[data-citydefault]');
-      if(e2){
-        var c=cityById(e2.getAttribute('data-citydefault'));
-        if(!c) return;
-        rpc('api_admin_city_save',{p_token:state.token,p_id:c.id,p_name:c.name,p_slug:c.slug,
-          p_governorate:c.governorate,p_is_default:true,p_is_active:c.is_active,p_sort:c.sort_order})
-          .then(function(){ toast('بقى المركز الافتراضي'); cityLoad(); cityBar(); })
-          .catch(function(e){ toast(e.message||'مش قادر'); });
-        return;
-      }
-    });
-  }
+
+  /* wiring المراكز بقى جوه part_cities.js */
 
   /* ---------- الدليل (دفتر الأرقام) ---------- */
   var dirState={tree:[],rows:[],subs:[],subFilter:'pending',q:'',spec:null,group:null,edit:null,kind:null};
