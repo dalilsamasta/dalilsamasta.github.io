@@ -2267,6 +2267,9 @@
         h+='<div class="row" style="margin-top:10px;gap:6px">'+
            '<button class="btn primary sm" data-dsubok="'+esc(s.id)+'">موافقة ونزول الدليل</button>'+
            '<button class="btn soft sm" data-dsubno="'+esc(s.id)+'">رفض</button></div>';
+      } else if(s.status==='approved'){
+        h+='<div class="row" style="margin-top:10px;gap:6px">'+
+           '<button class="btn soft sm" data-dsubundo="'+esc(s.id)+'">تراجع</button></div>';
       } else if(s.status==='rejected' && s.reject_reason){
         h+='<div class="kv"><span>سبب الرفض</span><b>'+esc(s.reject_reason)+'</b></div>';
       }
@@ -2290,6 +2293,22 @@
       if(n>0){ el.textContent=n; el.classList.remove('hide'); } else { el.classList.add('hide'); }
     }).catch(function(){});
   }
+  function dirSubUndo(id){
+    dirModal('<h3>تراجع عن الموافقة</h3>'+
+      '<p class="sub">الطلب هيرجع «اترفض» والرقم هيتشال من الدليل. السبب اختياري — لو سِبته فاضي هيتسجل «تم التراجع».</p>'+
+      '<label for="dmReason">السبب (اختياري)</label><input id="dmReason" placeholder="مثال: الرقم مش صح / مكرر">'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="dmSave">تراجع</button></div>');
+    $('dmSave').addEventListener('click',function(){
+      var btn=$('dmSave'); btn.disabled=true; $('dmErr').textContent='';
+      var reason=($('dmReason').value||'').trim();
+      rpc('api_admin_dir_sub_undo',{p_token:state.token,p_id:id,p_reason:reason||null}).then(function(r){
+        dirClose(); toast('اتعمل التراجع — الرقم اتشال من الدليل'); dirSubs();
+      }).catch(function(e){ btn.disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
   function dirSubReject(id){
     dirModal('<h3>رفض الطلب</h3><p class="sub">اكتب سبب الرفض — بيتسجل مع الطلب.</p>'+
       '<label for="dmReason">السبب</label><input id="dmReason" placeholder="مثال: الرقم مش صح / مكرر">'+
@@ -2515,6 +2534,8 @@
       if(f){ dirState.subFilter=f.getAttribute('data-dsub'); dirSubs(); return; }
       var ok=ev.target.closest('[data-dsubok]');
       if(ok){ dirSubApprove(ok.getAttribute('data-dsubok')); return; }
+      var un=ev.target.closest('[data-dsubundo]');
+      if(un){ dirSubUndo(un.getAttribute('data-dsubundo')); return; }
       var no=ev.target.closest('[data-dsubno]');
       if(no){ dirSubReject(no.getAttribute('data-dsubno')); return; }
     });
