@@ -223,6 +223,13 @@
   .dtbl .pill,.dtbl .st{white-space:nowrap}
   .dtbl td{overflow-wrap:anywhere}
 
+  @media (max-width:760px){
+    .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .tblwrap table.dtbl{min-width:760px}
+    .tblwrap .dtbl th:first-child,.tblwrap .dtbl td:first-child{position:sticky;inset-inline-start:0;z-index:2;background:#fff}
+    .tblwrap .dtbl th:first-child{background:#FAFCFF}
+  }
+
 </style>
 </head>
 <body>

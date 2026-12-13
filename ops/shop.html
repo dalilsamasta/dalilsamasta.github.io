@@ -543,8 +543,8 @@
     }).catch(fail);
   });
 
-  function kpi(cls,title,val,sub,path){
-    return '<div class="kpi ic '+cls+'"><div class="ic"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></div>'+
+  function kpi(cls,title,val,sub,path,go){
+    return '<div class="kpi ic '+cls+'"'+(go?(' data-go="'+go+'" style="cursor:pointer"'):'')+'><div class="ic"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></div>'+
       '<div><div class="t">'+esc(title)+'</div><div class="v">'+val+'</div><div class="s">'+esc(sub)+'</div></div></div>';
   }
 
@@ -564,16 +564,16 @@
            '<small>افتحها واقبل أو ارفض</small></div><button class="btn or sm go" id="ovNewGo">افتح</button></div>';
       }
       h+='<div class="kpis" style="margin-top:12px">'+
-        kpi('o','طلبات النهاردة',num(d.today_orders),num(d.today_new)+' جديد','M4 6h16v13H4zM4 10h16')+
-        kpi('','شغال عليها',num(d.today_active),'قيد التنفيذ/في الطريق','M3 12h13l-3-3M16 12l-3 3')+
-        kpi('g','اتسلّمت النهاردة',num(d.today_done),'مبيعات '+egp(d.today_sales),'M5 13l4 4L19 7')+
-        kpi('r','مرفوضة',num(d.today_rejected),'النهاردة','M6 6l12 12M18 6L6 18')+
+        kpi('o','طلبات النهاردة',num(d.today_orders),num(d.today_new)+' جديد','M4 6h16v13H4zM4 10h16',"today")+
+        kpi('','شغال عليها',num(d.today_active),'قيد التنفيذ/في الطريق','M3 12h13l-3-3M16 12l-3 3',"active")+
+        kpi('g','اتسلّمت النهاردة',num(d.today_done),'مبيعات '+egp(d.today_sales),'M5 13l4 4L19 7',"done_today")+
+        kpi('r','مرفوضة',num(d.today_rejected),'النهاردة','M6 6l12 12M18 6L6 18',"rejected_today")+
         '</div>';
       h+='<div class="kpis" style="margin-top:12px">'+
-        kpi('g','مبيعات الشهر',egp(d.month_sales),num(d.today_done)+' أوردر النهاردة','M3 7h18v11H3zM3 11h18')+
-        kpi('o','عمولة المنصة',num(d.commission_pct)+'%',egp(d.month_commission)+' الشهر ده','M12 3v18M7 7h7a3 3 0 1 1 0 6H7')+
-        kpi('','الصافي المستحق',egp(d.due),'اتحصّل '+egp(d.payouts_total),'M12 8v8M8 12h8')+
-        kpi('','المنتجات',num(d.products_active)+'/'+num(d.products_total),'متاحة من إجمالي','M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z')+
+        kpi('g','مبيعات الشهر',egp(d.month_sales),num(d.month_orders)+' أوردر اتسلّم الشهر ده','M3 7h18v11H3zM3 11h18',"money")+
+        kpi('o','عمولة المنصة',num(d.commission_pct)+'%',egp(d.month_commission)+' الشهر ده','M12 3v18M7 7h7a3 3 0 1 1 0 6H7',"money")+
+        kpi('','الصافي المستحق',egp(d.due),'اتحصّل '+egp(d.payouts_total),'M12 8v8M8 12h8',"money")+
+        kpi('','المنتجات',num(d.products_active)+'/'+num(d.products_total),'متاحة من إجمالي','M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z',"products")+
         '</div>';
       h+='<div class="grid2">'+
         '<div class="panel"><div class="ph"><h3>حالة المحل</h3><span class="tot" id="ovHours"></span></div><div class="pb" id="ovHoursBody"></div></div>'+
@@ -585,6 +585,19 @@
         '</div></div></div>';
       h+='<div class="panel"><div class="ph"><h3>آخر الطلبات</h3><span class="tot" id="ovOrdTot"></span></div><div class="tblwrap" id="ovOrdList"></div></div>';
       v.innerHTML=h;
+      [].forEach.call(v.querySelectorAll('[data-go]'),function(card){
+        card.addEventListener('click',function(){
+          var g=card.getAttribute('data-go');
+          if(g==='products'){ applyTab('products',false); return; }
+          if(g==='money'){ applyTab('money',false); return; }
+          state.ord.from=''; state.ord.to=''; state.ord.q=''; state.ord.page=1;
+          if(g==='today'){ state.ord.status='all'; state.ord.from=today(); }
+          else if(g==='active'){ state.ord.status='on_way'; }
+          else if(g==='done_today'){ state.ord.status='done'; state.ord.from=today(); }
+          else if(g==='rejected_today'){ state.ord.status='rejected'; state.ord.from=today(); }
+          applyTab('orders',false);
+        });
+      });
       $('ovRefresh').addEventListener('click',renderOv);
       $('ovOrders').addEventListener('click',function(){ applyTab('orders',false); });
       if($('ovNewGo')) $('ovNewGo').addEventListener('click',function(){ state.ord.status='new'; state.ord.page=1; applyTab('orders',false); });
