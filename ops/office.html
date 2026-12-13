@@ -384,6 +384,12 @@
   </div>
 </div>
 
+<div class="modal" id="driverZonesModal"><div class="mbox">
+  <div class="mhead"><h3 id="dzTitle">مناطق المندوب</h3><button class="x" data-close="driverZonesModal"><svg viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg></button></div>
+  <div class="mbody"><div id="dzList"><div class="skel"></div></div><div class="err" id="dzErr"></div></div>
+  <div class="mfoot"><button class="btn soft" data-close="driverZonesModal">إلغاء</button><button class="btn or" id="dzSave">حفظ</button></div>
+</div></div>
+
 <div class="toast" id="toast"><div id="toastMsg"></div></div>
 
 <script>
@@ -484,7 +490,7 @@
   /* ---------- tabs + hash ---------- */
   function tabFromHash(){ var h=(location.hash||'').replace(/^#/,'').split('?')[0]; return HASH_TAB[h]||null; }
   function closeDrawer(){ $('side').classList.remove('open'); $('scrim').classList.remove('on'); }
-  function openModalId(){ var ids=['orderModal','driverModal','settleModal'];
+  function openModalId(){ var ids=['orderModal','driverModal','settleModal','driverZonesModal'];
     for(var i=0;i<ids.length;i++){ var el=$(ids[i]); if(el&&el.classList.contains('on')) return ids[i]; } return null; }
   function applyTab(t,noHist){
     if(!TAB_HASH[t]) return;
@@ -927,7 +933,8 @@
             '<td style="white-space:nowrap">'+
               '<button class="btn soft sm" data-mny="'+esc(d.id)+'">كشف</button> '+
               '<button class="btn soft sm" data-edt="'+esc(d.id)+'">تعديل</button> '+
-              '<button class="btn soft sm" data-dty="'+esc(d.id)+'">'+(d.duty==='closed'?'فتح':'قفل')+'</button>'+
+              '<button class="btn soft sm" data-dty="'+esc(d.id)+'">'+(d.duty==='closed'?'فتح':'قفل')+'</button> '+
+              '<button class="btn soft sm" data-dzn="'+esc(d.id)+'">مناطق</button>'+
             '</td></tr>';
         }).join('')+'</tbody></table>';
       [].forEach.call(L.querySelectorAll('[data-edt]'),function(b){
@@ -941,6 +948,9 @@
           rpc('api_office_duty_set',{p_token:state.token,p_driver_id:id,p_duty:next})
             .then(function(){ toast(next==='closed'?'قفلت المندوب':'فتحت المندوب'); renderDrivers(); }).catch(fail);
         });
+      });
+      [].forEach.call(L.querySelectorAll('[data-dzn]'),function(b){
+        b.addEventListener('click',function(){ openDriverZones(b.getAttribute('data-dzn')); });
       });
       [].forEach.call(L.querySelectorAll('[data-mny]'),function(b){
         b.addEventListener('click',function(){ state.money.driver=b.getAttribute('data-mny'); applyTab('money',false); });
@@ -1087,6 +1097,34 @@
       });
     }).catch(function(e){ L.innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب المناطق')+'</div>'; });
   }
+
+  /* ---------- driver zones ---------- */
+  var dzDriver=null;
+  function openDriverZones(id){
+    dzDriver=id;
+    var d=(state.drv||[]).filter(function(x){ return x.id===id; })[0]||{};
+    $('dzTitle').textContent='مناطق '+((d.name)||'المندوب');
+    $('dzErr').textContent='';
+    $('dzList').innerHTML='<div class="skel"></div>';
+    $('driverZonesModal').classList.add('on');
+    rpc('api_office_driver_zones',{p_token:state.token,p_driver:id}).then(function(r){
+      var zs=(r&&r.zones)||[];
+      if(!zs.length){ $('dzList').innerHTML='<div class="empty">مفيش مناطق متسجلة</div>'; return; }
+      $('dzList').innerHTML=zs.map(function(z){
+        return '<label style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #EDF1F9;font-size:13.5px">'+
+          '<input type="checkbox" class="dzChk" value="'+esc(z.zone_id)+'" '+(z.checked?'checked':'')+'>'+
+          '<b>'+esc(z.name)+'</b><span style="margin-inline-start:auto;color:#61708C">'+egp(z.fee)+'</span></label>';
+      }).join('');
+    }).catch(function(e){ $('dzList').innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب المناطق')+'</div>'; });
+  }
+  if($('dzSave')) $('dzSave').addEventListener('click',function(){
+    var ids=[]; [].forEach.call(document.querySelectorAll('.dzChk'),function(c){ if(c.checked) ids.push(c.value); });
+    var b=$('dzSave'); b.disabled=true;
+    rpc('api_office_driver_zones_save',{p_token:state.token,p_driver:dzDriver,p_zone_ids:ids})
+      .then(function(r){ toast('اتحفظت مناطق المندوب ('+num(r.count)+')'); $('driverZonesModal').classList.remove('on'); })
+      .catch(function(e){ $('dzErr').textContent=(e&&e.message)||'مش قادر أحفظ'; })
+      .then(function(){ b.disabled=false; });
+  });
 
   /* ---------- office profile ---------- */
   function renderOfficeProfile(){
