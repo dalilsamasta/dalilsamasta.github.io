@@ -2206,6 +2206,14 @@
   /* ---------- الدليل (دفتر الأرقام) ---------- */
   var dirState={tree:[],rows:[],subs:[],subFilter:'pending',q:'',spec:null,group:null,edit:null,kind:null};
 
+  function dirDay(ts){
+    if(!ts) return '—';
+    try{
+      var d=new Date(ts);
+      var p=function(n){ return (n<10?'0':'')+n; };
+      return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }catch(e){ return '—'; }
+  }
   function dirClose(){
     var m=document.getElementById('dirModal');
     if(m && m.parentNode) m.parentNode.removeChild(m);
@@ -2252,7 +2260,7 @@
          (s.area?'<div class="kv"><span>المنطقة</span><b>'+esc(s.area)+'</b></div>':'')+
          (s.whatsapp?'<div class="kv"><span>واتساب</span><b style="direction:ltr">'+esc(s.whatsapp)+'</b></div>':'')+
          (s.note?'<div class="kv"><span>ملاحظة</span><b>'+esc(s.note)+'</b></div>':'')+
-         '<div class="kv"><span>وصل</span><b>'+esc(fmtDay(s.created_at))+'</b></div>';
+         '<div class="kv"><span>وصل</span><b>'+esc(dirDay(s.created_at))+'</b></div>';
       if(s.status==='pending'){
         h+='<div class="row" style="margin-top:10px;gap:6px">'+
            '<button class="btn primary sm" data-dsubok="'+esc(s.id)+'">موافقة ونزول الدليل</button>'+
