@@ -91,7 +91,8 @@
   .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .btn.or{background:linear-gradient(150deg,var(--orange),#DE6C15);color:#fff;box-shadow:0 10px 22px rgba(245,130,42,.3)}
 
-  .statebar{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto}
+  .statebar{display:flex;gap:6px;padding:0 0 10px;overflow-x:auto;position:relative;z-index:3}
+  .statebar button{box-shadow:0 4px 12px rgba(14,26,51,.08)}
   .statebar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12px;
     font-weight:800;color:#4A5A78;white-space:nowrap;cursor:pointer}
   .statebar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -114,13 +115,12 @@
     </div>
   </div>
 
-  <div class="statebar" id="statebar">
-    <button data-state="way" class="on">في الطريق</button>
-    <button data-state="done">اتسلّم</button>
-    <button data-state="locked">الكود مقفول</button>
-  </div>
-
   <div class="wrap">
+    <div class="statebar" id="statebar">
+      <button data-state="way" class="on">في الطريق</button>
+      <button data-state="done">اتسلّم</button>
+      <button data-state="locked">الكود مقفول</button>
+    </div>
     <div class="card">
       <div class="ohead">
         <span class="ocode" id="ocode">S-1212-4098</span>
@@ -175,7 +175,7 @@
 <script>
 (function(){
   var states={
-    way:{chip:'في الطريق',chipClass:'way',step:2,code:true,hint:'ادّي الكود للمندوب وقت التسليم',hintClass:'',eta:'التوصيل خلال 20 دقيقة'},
+    way:{chip:'في الطريق',chipClass:'way',step:3,code:true,hint:'ادّي الكود للمندوب وقت التسليم',hintClass:'',eta:'التوصيل خلال 20 دقيقة'},
     done:{chip:'اتسلّم',chipClass:'done',step:4,code:false,hint:'الأوردر اتسلّم — الكود مش متاح خلاص',hintClass:'off',eta:'تم التسليم بنجاح'},
     locked:{chip:'الكود مقفول',chipClass:'warn',step:3,code:false,hint:'الكود مقفول بعد 3 محاولات — المكتب بيتواصل معاك',hintClass:'off',eta:'المكتب بيتابع معاك'}
   };
