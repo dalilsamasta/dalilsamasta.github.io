@@ -788,7 +788,7 @@
         '<th>الكود</th><th>العميل</th><th class="hide-sm">المحل</th><th>الإجمالي</th><th>الدفع</th>'+
         '<th>المندوب</th><th>الحالة</th><th class="hide-sm">الوقت</th><th></th></tr></thead><tbody>'+
         rows.map(function(o){
-          return '<tr><td class="mono">'+esc(o.code)+(o.assigned_manual?' <span class="pill warn">من المكتب</span>':'')+'</td>'+
+          return '<tr data-oid="'+esc(o.id)+'" style="cursor:pointer"><td class="mono">'+esc(o.code)+(o.assigned_manual?' <span class="pill warn">من المكتب</span>':'')+'</td>'+
             '<td>'+esc(o.customer_name||'—')+'<div class="hide-sm" style="color:#8A98B3;font-size:11.5px">'+esc(o.customer_phone||'')+'</div></td>'+
             '<td class="hide-sm">'+esc(o.business_name||'—')+'</td>'+
             '<td class="num">'+egp(o.total)+'</td><td>'+payChip(o.payment_method)+'</td>'+
@@ -908,6 +908,7 @@
       [].forEach.call($('omFoot').querySelectorAll('[data-set]'),function(b){
         b.addEventListener('click',function(){
           var st=b.getAttribute('data-set');
+          if(st==='cancelled' && !confirm('تلغي الأوردر؟ العميل هيتلغى طلبه.')) return;
           b.disabled=true;
           rpc('api_order_move',{p_actor:'office',p_target:st,p_order_id:id,p_token:state.token}).then(function(){
             toast('اتحدّث لـ '+(ST7[st]||st)); $('orderModal').classList.remove('on');

@@ -799,7 +799,9 @@
       if(pb) pb.addEventListener('click',function(){ printInvoice(o,items); });
       [].forEach.call($('omFoot').querySelectorAll('[data-set]'),function(b){
         b.addEventListener('click',function(){
-          var st=b.getAttribute('data-set'); b.disabled=true;
+          var st=b.getAttribute('data-set');
+          if(st==='rejected' && !confirm('ترفض الأوردر؟')) return;
+          b.disabled=true;
           var pmEl=$('omPrep'); var pm=pmEl?Number(pmEl.value||0):null;
           rpc('api_order_move',{p_actor:'shop',p_target:st,p_order_id:id,p_token:state.token,p_prep_minutes:(pm||null)}).then(function(){
             toast('اتحدّث لـ '+(ST7[st]||st)); $('orderModal').classList.remove('on');
