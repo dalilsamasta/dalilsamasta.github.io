@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14224A">
+<title>بروفايل المحل — نسخة A (معاينة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14224A; --navy2:#0E1A3C; --orange:#F5822A; --orange2:#FFA45C;
+    --bg:#F2F5FB; --card:#fff; --ink:#101A32; --muted:#6C7A94; --muted2:#8C99B2;
+    --line:#E5EAF3; --green:#22C55E; --green2:#1BAE50; --red:#E5484D;
+    --sh:0 8px 22px rgba(20,34,74,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);overflow-x:hidden}
+  body{font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:26px}
+  @media(min-width:560px){
+    body{background:#E7EBF3}
+    .wrap{border-radius:26px;box-shadow:0 18px 50px rgba(20,34,74,.12);margin:18px auto;overflow:hidden;min-height:auto}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;height:196px;overflow:hidden}
+  .hero-img{position:absolute;inset:0;background-size:cover;background-position:center}
+  .hero-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,38,.15) 0%,rgba(10,18,38,.55) 45%,rgba(10,18,38,.92) 100%)}
+  .hero-body{position:absolute;inset-inline:16px;bottom:16px;display:flex;align-items:flex-end;gap:12px}
+  .logo{width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.28);flex:0 0 74px;background:#fff}
+  .hero-txt{min-width:0;flex:1;padding-bottom:2px}
+  .hero-txt h1{margin:0;color:#fff;font-size:21px;font-weight:900;letter-spacing:-.2px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .hmeta{display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:wrap}
+  .chip-cat{background:rgba(245,130,42,.95);color:#fff;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .hmeta .m{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,.92);font-size:12px;font-weight:700}
+  .hmeta .m svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hmeta .m .star{fill:#FFC24B;stroke:#FFC24B}
+
+  /* ---------- body ---------- */
+  .sheet{padding:14px}
+  .desc{margin:0 0 13px;font-size:13.5px;line-height:1.85;color:#33415C;font-weight:500}
+
+  .info{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;font-size:12.5px;font-weight:600;color:#3B4A66;box-shadow:0 2px 8px rgba(20,34,74,.04)}
+  .chip svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#8A98B3;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .chip.open{background:#E9F9F0;border-color:#BFEAD6;color:#0F8B52;font-weight:800}
+  .chip.open .gdot{width:8px;height:8px;border-radius:50%;background:#1FA463;flex:0 0 8px;box-shadow:0 0 0 3px rgba(31,164,99,.16)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:15px;
+    font-family:inherit;font-size:15.5px;font-weight:800;height:54px;text-decoration:none;cursor:pointer}
+  .btn svg{width:21px;height:21px;fill:currentColor}
+  .btn.wa{background:var(--green);color:#fff;box-shadow:0 10px 22px rgba(34,197,94,.26)}
+  .btn.wa:active{background:var(--green2)}
+
+  .socials{display:flex;gap:9px;margin-top:10px}
+  .sbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:13px;background:#fff;
+    border:1px solid var(--line);color:var(--navy);font-family:inherit;font-size:12.5px;font-weight:800;text-decoration:none;
+    box-shadow:0 2px 8px rgba(20,34,74,.04)}
+  .sbtn svg{width:17px;height:17px;fill:currentColor}
+
+  .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:15px;margin-top:14px}
+
+  .rate{display:flex;align-items:center;gap:14px}
+  .rate .big{font-size:34px;font-weight:900;color:var(--navy);line-height:1}
+  .rate .stars{display:flex;gap:2px;margin-bottom:5px}
+  .rate .stars svg{width:15px;height:15px;fill:#FFC24B;stroke:none}
+  .rate .stars svg.off{fill:#E3E9F3}
+  .rate .cnt{font-size:12px;color:var(--muted2);font-weight:600}
+  .rate .ttl{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px}
+
+  .sec{display:flex;align-items:baseline;gap:8px;margin:20px 2px 10px}
+  .sec h2{margin:0;font-size:17px;font-weight:900;color:var(--navy)}
+  .sec span{font-size:11.5px;color:var(--muted2);font-weight:700}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .p{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+  .p .ph{position:relative;height:104px;background:#E9EEF7}
+  .p .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .p .ph .sold{position:absolute;inset:0;background:rgba(16,26,50,.55);color:#fff;display:flex;align-items:center;
+    justify-content:center;font-size:12.5px;font-weight:800}
+  .p .pb{padding:9px 10px 11px}
+  .p .pn{font-size:13px;font-weight:800;color:var(--navy);line-height:1.35}
+  .p .pd{font-size:10.5px;color:var(--muted2);font-weight:500;margin-top:3px;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .p .pf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .p .pp{font-size:13.5px;font-weight:900;color:var(--orange);white-space:nowrap}
+  .p .add{width:28px;height:28px;border-radius:9px;background:var(--navy);color:#fff;border:0;display:flex;
+    align-items:center;justify-content:center;font-size:17px;font-weight:800;cursor:pointer;flex:0 0 28px}
+  .p .add[disabled]{background:#C9D2E2}
+
+  .foot{max-width:430px;margin:12px auto 0;padding:0 16px;font-size:11px;line-height:1.8;color:#93A0B6;text-align:center}
+  .demopill{position:fixed;top:10px;left:10px;background:#14224A;color:#fff;font-size:11px;font-weight:800;
+    padding:6px 11px;border-radius:999px;z-index:9;box-shadow:0 6px 16px rgba(20,34,74,.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-img" id="cover"></div>
+    <div class="hero-veil"></div>
+    <div class="hero-body">
+      <img class="logo" id="logo" alt="">
+      <div class="hero-txt">
+        <h1 id="name"></h1>
+        <div class="hmeta" id="hmeta"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <p class="desc" id="desc"></p>
+    <div class="info" id="info"></div>
+    <div id="actions"></div>
+    <div class="card rate" id="ratecard" style="display:none">
+      <div>
+        <div class="big" id="rbig"></div>
+        <div class="cnt" id="rcnt"></div>
+      </div>
+      <div>
+        <div class="ttl">تقييم العملاء</div>
+        <div class="stars" id="rstars"></div>
+        <div class="cnt" id="rnote"></div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>المنيو</h2><span id="pcount"></span></div>
+    <div class="grid" id="products"></div>
+  </div>
+</div>
+<div class="foot" id="foot"></div>
+
+<script>
+var SHOP = {
+  name: "دار القمر",
+  category: "كافيهات",
+  area: "سمسطا",
+  desc: "كافيه ومطعم في قلب سمسطا — شاورما وبرجر وبيتزا ومشروبات، وجلسات عائلية هادية.",
+  logo: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/business-images/shops/14c59686-1776-4132-8bc0-cb49c30cddef.webp",
+  cover: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/business-images/shops/14c59686-1776-4132-8bc0-cb49c30cddef.webp",
+  phone: "01200000000",
+  whatsapp: "01000000000",
+  address: "شارع الجمهورية، سمسطا — بجوار مسجد النور",
+  hours: "من 10 ص إلى 10م",
+  isOpen: true,
+  rating: 5.0,
+  ratingCount: 1,
+  views: 0,
+  facebook: null,
+  instagram: null,
+  tiktok: null,
+  lat: null,
+  lon: null,
+  products: [
+    { name: "شاورما فراخ", price: 65, desc: "شاورما فراخ مع بطاطس وصوص الثوم", sold: false,
+      img: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/products/dar-al-qamar/shawarma-chicken.jpg" },
+    { name: "برجر لحم", price: 85, desc: "برجر لحم بلدي مع جبنة شيدر", sold: false,
+      img: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/products/dar-al-qamar/beef-burger.jpg" },
+    { name: "بيتزا مارغريتا", price: 90, desc: "بيتزا وسط مارغريتا بالجبنة", sold: false,
+      img: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/products/dar-al-qamar/margherita-pizza.jpg" },
+    { name: "كابتشينو", price: 35, desc: "كابتشينو وسط", sold: false,
+      img: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/products/dar-al-qamar/cappuccino.jpg" },
+    { name: "عصير مانجو", price: 30, desc: "عصير مانجو طازج", sold: false,
+      img: "https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/products/dar-al-qamar/mango-juice.jpg" }
+  ]
+};
+
+/* ?demo=1 يملأ الحقول الفاضية عشان تشوف الأزرار الشرطية شكلها */
+var DEMO = location.search.indexOf("demo=1") > -1;
+if (DEMO) {
+  SHOP.facebook = "https://facebook.com/";
+  SHOP.instagram = "https://instagram.com/";
+  SHOP.tiktok = "https://tiktok.com/";
+  SHOP.lat = 28.9667; SHOP.lon = 30.7833;
+  SHOP.views = 1240;
+}
+
+function $(id) { return document.getElementById(id); }
+function waNumber(n) { n = String(n || "").replace(/\D/g, ""); if (n.indexOf("0") === 0) n = "20" + n.slice(1); return n; }
+function money(v) { return v + " ج.م"; }
+
+var I = {
+  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  star: '<svg class="star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.94 1.35-.54.05-1.05.24-3.53-.73-2.98-1.18-4.87-4.24-5.02-4.44-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.71.81 2 .96.29.15.49.22.56.35.07.13.07.75-.17 1.43z"/></svg>',
+  fb: '<svg viewBox="0 0 24 24"><path d="M13.5 21v-7.2h2.5l.4-2.9h-2.9V9.1c0-.8.2-1.4 1.4-1.4h1.5V5.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8v2.9h2.5V21h3z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7A3 3 0 1 1 15 12a3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM12 4.2c2.1 0 2.4 0 3.2.1.8 0 1.3.2 1.6.3.4.2.7.4 1 .7s.5.6.7 1c.1.3.3.8.3 1.6.1.8.1 1.1.1 3.2s0 2.4-.1 3.2c0 .8-.2 1.3-.3 1.6-.2.4-.4.7-.7 1s-.6.5-1 .7c-.3.1-.8.3-1.6.3-.8.1-1.1.1-3.2.1s-2.4 0-3.2-.1c-.8 0-1.3-.2-1.6-.3-.4-.2-.7-.4-1-.7s-.5-.6-.7-1c-.1-.3-.3-.8-.3-1.6-.1-.8-.1-1.1-.1-3.2s0-2.4.1-3.2c0-.8.2-1.3.3-1.6.2-.4.4-.7.7-1s.6-.5 1-.7c.3-.1.8-.3 1.6-.3.8-.1 1.1-.1 3.2-.1z"/></svg>',
+  tt: '<svg viewBox="0 0 24 24"><path d="M16.6 5.8a4.8 4.8 0 0 1-1.1-2.8h-3v12.1a2.4 2.4 0 1 1-1.7-2.3V9.7a5.4 5.4 0 1 0 4.7 5.4V9.3a7.5 7.5 0 0 0 4 1.2V7.6a4.5 4.5 0 0 1-2.9-1.8z"/></svg>',
+  nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 17-7-4.5-7 4.5 7-17z"/></svg>'
+};
+
+/* header */
+$("cover").style.backgroundImage = "url('" + SHOP.cover + "')";
+$("logo").src = SHOP.logo;
+$("name").textContent = SHOP.name;
+
+var hmeta = [];
+if (SHOP.category) hmeta.push('<span class="chip-cat">' + SHOP.category + '</span>');
+if (SHOP.views > 0) hmeta.push('<span class="m">' + I.eye + SHOP.views + ' مشاهدة</span>');
+if (SHOP.rating > 0) hmeta.push('<span class="m">' + I.star + Number(SHOP.rating).toFixed(1) + '</span>');
+$("hmeta").innerHTML = hmeta.join("");
+
+$("desc").textContent = SHOP.desc || "";
+
+/* info chips */
+var info = [];
+if (SHOP.address) info.push('<div class="chip">' + I.pin + '<span>' + SHOP.address + '</span></div>');
+if (SHOP.hours) info.push('<div class="chip">' + I.clock + '<span>' + SHOP.hours + '</span></div>');
+if (SHOP.isOpen) info.push('<div class="chip open"><span class="gdot"></span>مفتوح الآن</div>');
+$("info").innerHTML = info.join("");
+
+/* conditional actions */
+var acts = "";
+if (SHOP.whatsapp) {
+  acts += '<a class="btn wa" href="https://wa.me/' + waNumber(SHOP.whatsapp) + '" target="_blank" rel="noopener">' + I.wa + 'اطلب عبر واتساب</a>';
+}
+var socials = "";
+if (SHOP.facebook) socials += '<a class="sbtn" href="' + SHOP.facebook + '" target="_blank" rel="noopener">' + I.fb + 'فيسبوك</a>';
+if (SHOP.instagram) socials += '<a class="sbtn" href="' + SHOP.instagram + '" target="_blank" rel="noopener">' + I.ig + 'إنستجرام</a>';
+if (SHOP.tiktok) socials += '<a class="sbtn" href="' + SHOP.tiktok + '" target="_blank" rel="noopener">' + I.tt + 'تيك توك</a>';
+if (SHOP.lat != null && SHOP.lon != null) {
+  socials += '<a class="sbtn" href="https://www.google.com/maps?q=' + SHOP.lat + ',' + SHOP.lon + '" target="_blank" rel="noopener">' + I.nav + 'الاتجاهات</a>';
+}
+if (socials) acts += '<div class="socials">' + socials + '</div>';
+$("actions").innerHTML = acts;
+
+/* rating */
+if (SHOP.rating > 0) {
+  $("ratecard").style.display = "flex";
+  $("rbig").textContent = Number(SHOP.rating).toFixed(1);
+  $("rcnt").textContent = SHOP.ratingCount + " تقييم";
+  var full = Math.round(SHOP.rating);
+  var stars = "";
+  for (var i = 1; i <= 5; i++) stars += '<svg class="' + (i <= full ? '' : 'off') + '" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg>';
+  $("rstars").innerHTML = stars;
+  $("rnote").textContent = "من عملاء دليل سمسطا";
+}
+
+/* products */
+var prods = SHOP.products || [];
+$("pcount").textContent = prods.length + " أصناف";
+$("products").innerHTML = prods.map(function (p) {
+  return '<div class="p">' +
+    '<div class="ph"><img src="' + p.img + '" alt="" loading="lazy">' + (p.sold ? '<div class="sold">خلص</div>' : '') + '</div>' +
+    '<div class="pb">' +
+      '<div class="pn">' + p.name + '</div>' +
+      '<div class="pd">' + (p.desc || '') + '</div>' +
+      '<div class="pf"><div class="pp">' + money(p.price) + '</div>' +
+        '<button class="add"' + (p.sold ? ' disabled' : '') + ' aria-label="ضيف">+</button></div>' +
+    '</div></div>';
+}).join("");
+
+/* footnote */
+var hidden = [];
+if (!SHOP.facebook) hidden.push("فيسبوك");
+if (!SHOP.instagram) hidden.push("إنستجرام");
+if (!SHOP.tiktok) hidden.push("تيك توك");
+if (SHOP.lat == null) hidden.push("الاتجاهات");
+$("foot").textContent = "معاينة تصميم — بيانات حقيقية من دليل سمسطا (دار القمر). " +
+  (hidden.length ? "أزرار مخفية لأن الحقول فاضية في الداتا: " + hidden.join("، ") + ". " : "") +
+  "افتح الصفحة بـ ?demo=1 عشان تشوف شكلها لما الحقول تتملى.";
+
+if (DEMO) {
+  var pill = document.createElement("div");
+  pill.className = "demopill";
+  pill.textContent = "وضع العرض — حقول تجريبية";
+  document.body.appendChild(pill);
+}
+</script>
+</body>
+</html>
