@@ -178,11 +178,14 @@
     var changed = phase !== lastPhase;
     lastPhase = phase;
 
-    if (phase === "to_shop" && fresh) {
-      drawRoute({ lat: dv.lat, lng: dv.lng }, { lat: shopLL[0], lng: shopLL[1] });
-      if (changed) { fitAll(); setTimeout(function () { map.setView(drvLL, 16, { animate: true }); }, 900); }
-    } else if (phase === "to_customer" && fresh) {
-      drawRoute({ lat: dv.lat, lng: dv.lng }, { lat: homeLL[0], lng: homeLL[1] });
+    if (!shopLL && !homeLL && !fresh) {
+      fail("موقع الطلب لسه مش متسجل على الخريطة");
+      return;
+    }
+
+    var tgt = phase === "to_shop" ? shopLL : homeLL;
+    if (fresh && tgt) {
+      drawRoute({ lat: dv.lat, lng: dv.lng }, { lat: tgt[0], lng: tgt[1] });
       if (changed) { fitAll(); setTimeout(function () { map.setView(drvLL, 16, { animate: true }); }, 900); }
     } else {
       line.setLatLngs([]);
