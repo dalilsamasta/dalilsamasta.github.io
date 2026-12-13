@@ -436,6 +436,9 @@
           <button class="tab" data-tab="popular">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.6 11h4.8"/></svg>
             البحث</button>
+          <button class="tab" data-tab="cities">
+            <svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M4 21h16"/></svg>
+            المراكز</button>
           <a class="tab" href="/ops/office.html">
             <svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             المناديب <span class="ext">↗</span></a>        </div>
@@ -516,6 +519,7 @@
         </button>
         <span class="dot"><svg viewBox="0 0 24 24"><path d="M3 13.5 21 4l-4.5 16-4-5.5-3.5 3.5v-5z"/></svg></span>
         <div class="t"><b>لوحة تحكم دليل سمسطا</b><small id="whoName"></small></div>
+        <select id="citySel" class="citysel" title="المركز"></select>
         <div class="gsearch">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="gsearch" placeholder="ابحث عن قسم أو محل…" autocomplete="off" aria-label="بحث">
@@ -551,6 +555,7 @@
     <div id="vDirsubs" class="hide"></div>
     <div id="vDir" class="hide"></div>
     <div id="vPopular" class="hide"></div>
+    <div id="vCities" class="hide"></div>
       </div>
     </div>
   </div>
@@ -1190,7 +1195,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1213,6 +1218,7 @@
     if(state.tab==='dir') dirLoad();
     if(state.tab==='dirsubs') dirSubs();
     if(state.tab==='popular') popLoad();
+    if(state.tab==='cities') cityLoad();
   }
 
   /* ---------- home ---------- */
@@ -2199,6 +2205,7 @@
     $('loginWrap').classList.add('hide');
     $('app').classList.remove('hide');
     $('whoName').textContent=state.name||'';
+    try{ cityInit(); }catch(e){}
     show();
   }
   $('refreshBtn').addEventListener('click',function(){ show(); toast('اتحدّث'); });
@@ -2209,6 +2216,134 @@
     state.token=saved.t; state.name=saved.n||'';
     rpc('api_admin_stats',{p_token:state.token}).then(function(){ showApp(); }).catch(function(){ logout(); });
   }
+  /* ---------- المراكز: اختيار المركز + إدارة المراكز ---------- */
+  var cityState={list:[],cur:null,rows:[]};
+
+  function cityInit(){
+    try{
+      var saved=localStorage.getItem('smasta_city');
+      if(saved) cityState.cur=saved;
+    }catch(e){}
+    cityBar();
+  }
+
+  function cityBar(){
+    rpc('api_cities',{}).then(function(rows){
+      cityState.list=rows||[];
+      var sel=$('citySel'); if(!sel) return;
+      if(!cityState.cur || !cityState.list.some(function(c){ return String(c.id)===String(cityState.cur); })){
+        var def=cityState.list.filter(function(c){ return c.is_default; })[0]||cityState.list[0];
+        cityState.cur=def?String(def.id):null;
+      }
+      var h='';
+      cityState.list.forEach(function(c){
+        h+='<option value="'+esc(String(c.id))+'"'+(String(c.id)===String(cityState.cur)?' selected':'')+'>'+esc(c.name)+'</option>';
+      });
+      sel.innerHTML=h||'<option>—</option>';
+    }).catch(function(){});
+  }
+
+  function cityPick(id){
+    cityState.cur=id?String(id):null;
+    try{ localStorage.setItem('smasta_city', cityState.cur||''); }catch(e){}
+    var on=document.querySelector('.tab.on');
+    if(on){ on.click(); }
+  }
+
+  function cityLoad(){
+    var v=$('vCities');
+    if(!v) return;
+    v.innerHTML='<div class="dhead"><h2>المراكز</h2></div><div class="skel" style="height:180px"></div>';
+    rpc('api_admin_cities',{p_token:state.token}).then(function(rows){
+      cityState.rows=rows||[]; cityRender();
+    }).catch(function(e){
+      v.innerHTML='<div class="empty">مش قادر أجيب المراكز<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function cityRender(){
+    var rows=cityState.rows||[];
+    var h='<div class="dhead"><h2>المراكز</h2><span class="dt">'+num(rows.length)+' مركز</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="cityAdd">+ مركز جديد</button></div></div>';
+    h+='<div class="panel" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr>'+
+       '<th>المركز</th><th class="hide-sm">المحافظة</th><th>الحالة</th><th class="hide-sm">أرقام</th>'+
+       '<th class="hide-sm">طلبات</th><th class="hide-sm">محلات</th><th class="hide-sm">أوردرات</th><th></th></tr></thead><tbody>';
+    if(!rows.length) h+='<tr><td colspan="8" class="muted" style="padding:16px">مفيش مراكز.</td></tr>';
+    rows.forEach(function(c){
+      h+='<tr><td><span class="nm">'+esc(c.name)+'</span>'+
+           (c.is_default?'<span class="sub">افتراضي</span>':'')+'</td>'+
+         '<td class="hide-sm">'+esc(c.governorate||'—')+'</td>'+
+         '<td><span class="st '+(c.is_active?'done':'rej')+'">'+(c.is_active?'شغال':'موقوف')+'</span></td>'+
+         '<td class="hide-sm">'+num(c.entries||0)+'</td>'+
+         '<td class="hide-sm">'+num(c.subs||0)+'</td>'+
+         '<td class="hide-sm">'+num(c.businesses||0)+'</td>'+
+         '<td class="hide-sm">'+num(c.orders||0)+'</td>'+
+         '<td style="white-space:nowrap">'+
+           '<button class="btn soft sm" data-cityedit="'+esc(String(c.id))+'">تعديل</button> '+
+           (c.is_default?'':'<button class="btn soft sm" data-citydefault="'+esc(String(c.id))+'">اجعله افتراضي</button>')+
+         '</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    h+='<div class="muted" style="margin:8px 2px 0">المركز المختار من فوق في الهيدر هو اللي كل التابات بتشتغل عليه. الافتراضي بيتحدد هنا.</div>';
+    $('vCities').innerHTML=h;
+  }
+
+  function cityById(id){
+    var rows=cityState.rows||[];
+    for(var i=0;i<rows.length;i++){ if(String(rows[i].id)===String(id)) return rows[i]; }
+    return null;
+  }
+
+  function cityModal(c){
+    c=c||{};
+    dirModal('<h3>'+(c.id?'تعديل مركز':'مركز جديد')+'</h3>'+
+      '<label for="cmName">اسم المركز</label><input id="cmName" value="'+esc(c.name||'')+'" placeholder="مثال: ببا">'+
+      '<label for="cmSlug">الـslug (إنجليزي، للكود)</label><input id="cmSlug" dir="ltr" value="'+esc(c.slug||'')+'" placeholder="biba">'+
+      '<label for="cmGov">المحافظة</label><input id="cmGov" value="'+esc(c.governorate||'')+'" placeholder="بني سويف">'+
+      '<label for="cmSort">الترتيب</label><input id="cmSort" inputmode="numeric" value="'+esc(String(c.sort_order!=null?c.sort_order:(cityState.rows.length+1)))+'">'+
+      '<label for="cmActive">الحالة</label><select id="cmActive"><option value="1"'+(c.is_active===false?'':' selected')+'>شغال</option>'+
+      '<option value="0"'+(c.is_active===false?' selected':'')+'>موقوف</option></select>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="cmSave">حفظ</button></div>');
+    $('cmSave').addEventListener('click',function(){
+      var btn=$('cmSave'); btn.disabled=true; $('dmErr').textContent='';
+      var name=($('cmName').value||'').trim();
+      var slug=($('cmSlug').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+      if(name.length<2){ btn.disabled=false; $('dmErr').textContent='اكتب اسم المركز'; return; }
+      rpc('api_admin_city_save',{p_token:state.token,p_id:c.id||null,p_name:name,p_slug:slug||null,
+        p_governorate:($('cmGov').value||'').trim()||null,
+        p_is_active:$('cmActive').value==='1',
+        p_sort:Number(($('cmSort').value||'0').replace(/[^0-9-]/g,''))||0}).then(function(){
+        dirClose(); toast('اتحفظ المركز'); cityLoad(); cityBar();
+      }).catch(function(e){ btn.disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
+  /* ---------- المراكز wiring ---------- */
+  if($('citySel')){
+    $('citySel').addEventListener('change',function(){
+      cityPick(this.value);
+    });
+  }
+  if($('vCities')){
+    $('vCities').addEventListener('click',function(ev){
+      if(ev.target.closest('#cityAdd')){ cityModal(null); return; }
+      var e1=ev.target.closest('[data-cityedit]');
+      if(e1){ cityModal(cityById(e1.getAttribute('data-cityedit'))); return; }
+      var e2=ev.target.closest('[data-citydefault]');
+      if(e2){
+        var c=cityById(e2.getAttribute('data-citydefault'));
+        if(!c) return;
+        rpc('api_admin_city_save',{p_token:state.token,p_id:c.id,p_name:c.name,p_slug:c.slug,
+          p_governorate:c.governorate,p_is_default:true,p_is_active:c.is_active,p_sort:c.sort_order})
+          .then(function(){ toast('بقى المركز الافتراضي'); cityLoad(); cityBar(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+    });
+  }
+
   /* ---------- الدليل (دفتر الأرقام) ---------- */
   var dirState={tree:[],rows:[],subs:[],subFilter:'pending',q:'',spec:null,group:null,edit:null,kind:null};
 
@@ -2240,7 +2375,7 @@
     dirBadgePending();
     var v=$('vDirsubs');
     v.innerHTML='<div class="dhead"><h2>طلبات الأرقام</h2></div><div class="skel" style="height:180px"></div>';
-    rpc('api_admin_dir_subs',{p_token:state.token,p_status:dirState.subFilter}).then(function(rows){
+    rpc('api_admin_dir_subs',{p_token:state.token,p_status:dirState.subFilter,p_city:cityState.cur}).then(function(rows){
       dirState.subs=rows||[]; dirSubsRender();
     }).catch(function(e){
       v.innerHTML='<div class="empty">مش قادر أجيب الطلبات<br><small>'+esc(e.message)+'</small></div>';
@@ -2293,7 +2428,7 @@
   /* عدّاد الطلبات المعلّقة في السايدبار */
   function dirBadgePending(){
     if(!state || !state.token) return;
-    rpc('api_admin_dir_subs',{p_token:state.token,p_status:'pending'}).then(function(rows){
+    rpc('api_admin_dir_subs',{p_token:state.token,p_status:'pending',p_city:cityState.cur}).then(function(rows){
       var el=document.getElementById('cntDirSubs'); if(!el) return;
       var n=(rows||[]).length;
       if(n>0){ el.textContent=n; el.classList.remove('hide'); } else { el.classList.add('hide'); }
@@ -2337,7 +2472,7 @@
     v.innerHTML='<div class="dhead"><h2>الدليل</h2></div><div class="skel" style="height:220px"></div>';
     var q=dirState.q||'';
     Promise.all([
-      rpc('api_admin_dir_tree',{p_token:state.token}),
+      rpc('api_admin_dir_tree',{p_token:state.token,p_city:cityState.cur}),
       rpc('api_admin_dir_entries',{p_token:state.token,p_q:q||null,p_spec:dirState.spec||null})
     ]).then(function(res){
       dirState.tree=res[0]||[]; dirState.rows=res[1]||[]; dirRender();
@@ -2606,10 +2741,10 @@
     v.innerHTML='<div class="dhead"><h2>البحث</h2></div><div class="skel" style="height:200px"></div>';
     rpc('api_admin_popular',{p_token:state.token}).then(function(rows){
       popState.rows=rows||[];
-      return rpc('api_admin_search_top',{p_token:state.token});
+      return rpc('api_admin_search_top',{p_token:state.token,p_city:cityState.cur});
     }).then(function(top){
       popState.top=top||[];
-      return rpc('api_admin_search_missing',{p_token:state.token});
+      return rpc('api_admin_search_missing',{p_token:state.token,p_city:cityState.cur});
     }).then(function(miss){
       popState.missing=miss||[];
       popRender();
