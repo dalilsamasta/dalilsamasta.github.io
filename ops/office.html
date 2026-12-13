@@ -443,9 +443,13 @@
   }
   function fail(e){ toast((e&&e.message)||'حصلت مشكلة'); }
 
-  var ST_LABEL={new:'جديد',accepted:'مقبول',in_progress:'قيد التنفيذ',on_way:'في الطريق',done:'تم التسليم',rejected:'مرفوض'};
-  var ST_CLS={new:'new',accepted:'acc',in_progress:'prog',on_way:'way',done:'done',rejected:'rej'};
-  function stChip(s){ return '<span class="st '+(ST_CLS[s]||'mut')+'">'+(ST_LABEL[s]||s||'—')+'</span>'; }
+  var ST7={new:'جديد',accepted:'مقبول',preparing:'بيتحضّر',ready:'جاهز',picked_up:'اتاخد من المحل',on_way:'في الطريق',delivered:'اتسلّم',rejected:'مرفوض',cancelled:'ملغي'};
+  var ST_ALIAS={in_progress:'preparing',done:'delivered',canceled:'cancelled'};
+  var ST_LABEL=ST7;
+  var ST_CLS={new:'new',accepted:'acc',preparing:'prog',ready:'prog',picked_up:'way',on_way:'way',delivered:'done',rejected:'rej',cancelled:'rej'};
+  function st7(x){ x=String(x==null?'':x); return ST_ALIAS[x]||x; }
+  function stChip(s){ s=st7(s); return '<span class="st '+(ST_CLS[s]||'mut')+'">'+(ST7[s]||s||'—')+'</span>'; }
+  function lateChip(o){ return (o&&o.late)?'<span class="st rej" style="margin-inline-start:6px">متأخر</span>':''; }
   function payChip(p){ var t={cash:'كاش',instapay:'إنستاباي',wallet:'محفظة'}[p]||p||'كاش';
     return '<span class="pill">'+esc(t)+'</span>'; }
 
@@ -565,13 +569,25 @@
     v.innerHTML='<div class="skel" style="height:70px"></div><div class="skel" style="height:110px"></div><div class="skel" style="height:200px"></div>';
     rpc('api_office_overview',{p_token:state.token}).then(function(d){
       d=d||{};
-      var needs=d.new_orders||0;
+      var needs=d.need_driver||0;
       var h='<div class="phead"><h2>نظرة عامة</h2><div class="sp">'+
             '<button class="btn soft sm" id="ovRefresh">تحديث</button>'+
             '<button class="btn or sm" id="ovGoOrders">أوردرات النهاردة</button></div></div>';
       if(needs>0){
-        h+='<div class="need"><div class="n">'+num(needs)+'</div><div><b>أوردرات جديدة محتاجة إسناد</b>'+
-           '<small>افتحها وحدد المندوب</small></div><button class="btn or sm go" id="ovNeedGo">افتح</button></div>';
+        h+='<div class="need"><div class="n">'+num(needs)+'</div><div><b>أوردرات مستنية مندوب</b>'+
+           '<small>المحل قبلها ومحتاجة مندوب يروح يستلم</small></div><button class="btn or sm go" id="ovNeedGo">افتح</button></div>';
+      }
+      if(d.waiting_shop>0){
+        h+='<div class="need" data-go="waiting_shop" style="cursor:pointer;border-color:#D96A15;background:#FFF8F0">'+
+           '<div class="n" style="color:#D96A15">'+num(d.waiting_shop)+'</div><div><b>مندوب مستني في المحل</b>'+
+           '<small>سجّل إنه وصل المحل والطلب لسه مش جاهز — المطعم لازم يخلّص</small></div>'+
+           '<button class="btn or sm go" type="button">افتح</button></div>';
+      }
+      if(d.late_now>0){
+        h+='<div class="need" data-go="late" style="cursor:pointer;border-color:#D9482B;background:#FFF3EF">'+
+           '<div class="n" style="color:#D9482B">'+num(d.late_now)+'</div><div><b>أوردرات عدّت وقت التحضير</b>'+
+           '<small>عدّى وقت التحضير + 5 دقايق والمحل لسه ما خلّصش</small></div>'+
+           '<button class="btn or sm go" type="button">افتح</button></div>';
       }
       h+='<div id="ovExc"></div>'+
         '<div class="kpis" style="margin-top:12px">'+
@@ -595,7 +611,10 @@
       $('ovRefresh').addEventListener('click',renderOv);
       $('ovGoOrders').addEventListener('click',function(){ applyTab('orders',false); });
       if($('ovNeedGo')) $('ovNeedGo').addEventListener('click',function(){
-        state.ord.status='new'; state.ord.page=1; applyTab('orders',false); });
+        state.ord.status='need_driver'; state.ord.page=1; applyTab('orders',false); });
+      [].forEach.call(v.querySelectorAll('.need[data-go]'),function(el){
+        el.addEventListener('click',function(){ state.ord.status=el.getAttribute('data-go'); state.ord.page=1; applyTab('orders',false); });
+      });
 
       rpc('api_office_orders_v2',{p_token:state.token,p_status:'new',p_limit:5,p_offset:0}).then(function(r){
         var rows=(r&&r.rows)||[];
@@ -676,9 +695,10 @@
   /* ---------- orders ---------- */
   function ordStatusTabs(){
     var c=state.ord.counts||{};
-    var items=[['all','الكل',c.all],['new','جديد',c.new],['accepted','مقبول',c.accepted],
-      ['in_progress','قيد التنفيذ',c.in_progress],['on_way','في الطريق',c.on_way],
-      ['done','تم التسليم',c.done],['rejected','مرفوض',c.rejected]];
+    var items=[['all','الكل',c.all],['need_driver','محتاج مندوب',c.need_driver],['new','جديد',c.new],
+      ['accepted','مقبول',c.accepted],['preparing','بيتحضّر',c.preparing],['ready','جاهز',c.ready],
+      ['picked_up','اتاخد',c.picked_up],['on_way','في الطريق',c.on_way],['delivered','اتسلّم',c.delivered],
+      ['waiting_shop','مستني في المحل',c.waiting_shop],['late','متأخر',c.late],['rejected','مرفوض',c.rejected]];
     return '<div class="seg">'+items.map(function(t){
       return '<button data-st="'+t[0]+'" class="'+(state.ord.status===t[0]?'on':'')+'">'+t[1]+
         (t[2]?('<span class="n">'+num(t[2])+'</span>'):'')+'</button>';
@@ -772,7 +792,7 @@
             '<td>'+esc(o.customer_name||'—')+'<div class="hide-sm" style="color:#8A98B3;font-size:11.5px">'+esc(o.customer_phone||'')+'</div></td>'+
             '<td class="hide-sm">'+esc(o.business_name||'—')+'</td>'+
             '<td class="num">'+egp(o.total)+'</td><td>'+payChip(o.payment_method)+'</td>'+
-            '<td>'+esc(o.driver_name||'—')+'</td><td>'+stChip(o.status)+'</td>'+
+            '<td>'+esc(o.driver_name||'—')+'</td><td>'+stChip(o.status)+lateChip(o)+'</td>'+
             '<td class="mono hide-sm">'+fmtDay(o.created_at)+'</td>'+
             '<td><button class="btn soft sm" data-oid="'+esc(o.id)+'">تفاصيل</button></td></tr>';
         }).join('')+'</tbody></table></div>'):'<div class="empty">مفيش أوردرات بالفلتر ده</div>';
@@ -794,7 +814,7 @@
       var lines=[['code','customer','phone','shop','total','payment','driver','status','created_at'].join(',')];
       rows.forEach(function(o){
         lines.push([o.code,o.customer_name,o.customer_phone,o.business_name,o.total,o.payment_method,
-          o.driver_name,(ST_LABEL[o.status]||o.status),o.created_at].map(function(v){
+          o.driver_name,(ST7[st7(o.status)]||o.status),o.created_at].map(function(v){
           return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','));
       });
       var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -865,17 +885,17 @@
         $('omBody').appendChild(box);
       }).catch(function(){});
 
+      var s7o=st7(o.status);
       var f='';
-      if(o.status==='new'){
-        f='<button class="btn ok" data-set="accepted">قبول</button><button class="btn danger" data-set="rejected">رفض</button>';
-      } else if(o.status==='accepted'){
-        f='<button class="btn" data-set="in_progress">بدء التنفيذ</button><button class="btn danger" data-set="rejected">رفض</button>';
-      } else if(o.status==='in_progress'||o.status==='on_way'){
-        f='<button class="btn ok" data-set="done">تم التسليم</button><button class="btn soft" data-set="on_way">في الطريق</button>';
+      if(s7o==='new'){
+        f='<button class="btn ok" data-set="accepted">قبول</button><button class="btn danger" data-set="cancelled">إلغاء</button>';
+      } else if(['accepted','preparing','ready','picked_up','on_way'].indexOf(s7o)>=0){
+        f='<button class="btn danger" data-set="cancelled">إلغاء الأوردر</button>'+
+          '<button class="btn soft" data-close="orderModal">إغلاق</button>';
       } else {
         f='<button class="btn soft" data-close="orderModal">إغلاق</button>';
       }
-      if(o.status&&['accepted','in_progress','on_way'].indexOf(o.status)>=0){
+      if(['accepted','preparing','ready','picked_up','on_way'].indexOf(s7o)>=0){
         f+='<button class="btn soft" id="omForce">تسليم يدوي</button>';
       }
       $('omFoot').innerHTML=f;
@@ -889,8 +909,8 @@
         b.addEventListener('click',function(){
           var st=b.getAttribute('data-set');
           b.disabled=true;
-          rpc('api_office_status_v2',{p_token:state.token,p_order_id:id,p_status:st}).then(function(){
-            toast('اتحدّث لـ '+(ST_LABEL[st]||st)); $('orderModal').classList.remove('on');
+          rpc('api_order_move',{p_actor:'office',p_target:st,p_order_id:id,p_token:state.token}).then(function(){
+            toast('اتحدّث لـ '+(ST7[st]||st)); $('orderModal').classList.remove('on');
             if(state.tab==='orders') loadOrders(); else renderOv();
           }).catch(function(e){ b.disabled=false; fail(e); });
         });
@@ -918,6 +938,8 @@
     v.innerHTML='<div class="phead"><h2>المناديب</h2><div class="sp">'+
       '<button class="btn or sm" id="drvAdd">+ مندوب جديد</button>'+
       '<button class="btn soft sm" id="drvRefresh">تحديث</button></div></div>'+
+      '<div class="panel"><div class="ph"><h3>خريطة المناديب</h3><span class="tot"><a href="map-office.html" target="_blank" rel="noopener">فتح بالكامل ↗</a></span></div>'+
+      '<div class="pb" style="padding:0"><iframe src="map-office.html" title="خريطة المناديب" style="width:100%;height:360px;border:0;display:block"></iframe></div></div>'+
       '<div class="panel"><div class="ph"><h3>مناديب المكتب</h3><span class="tot" id="drvTot"></span></div>'+
       '<div class="tblwrap" id="drvList"></div></div>';
     $('drvAdd').addEventListener('click',function(){ openDriver(null); });
