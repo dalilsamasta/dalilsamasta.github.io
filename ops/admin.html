@@ -427,6 +427,12 @@
           <button class="tab" data-tab="offices">
             <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg>
             مكاتب التوصيل</button>
+          <button class="tab" data-tab="dirsubs">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
+            طلبات الأرقام <span class="cnt hide" id="cntDirSubs"></span></button>
+          <button class="tab" data-tab="dir">
+            <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
+            الدليل</button>
           <a class="tab" href="/ops/office.html">
             <svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             المناديب <span class="ext">↗</span></a>        </div>
@@ -539,6 +545,8 @@
     <div id="vTables" class="hide"></div>
     <div id="vSettings" class="hide"></div>
     <div id="vNotify2" class="hide"></div>
+    <div id="vDirSubs" class="hide"></div>
+    <div id="vDir" class="hide"></div>
       </div>
     </div>
   </div>
@@ -1178,7 +1186,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1198,6 +1206,8 @@
     if(state.tab==='tables') tblLoad();
     if(state.tab==='settings') setLoad();
     if(state.tab==='notify2') ntfLoad();
+    if(state.tab==='dir') dirLoad();
+    if(state.tab==='dirsubs') dirSubs();
   }
 
   /* ---------- home ---------- */
@@ -2193,6 +2203,349 @@
     state.token=saved.t; state.name=saved.n||'';
     rpc('api_admin_stats',{p_token:state.token}).then(function(){ showApp(); }).catch(function(){ logout(); });
   }
+  /* ---------- الدليل (دفتر الأرقام) ---------- */
+  var dirState={tree:[],rows:[],subs:[],subFilter:'pending',q:'',spec:null,group:null,edit:null,kind:null};
+
+  function dirClose(){
+    var m=document.getElementById('dirModal');
+    if(m && m.parentNode) m.parentNode.removeChild(m);
+  }
+  function dirModal(html){
+    dirClose();
+    var m=document.createElement('div');
+    m.className='modal on'; m.id='dirModal';
+    m.innerHTML='<div class="sheet">'+html+'</div>';
+    m.addEventListener('click',function(ev){ if(ev.target===m) dirClose(); });
+    document.body.appendChild(m);
+    var c=document.getElementById('dmCancel');
+    if(c) c.addEventListener('click',dirClose);
+  }
+
+  /* ---------- طلبات الأرقام ---------- */
+  function dirSubs(){
+    var v=$('vDirSubs');
+    v.innerHTML='<div class="dhead"><h2>طلبات الأرقام</h2></div><div class="skel" style="height:180px"></div>';
+    rpc('api_admin_dir_subs',{p_token:state.token,p_status:dirState.subFilter}).then(function(rows){
+      dirState.subs=rows||[]; dirSubsRender();
+    }).catch(function(e){
+      v.innerHTML='<div class="empty">مش قادر أجيب الطلبات<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+  function dirSubsRender(){
+    var rows=dirState.subs||[];
+    var h='<div class="dhead"><h2>طلبات الأرقام</h2><span class="dt">'+num(rows.length)+' طلب</span></div>';
+    h+='<div class="obar" style="margin-bottom:10px">'+
+       '<button class="otab'+(dirState.subFilter==='pending'?' on':'')+'" data-dsub="pending">مستني المراجعة</button>'+
+       '<button class="otab'+(dirState.subFilter==='approved'?' on':'')+'" data-dsub="approved">اتوافق عليها</button>'+
+       '<button class="otab'+(dirState.subFilter==='rejected'?' on':'')+'" data-dsub="rejected">اترفضت</button>'+
+       '<button class="otab'+(dirState.subFilter==='all'?' on':'')+'" data-dsub="all">الكل</button></div>';
+    if(!rows.length){
+      h+='<div class="panel"><div class="muted">مفيش طلبات في الحالة دي.</div></div>';
+      $('vDirSubs').innerHTML=h; return;
+    }
+    rows.forEach(function(s){
+      h+='<div class="panel"><div class="ph"><h3>'+esc(s.name)+'</h3>'+
+         '<span class="st '+(s.status==='pending'?'new':(s.status==='approved'?'done':'rej'))+'">'+
+         (s.status==='pending'?'مستني':(s.status==='approved'?'اتوافق':'اترفض'))+'</span></div>'+
+         '<div class="kv"><span>التخصص</span><b>'+esc(s.specialty||'—')+(s.group_name?(' · '+esc(s.group_name)):'')+'</b></div>'+
+         '<div class="kv"><span>الرقم</span><b style="direction:ltr">'+esc(s.phone||'')+'</b></div>'+
+         (s.area?'<div class="kv"><span>المنطقة</span><b>'+esc(s.area)+'</b></div>':'')+
+         (s.whatsapp?'<div class="kv"><span>واتساب</span><b style="direction:ltr">'+esc(s.whatsapp)+'</b></div>':'')+
+         (s.note?'<div class="kv"><span>ملاحظة</span><b>'+esc(s.note)+'</b></div>':'')+
+         '<div class="kv"><span>وصل</span><b>'+esc(fmtDay(s.created_at))+'</b></div>';
+      if(s.status==='pending'){
+        h+='<div class="row" style="margin-top:10px;gap:6px">'+
+           '<button class="btn primary sm" data-dsubok="'+esc(s.id)+'">موافقة ونزول الدليل</button>'+
+           '<button class="btn soft sm" data-dsubno="'+esc(s.id)+'">رفض</button></div>';
+      } else if(s.status==='rejected' && s.reject_reason){
+        h+='<div class="kv"><span>سبب الرفض</span><b>'+esc(s.reject_reason)+'</b></div>';
+      }
+      h+='</div>';
+    });
+    $('vDirSubs').innerHTML=h;
+  }
+
+  function dirSubApprove(id){
+    rpc('api_admin_dir_sub_decide',{p_token:state.token,p_id:id,p_approve:true}).then(function(r){
+      toast('اتوافق على الرقم ونزل الدليل');
+      dirSubs();
+    }).catch(function(e){ toast(e.message||'مش قادر'); });
+  }
+  function dirSubReject(id){
+    dirModal('<h3>رفض الطلب</h3><p class="sub">اكتب سبب الرفض — بيتسجل مع الطلب.</p>'+
+      '<label for="dmReason">السبب</label><input id="dmReason" placeholder="مثال: الرقم مش صح / مكرر">'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="dmSave">رفض الطلب</button></div>');
+    $('dmSave').addEventListener('click',function(){
+      var reason=($('dmReason').value||'').trim();
+      if(!reason){ $('dmErr').textContent='اكتب السبب'; return; }
+      $('dmSave').disabled=true;
+      rpc('api_admin_dir_sub_decide',{p_token:state.token,p_id:id,p_approve:false,p_reason:reason}).then(function(){
+        dirClose(); toast('اترفض الطلب'); dirSubs();
+      }).catch(function(e){ $('dmSave').disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
+  /* ---------- إدارة الدليل ---------- */
+  function dirLoad(){
+    var v=$('vDir');
+    v.innerHTML='<div class="dhead"><h2>الدليل</h2></div><div class="skel" style="height:220px"></div>';
+    var q=dirState.q||'';
+    Promise.all([
+      rpc('api_admin_dir_tree',{p_token:state.token}),
+      rpc('api_admin_dir_entries',{p_token:state.token,p_q:q||null,p_spec:dirState.spec||null})
+    ]).then(function(res){
+      dirState.tree=res[0]||[]; dirState.rows=res[1]||[]; dirRender();
+    }).catch(function(e){
+      v.innerHTML='<div class="empty">مش قادر أجيب الدليل<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function dirSpecOptions(sel){
+    var out='';
+    (dirState.tree||[]).forEach(function(g){
+      (g.specs||[]).forEach(function(s){
+        out+='<option value="'+esc(String(s.id))+'"'+(String(sel||'')===String(s.id)?' selected':'')+'>'+
+             esc(s.name)+' — '+esc(g.name)+'</option>';
+      });
+    });
+    return out;
+  }
+
+  function dirRender(){
+    var tree=dirState.tree||[], rows=dirState.rows||[];
+    var total=0;
+    tree.forEach(function(g){ total+=Number(g.count||0); });
+    var h='<div class="dhead"><h2>الدليل</h2><span class="dt">'+num(total)+' رقم · '+num(tree.length)+' قسم</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="dirAddEntry">+ رقم جديد</button>'+
+          '<button class="btn soft sm" id="dirAddGroup">+ قسم جديد</button></div></div>';
+
+    h+='<div class="panel"><div class="ph"><h3>الأقسام والتخصصات</h3></div>';
+    tree.forEach(function(g){
+      h+='<div style="border-bottom:1px solid #EDF1F9;padding:10px 0">'+
+         '<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">'+
+         '<b style="flex:1">'+esc(g.name)+'</b>'+
+         '<span class="st '+(g.active?'done':'rej')+'">'+(g.active?'شغال':'موقوف')+'</span>'+
+         '<button class="btn soft sm" data-dgedit="'+esc(String(g.id))+'">تعديل</button>'+
+         '<button class="btn soft sm" data-dgdel="'+esc(String(g.id))+'">حذف</button>'+
+         '<button class="btn soft sm" data-dgadd="'+esc(String(g.id))+'">+ تخصص</button></div>';
+      (g.specs||[]).forEach(function(s){
+        h+='<div class="row" style="align-items:center;gap:6px;margin-top:6px">'+
+           '<span style="flex:1;font-size:12.5px;color:#4A5A78">'+esc(s.name)+'</span>'+
+           '<span class="muted" style="font-size:11.5px">'+num(s.count)+' رقم</span>'+
+           (s.active?'':'<span class="st rej">موقوف</span>')+
+           '<button class="btn soft sm" data-dsedit="'+esc(String(s.id))+'">تعديل</button>'+
+           '<button class="btn soft sm" data-dsdel="'+esc(String(s.id))+'">حذف</button></div>';
+      });
+      h+='</div>';
+    });
+    if(!tree.length) h+='<div class="muted">مفيش أقسام لسه — اضغط «+ قسم جديد».</div>';
+    h+='</div>';
+
+    h+='<div class="panel"><div class="ph"><h3>الأرقام</h3><span class="dt">'+num(rows.length)+'</span></div>'+
+       '<div class="otools" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+
+       '<input class="inp" id="dirQ" placeholder="ابحث بالاسم أو الرقم…" value="'+esc(dirState.q||'')+'" style="flex:1;min-width:150px">'+
+       '<select class="inp" id="dirSpec"><option value="">كل التخصصات</option>'+dirSpecOptions(dirState.spec)+'</select>'+
+       '</div>';
+    if(!rows.length){
+      h+='<div class="muted">مفيش أرقام مطابقة.</div>';
+    }
+    rows.forEach(function(e){
+      h+='<div class="row" style="border-bottom:1px solid #EDF1F9;padding:9px 0;align-items:center;gap:6px;flex-wrap:wrap">'+
+         '<div style="flex:1;min-width:140px"><b>'+esc(e.name)+'</b>'+
+         '<div class="muted" style="font-size:11.5px">'+esc(e.specialty||'—')+(e.area?(' · '+esc(e.area)):'')+'</div>'+
+         '<div style="direction:ltr;font-size:12px;color:#3B4A66">'+esc(e.phone||'')+'</div></div>'+
+         '<span class="st '+(e.active?'done':'rej')+'">'+(e.active?'شغال':'موقوف')+'</span>'+
+         (e.verified?'<span class="st new">موثّق</span>':'')+
+         '<button class="btn soft sm" data-dedit="'+esc(e.id)+'">تعديل</button>'+
+         '<button class="btn soft sm" data-dtoggle="'+esc(e.id)+'" data-dact="'+(e.active?'0':'1')+'">'+(e.active?'إيقاف':'تشغيل')+'</button>'+
+         '<button class="btn soft sm" data-ddel="'+esc(e.id)+'">حذف</button></div>';
+    });
+    h+='</div>';
+    $('vDir').innerHTML=h;
+    var q=$('dirQ');
+    if(q) q.addEventListener('input',function(){ clearTimeout(q._t);
+      q._t=setTimeout(function(){ dirState.q=q.value.trim(); dirLoad(); },380); });
+    var sp=$('dirSpec');
+    if(sp) sp.addEventListener('change',function(){ dirState.spec=sp.value||null; dirLoad(); });
+  }
+
+  function dirGroupModal(g){
+    g=g||{};
+    dirModal('<h3>'+(g.id?'تعديل قسم':'قسم جديد')+'</h3>'+
+      '<label for="dmName">اسم القسم</label><input id="dmName" value="'+esc(g.name||'')+'" placeholder="مثال: دكاترة">'+
+      '<div class="grid2">'+
+      '<div><label for="dmIcon">الأيقونة (اسم)</label><input id="dmIcon" dir="ltr" value="'+esc(g.icon||'')+'" placeholder="tooth"></div>'+
+      '<div><label for="dmSort">الترتيب</label><input id="dmSort" inputmode="numeric" value="'+esc(String(g.sort||0))+'"></div></div>'+
+      '<label for="dmActive">الحالة</label><select id="dmActive">'+
+      '<option value="1"'+((g.active===false)?'':' selected')+'>شغال</option>'+
+      '<option value="0"'+((g.active===false)?' selected':'')+'>موقوف</option></select>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="dmSave">حفظ</button></div>');
+    $('dmSave').addEventListener('click',function(){
+      var name=($('dmName').value||'').trim();
+      if(!name){ $('dmErr').textContent='اكتب اسم القسم'; return; }
+      $('dmSave').disabled=true;
+      rpc('api_admin_dir_group_save',{p_token:state.token,p_id:g.id||null,p_name:name,
+        p_icon:($('dmIcon').value||'').trim()||null,p_sort:Number($('dmSort').value||0),
+        p_active:$('dmActive').value==='1'}).then(function(){
+        dirClose(); toast('اتحفظ القسم'); dirLoad();
+      }).catch(function(e){ $('dmSave').disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
+  function dirSpecModal(s, groupId){
+    s=s||{};
+    dirModal('<h3>'+(s.id?'تعديل تخصص':'تخصص جديد')+'</h3>'+
+      '<label for="dmName">اسم التخصص</label><input id="dmName" value="'+esc(s.name||'')+'" placeholder="مثال: أسنان">'+
+      '<label for="dmGroup">القسم</label><select id="dmGroup">'+
+      (dirState.tree||[]).map(function(g){
+        var sel=String(s.group_id||groupId||'')===String(g.id)?' selected':'';
+        return '<option value="'+esc(String(g.id))+'"'+sel+'>'+esc(g.name)+'</option>';
+      }).join('')+'</select>'+
+      '<div class="grid2">'+
+      '<div><label for="dmIcon">الأيقونة (اسم)</label><input id="dmIcon" dir="ltr" value="'+esc(s.icon||'')+'" placeholder="tooth"></div>'+
+      '<div><label for="dmSort">الترتيب</label><input id="dmSort" inputmode="numeric" value="'+esc(String(s.sort||0))+'"></div></div>'+
+      '<label for="dmActive">الحالة</label><select id="dmActive">'+
+      '<option value="1"'+((s.active===false)?'':' selected')+'>شغال</option>'+
+      '<option value="0"'+((s.active===false)?' selected':'')+'>موقوف</option></select>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="dmSave">حفظ</button></div>');
+    $('dmSave').addEventListener('click',function(){
+      var name=($('dmName').value||'').trim();
+      var grp=$('dmGroup').value;
+      if(!name){ $('dmErr').textContent='اكتب اسم التخصص'; return; }
+      if(!grp){ $('dmErr').textContent='اختار القسم'; return; }
+      $('dmSave').disabled=true;
+      rpc('api_admin_dir_spec_save',{p_token:state.token,p_id:s.id||null,p_group:Number(grp),p_name:name,
+        p_icon:($('dmIcon').value||'').trim()||null,p_sort:Number($('dmSort').value||0),
+        p_active:$('dmActive').value==='1'}).then(function(){
+        dirClose(); toast('اتحفظ التخصص'); dirLoad();
+      }).catch(function(e){ $('dmSave').disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
+  function dirEntryModal(e){
+    e=e||{};
+    dirModal('<h3>'+(e.id?'تعديل رقم':'رقم جديد')+'</h3>'+
+      '<label for="dmName">الاسم</label><input id="dmName" value="'+esc(e.name||'')+'" placeholder="مثال: د. أحمد سامي">'+
+      '<label for="dmSpec">التخصص</label><select id="dmSpec"><option value="">اختار تخصص</option>'+dirSpecOptions(e.specialty_id)+'</select>'+
+      '<div class="grid2">'+
+      '<div><label for="dmPhone">الرقم</label><input id="dmPhone" inputmode="tel" dir="ltr" value="'+esc(e.phone||'')+'" placeholder="01xxxxxxxxx"></div>'+
+      '<div><label for="dmPhone2">رقم تاني</label><input id="dmPhone2" inputmode="tel" dir="ltr" value="'+esc(e.phone2||'')+'"></div></div>'+
+      '<div class="grid2">'+
+      '<div><label for="dmArea">المنطقة</label><input id="dmArea" value="'+esc(e.area||'')+'" placeholder="شارع الجيش"></div>'+
+      '<div><label for="dmWhats">واتساب</label><input id="dmWhats" inputmode="tel" dir="ltr" value="'+esc(e.whatsapp||'')+'"></div></div>'+
+      '<label for="dmHours">المواعيد</label><input id="dmHours" value="'+esc(e.hours||'')+'" placeholder="من 5م لـ11م">'+
+      '<label for="dmNotes">ملاحظات</label><input id="dmNotes" value="'+esc(e.notes||'')+'">'+
+      '<div class="grid2">'+
+      '<div><label for="dmVerified">موثّق</label><select id="dmVerified"><option value="1"'+(e.verified?' selected':'')+'>أيوه</option><option value="0"'+(e.verified?'':' selected')+'>لأ</option></select></div>'+
+      '<div><label for="dmActive">الحالة</label><select id="dmActive"><option value="1"'+((e.active===false)?'':' selected')+'>شغال</option><option value="0"'+((e.active===false)?' selected':'')+'>موقوف</option></select></div></div>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="dmSave">حفظ</button></div>');
+    $('dmSave').addEventListener('click',function(){
+      var name=($('dmName').value||'').trim();
+      var spec=$('dmSpec').value;
+      var phone=($('dmPhone').value||'').trim();
+      if(!name){ $('dmErr').textContent='اكتب الاسم'; return; }
+      if(!spec){ $('dmErr').textContent='اختار التخصص'; return; }
+      if(phone.replace(/[^0-9]/g,'').length<3){ $('dmErr').textContent='اكتب رقم صحيح'; return; }
+      $('dmSave').disabled=true;
+      rpc('api_admin_dir_entry_save',{p_token:state.token,p_id:e.id||null,p_name:name,p_specialty:Number(spec),
+        p_area:($('dmArea').value||'').trim()||null,p_phone:phone,
+        p_phone2:($('dmPhone2').value||'').trim()||null,p_whatsapp:($('dmWhats').value||'').trim()||null,
+        p_hours:($('dmHours').value||'').trim()||null,p_notes:($('dmNotes').value||'').trim()||null,
+        p_verified:$('dmVerified').value==='1',p_active:$('dmActive').value==='1'}).then(function(){
+        dirClose(); toast('اتحفظ الرقم'); dirLoad();
+      }).catch(function(ex){ $('dmSave').disabled=false; $('dmErr').textContent=ex.message||'مش قادر'; });
+    });
+  }
+
+  function dirEntryById(id){
+    var rows=dirState.rows||[];
+    for(var i=0;i<rows.length;i++){ if(String(rows[i].id)===String(id)) return rows[i]; }
+    return null;
+  }
+  function dirGroupById(id){
+    var t=dirState.tree||[];
+    for(var i=0;i<t.length;i++){ if(String(t[i].id)===String(id)) return t[i]; }
+    return null;
+  }
+  function dirSpecById(id){
+    var t=dirState.tree||[];
+    for(var i=0;i<t.length;i++){
+      var ss=t[i].specs||[];
+      for(var k=0;k<ss.length;k++){ if(String(ss[k].id)===String(id)){ var o=ss[k]; o.group_id=t[i].id; return o; } }
+    }
+    return null;
+  }
+
+  /* ---------- الدليل wiring ---------- */
+  if($('vDirSubs')){
+    $('vDirSubs').addEventListener('click',function(ev){
+      var f=ev.target.closest('[data-dsub]');
+      if(f){ dirState.subFilter=f.getAttribute('data-dsub'); dirSubs(); return; }
+      var ok=ev.target.closest('[data-dsubok]');
+      if(ok){ dirSubApprove(ok.getAttribute('data-dsubok')); return; }
+      var no=ev.target.closest('[data-dsubno]');
+      if(no){ dirSubReject(no.getAttribute('data-dsubno')); return; }
+    });
+  }
+  if($('vDir')){
+    $('vDir').addEventListener('click',function(ev){
+      if(ev.target.closest('#dirAddEntry')){ dirEntryModal(null); return; }
+      if(ev.target.closest('#dirAddGroup')){ dirGroupModal(null); return; }
+      var g1=ev.target.closest('[data-dgedit]');
+      if(g1){ dirGroupModal(dirGroupById(g1.getAttribute('data-dgedit'))); return; }
+      var g2=ev.target.closest('[data-dgadd]');
+      if(g2){ dirSpecModal(null,g2.getAttribute('data-dgadd')); return; }
+      var g3=ev.target.closest('[data-dgdel]');
+      if(g3){
+        if(!confirm('تحذف القسم ده؟ الأرقام جواه لازم تكون فاضية.')) return;
+        rpc('api_admin_dir_group_delete',{p_token:state.token,p_id:Number(g3.getAttribute('data-dgdel'))})
+          .then(function(){ toast('اتوقف القسم'); dirLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+      var s1=ev.target.closest('[data-dsedit]');
+      if(s1){ dirSpecModal(dirSpecById(s1.getAttribute('data-dsedit'))); return; }
+      var s2=ev.target.closest('[data-dsdel]');
+      if(s2){
+        if(!confirm('تحذف التخصص ده؟')) return;
+        rpc('api_admin_dir_spec_delete',{p_token:state.token,p_id:Number(s2.getAttribute('data-dsdel'))})
+          .then(function(){ toast('اتوقف التخصص'); dirLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+      var e1=ev.target.closest('[data-dedit]');
+      if(e1){ dirEntryModal(dirEntryById(e1.getAttribute('data-dedit'))); return; }
+      var e2=ev.target.closest('[data-dtoggle]');
+      if(e2){
+        var row=dirEntryById(e2.getAttribute('data-dtoggle'));
+        if(!row) return;
+        rpc('api_admin_dir_entry_save',{p_token:state.token,p_id:row.id,p_name:row.name,p_specialty:row.specialty_id,
+          p_area:row.area||null,p_phone:row.phone,p_phone2:row.phone2||null,p_whatsapp:row.whatsapp||null,
+          p_hours:row.hours||null,p_notes:row.notes||null,p_verified:!!row.verified,
+          p_active:e2.getAttribute('data-dact')==='1'})
+          .then(function(){ toast('اتحدّث الرقم'); dirLoad(); })
+          .catch(function(ex){ toast(ex.message||'مش قادر'); });
+        return;
+      }
+      var e3=ev.target.closest('[data-ddel]');
+      if(e3){
+        if(!confirm('تحذف الرقم ده من الدليل؟')) return;
+        rpc('api_admin_dir_entry_delete',{p_token:state.token,p_id:e3.getAttribute('data-ddel')})
+          .then(function(){ toast('اتحذف الرقم'); dirLoad(); })
+          .catch(function(ex){ toast(ex.message||'مش قادر'); });
+        return;
+      }
+    });
+  }
+
   /* ---------- orders ---------- */
   var ORD_TABS=[['all','الكل'],['new','جديد'],['accepted','مقبول'],['in_progress','قيد التنفيذ'],['on_way','في الطريق'],['done','تم'],['rejected','ملغي']];
   var ordState={tab:'all',q:'',page:1,per:20,rows:[],total:0,counts:{},id:null};
@@ -3483,7 +3836,7 @@
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
     tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
     notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
-    rate:'reviews',tables:'tables',settings:'settings'};
+    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests'};
   var HASH_TAB={};
   for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
   var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
