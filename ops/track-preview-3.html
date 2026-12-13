@@ -577,6 +577,29 @@ function setRoute(phase) {
   startLive();
 }
 
+/* السواق يفضل في نص الشريحة وبعيد عن الحواف */
+var EDGE_PAD = 40;
+function followDriver() {
+  if (!map || !driverMarker) return;
+  var size = map.getSize();
+  if (!size.x || !size.y) return;
+  var pt = map.latLngToContainerPoint(driverMarker.getLatLng());
+  /* لو خرج من نص الشريحة نرجّعه للنص بحركة ناعمة */
+  var cx = size.x / 2, cy = size.y / 2;
+  var bx = Math.max(EDGE_PAD + 10, size.x * 0.22), by = Math.max(EDGE_PAD + 10, size.y * 0.22);
+  if (Math.abs(pt.x - cx) > bx || Math.abs(pt.y - cy) > by) {
+    map.panTo(driverMarker.getLatLng(), { animate: true, duration: 0.7, easeLinearity: 0.4 });
+    return;
+  }
+  /* تأمين إضافي: مفيش ماركر أقل من ٤٠ بكسل من أي حافة */
+  var dx = 0, dy = 0;
+  if (pt.x < EDGE_PAD) dx = EDGE_PAD - pt.x;
+  else if (pt.x > size.x - EDGE_PAD) dx = (size.x - EDGE_PAD) - pt.x;
+  if (pt.y < EDGE_PAD) dy = EDGE_PAD - pt.y;
+  else if (pt.y > size.y - EDGE_PAD) dy = (size.y - EDGE_PAD) - pt.y;
+  if (dx || dy) map.panBy([-dx, -dy], { animate: true, duration: 0.4 });
+}
+
 /* حركة النقطة عشان يبان إنها حية — ماشية على مسار الشوارع */
 function startLive() {
   if (moveTimer) clearInterval(moveTimer);
@@ -590,7 +613,7 @@ function startLive() {
     driverMarker.setLatLng(p);
     if (map) {
       if (map.getZoom() < 15) map.setZoom(16, { animate: true });
-      map.panTo(p, { animate: true, duration: 0.9, easeLinearity: 0.35 });
+      followDriver();
     }
     /* إعادة حساب المسار كل ١٠٠ متر أو ٤٥ ثانية، مش مع كل تحديث */
     if ((pathProg - routeProg >= REROUTE_M || Date.now() - routeAt >= REROUTE_MS) &&
