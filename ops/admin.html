@@ -1350,6 +1350,7 @@
     badge('cntVerify',c.users_pending);
     badge('cntReqs',c.leads_pending);
     badge('cntOrders',c.orders_new);
+    try{ dirBadgePending(); }catch(e){}
   }
 
   function badge(id,n){
@@ -2231,6 +2232,7 @@
 
   /* ---------- طلبات الأرقام ---------- */
   function dirSubs(){
+    dirBadgePending();
     var v=$('vDirsubs');
     v.innerHTML='<div class="dhead"><h2>طلبات الأرقام</h2></div><div class="skel" style="height:180px"></div>';
     rpc('api_admin_dir_subs',{p_token:state.token,p_status:dirState.subFilter}).then(function(rows){
@@ -2278,6 +2280,15 @@
       toast('اتوافق على الرقم ونزل الدليل');
       dirSubs();
     }).catch(function(e){ toast(e.message||'مش قادر'); });
+  }
+  /* عدّاد الطلبات المعلّقة في السايدبار */
+  function dirBadgePending(){
+    if(!state || !state.token) return;
+    rpc('api_admin_dir_subs',{p_token:state.token,p_status:'pending'}).then(function(rows){
+      var el=document.getElementById('cntDirSubs'); if(!el) return;
+      var n=(rows||[]).length;
+      if(n>0){ el.textContent=n; el.classList.remove('hide'); } else { el.classList.add('hide'); }
+    }).catch(function(){});
   }
   function dirSubReject(id){
     dirModal('<h3>رفض الطلب</h3><p class="sub">اكتب سبب الرفض — بيتسجل مع الطلب.</p>'+
