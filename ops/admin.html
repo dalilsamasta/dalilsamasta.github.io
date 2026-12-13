@@ -2339,7 +2339,9 @@
       (g.specs||[]).forEach(function(s){ total+=Number(s.count||0); });
       total+=(g.entries||[]).length;
     });
-    var h='<div class="dhead"><h2>الدليل</h2><span class="dt">'+num(total)+' رقم · '+num(tree.length)+' قسم</span>'+
+    var live=0, stopped=0;
+    tree.forEach(function(g){ if(g.active){ live++; } else { stopped++; } });
+    var h='<div class="dhead"><h2>الدليل</h2><span class="dt">'+num(total)+' رقم · '+num(live)+' قسم شغال'+(stopped?(' · '+num(stopped)+' موقوف'):'')+'</span>'+
           '<div class="dsp"><button class="btn orange sm" id="dirAddEntry">+ رقم جديد</button>'+
           '<button class="btn soft sm" id="dirAddGroup">+ قسم جديد</button></div></div>';
 
