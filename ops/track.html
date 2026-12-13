@@ -398,16 +398,19 @@
 
   function ensureMap() {
     var f = $("mapFrame");
-    if (f) return;
-    f = document.createElement("iframe");
-    f.id = "mapFrame";
-    f.className = "mapframe";
-    f.setAttribute("frameborder", "0");
-    f.setAttribute("scrolling", "no");
-    f.setAttribute("title", "خريطة الطلب");
-    f.src = "map-driver.html?order=" + encodeURIComponent(CODE) + "&phone=" + encodeURIComponent(PHONE);
-    var wrap = document.querySelector(".mapwrap");
-    wrap.insertBefore(f, wrap.firstChild);
+    if (!f) {
+      f = document.createElement("iframe");
+      f.id = "mapFrame";
+      f.className = "mapframe";
+      f.setAttribute("frameborder", "0");
+      f.setAttribute("scrolling", "no");
+      f.setAttribute("title", "خريطة الطلب");
+      var wrap = document.querySelector(".mapwrap");
+      wrap.insertBefore(f, wrap.firstChild);
+    }
+    if (!f.getAttribute("src")) {
+      f.src = "map-driver.html?order=" + encodeURIComponent(CODE) + "&phone=" + encodeURIComponent(PHONE);
+    }
   }
 
   function render(d) {
