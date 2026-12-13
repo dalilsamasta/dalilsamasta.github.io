@@ -578,7 +578,7 @@
       }
       h+='<div class="kpis" style="margin-top:12px">'+
         kpi('o','طلبات النهاردة',num(d.today_orders),num(d.today_new)+' جديد','M4 6h16v13H4zM4 10h16',"today")+
-        kpi('','شغال عليها',num(d.today_active),'مقبول/بيتحضّر/جاهز/مع المندوب','M3 12h13l-3-3M16 12l-3 3',"active")+
+        kpi('','شغال عليها',num(d.today_active),'مقبول · تحضير · مع المندوب','M3 12h13l-3-3M16 12l-3 3',"active")+
         kpi('g','اتسلّمت النهاردة',num(d.today_done),'مبيعات '+egp(d.today_sales),'M5 13l4 4L19 7',"done_today")+
         kpi('r','مرفوضة',num(d.today_rejected),'النهاردة','M6 6l12 12M18 6L6 18',"rejected_today")+
         '</div>';
@@ -696,7 +696,7 @@
       L.innerHTML=rows.length?('<div class="tblwrap"><table class="dtbl"><thead><tr><th>الكود</th><th>العميل</th>'+
         '<th class="hide-sm">الأصناف</th><th>الإجمالي</th><th>الدفع</th><th class="hide-sm">المندوب</th><th>الحالة</th><th></th></tr></thead><tbody>'+
         rows.map(function(o){
-          return '<tr><td class="mono">'+esc(o.code)+'</td><td>'+esc(o.customer_name||'—')+
+          return '<tr data-oid="'+esc(o.id)+'" style="cursor:pointer"><td class="mono">'+esc(o.code)+'</td><td>'+esc(o.customer_name||'—')+
             '<div class="hide-sm" style="color:#8A98B3;font-size:11.5px">'+esc(o.customer_phone||'')+'</div></td>'+
             '<td class="num hide-sm">'+num(o.items_count)+'</td><td class="num">'+egp(o.total)+'</td>'+
             '<td>'+payChip(o.payment_method)+'</td><td class="hide-sm">'+esc(o.driver_name||'—')+'</td>'+
@@ -793,7 +793,7 @@
       else if(s7==='accepted') f='<button class="btn" data-set="preparing">بدء التحضير</button><button class="btn danger" data-set="rejected">رفض</button>';
       else if(s7==='preparing') f='<button class="btn ok" data-set="ready">الطلب جاهز</button>';
       else f='<button class="btn soft" data-close="orderModal">إغلاق</button>';
-      f='<button class="btn soft" id="omPrint">طباعة الفاتورة</button>'+f;
+      f='<button class="btn soft sm" id="omPrint">طباعة الفاتورة</button>'+f;
       $('omFoot').innerHTML=f;
       var pb=$('omPrint');
       if(pb) pb.addEventListener('click',function(){ printInvoice(o,items); });
