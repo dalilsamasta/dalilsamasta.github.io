@@ -435,7 +435,7 @@
             الدليل</button>
           <button class="tab" data-tab="popular">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.6 11h4.8"/></svg>
-            بحث شائع</button>
+            البحث</button>
           <a class="tab" href="/ops/office.html">
             <svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             المناديب <span class="ext">↗</span></a>        </div>
@@ -2597,46 +2597,86 @@
     });
   }
 
-  /* ---------- بحث شائع (كلمات البحث السريع في التطبيق) ---------- */
-  var popState={rows:[],edit:null};
+  /* ---------- البحث: أكتر الكلمات + اللي مش موجود + التثبيت/الإخفاء ---------- */
+  var popState={rows:[],top:[],missing:[],edit:null};
 
   function popLoad(){
     var v=$('vPopular');
     if(!v) return;
-    v.innerHTML='<div class="dhead"><h2>بحث شائع</h2></div><div class="skel" style="height:200px"></div>';
+    v.innerHTML='<div class="dhead"><h2>البحث</h2></div><div class="skel" style="height:200px"></div>';
     rpc('api_admin_popular',{p_token:state.token}).then(function(rows){
-      popState.rows=rows||[]; popRender();
+      popState.rows=rows||[];
+      return rpc('api_admin_search_top',{p_token:state.token});
+    }).then(function(top){
+      popState.top=top||[];
+      return rpc('api_admin_search_missing',{p_token:state.token});
+    }).then(function(miss){
+      popState.missing=miss||[];
+      popRender();
     }).catch(function(e){
-      v.innerHTML='<div class="empty">مش قادر أجيب الكلمات<br><small>'+esc(e.message)+'</small></div>';
+      v.innerHTML='<div class="empty">مش قادر أجيب بيانات البحث<br><small>'+esc(e.message)+'</small></div>';
     });
   }
 
   function popRender(){
-    var rows=popState.rows||[];
-    var act=rows.filter(function(r){ return r.is_active; }).length;
-    var h='<div class="dhead"><h2>بحث شائع</h2><span class="dt">'+num(rows.length)+' كلمة · '+num(act)+' شغالة</span>'+
-          '<div class="dsp"><button class="btn orange sm" id="popAdd">+ كلمة جديدة</button></div></div>';
+    var rows=popState.rows||[], top=popState.top||[], miss=popState.missing||[];
+    var pinned=rows.filter(function(r){ return r.is_pinned && r.is_active; }).length;
+    var h='<div class="dhead"><h2>البحث</h2><span class="dt">'+num(pinned)+' مثبّتة · '+num(top.length)+' كلمة في آخر 30 يوم</span></div>';
+
+    /* 1) أكتر الكلمات */
+    h+='<div class="panel" style="padding:0;overflow:hidden"><div class="ph"><h3>أكتر الكلمات بحثًا</h3></div>'+
+       '<table class="dtbl"><thead><tr><th>الكلمة</th><th>مرات</th><th class="hide-sm">متوسط النتايج</th>'+
+       '<th class="hide-sm">آخر مرة</th><th></th></tr></thead><tbody>';
+    if(!top.length) h+='<tr><td colspan="5" class="muted" style="padding:16px">مفيش بحوث متسجّلة في آخر 30 يوم.</td></tr>';
+    top.forEach(function(t){
+      h+='<tr><td><span class="nm">'+esc(t.word)+'</span></td>'+
+         '<td>'+num(t.searches)+'</td>'+
+         '<td class="hide-sm">'+num(t.results||0)+'</td>'+
+         '<td class="hide-sm">'+esc(dirDay(t.last_at))+'</td>'+
+         '<td style="white-space:nowrap">'+
+           '<button class="btn soft sm" data-popflag="'+esc(t.word)+'" data-flagpin="1">تثبيت</button> '+
+           '<button class="btn soft sm" data-popflag="'+esc(t.word)+'" data-flaghide="1">إخفاء</button>'+
+         '</td></tr>';
+    });
+    h+='</tbody></table></div>';
+
+    /* 2) مبحوث ومش موجود */
+    h+='<div class="panel" style="padding:0;overflow:hidden;margin-top:10px"><div class="ph"><h3>مبحوث ومش موجود</h3></div>'+
+       '<table class="dtbl"><thead><tr><th>الكلمة</th><th>مرات</th><th class="hide-sm">آخر مرة</th><th></th></tr></thead><tbody>';
+    if(!miss.length) h+='<tr><td colspan="4" class="muted" style="padding:16px">مفيش كلمات بحث نتيجتها صفر.</td></tr>';
+    miss.forEach(function(t){
+      h+='<tr><td><span class="nm">'+esc(t.word)+'</span></td>'+
+         '<td>'+num(t.searches)+'</td>'+
+         '<td class="hide-sm">'+esc(dirDay(t.last_at))+'</td>'+
+         '<td style="white-space:nowrap">'+
+           '<button class="btn soft sm" data-popflag="'+esc(t.word)+'" data-flagpin="1">تثبيت</button> '+
+           '<button class="btn soft sm" data-popflag="'+esc(t.word)+'" data-flaghide="1">إخفاء</button>'+
+         '</td></tr>';
+    });
+    h+='</tbody></table></div>';
+
+    /* 3) المثبّتة والمخفية */
+    h+='<div class="dhead" style="margin-top:14px"><h2>كلمات مثبّتة ومخفية</h2>'+
+       '<div class="dsp"><button class="btn orange sm" id="popAdd">+ كلمة</button></div></div>';
     h+='<div class="panel" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr>'+
        '<th>الكلمة</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead><tbody>';
-    if(!rows.length){
-      h+='<tr><td colspan="4" class="muted" style="padding:18px">مفيش كلمات لسه — اضغط «+ كلمة جديدة»</td></tr>';
-    }
+    if(!rows.length) h+='<tr><td colspan="4" class="muted" style="padding:16px">مفيش كلمات لسه.</td></tr>';
     rows.forEach(function(r){
+      var st=(!r.is_active?'موقوفة':(r.is_hidden?'مخفية':(r.is_pinned?'مثبّتة':'عادية')));
+      var cls=(!r.is_active?'rej':(r.is_hidden?'rej':(r.is_pinned?'done':'')));
       h+='<tr><td><span class="nm">'+esc(r.word)+'</span></td>'+
          '<td>'+num(r.sort_order)+'</td>'+
-         '<td><span class="st '+(r.is_active?'done':'rej')+'">'+(r.is_active?'شغالة':'موقوفة')+'</span></td>'+
+         '<td><span class="st '+cls+'">'+st+'</span></td>'+
          '<td style="white-space:nowrap">'+
            '<button class="btn soft sm" data-popedit="'+esc(String(r.id))+'">تعديل</button> '+
+           (r.is_pinned?'<button class="btn soft sm" data-popunpin="'+esc(String(r.id))+'">إلغاء التثبيت</button> ':'')+
+           (r.is_hidden?'<button class="btn soft sm" data-popunhide="'+esc(String(r.id))+'">إظهار</button> ':'')+
            '<button class="btn soft sm" data-poptoggle="'+esc(String(r.id))+'">'+(r.is_active?'إيقاف':'تشغيل')+'</button> '+
            '<button class="btn soft sm" data-popdel="'+esc(String(r.id))+'">حذف</button>'+
          '</td></tr>';
     });
     h+='</tbody></table></div>';
-    if(act>8){
-      h+='<div class="muted" style="margin:8px 2px 0">التطبيق بيعرض أول 8 كلمات شغالة بس — عندك '+num(act)+' شغالة.</div>';
-    }else{
-      h+='<div class="muted" style="margin:8px 2px 0">التطبيق بياخد الكلمات الشغالة بترتيب «الترتيب» وبعدين الاسم، وأقصى 8.</div>';
-    }
+    h+='<div class="muted" style="margin:8px 2px 0">التطبيق بياخد المثبّتة الأول، وبعدين أكتر 8 كلمات من آخر 30 يوم بشرط إن نتيجتها أكبر من صفر ومش مخفية، وأقصى 8 كلمات في الآخر.</div>';
     $('vPopular').innerHTML=h;
   }
 
@@ -2669,21 +2709,55 @@
     });
   }
 
-  /* ---------- بحث شائع wiring ---------- */
+  /* ---------- البحث wiring ---------- */
   if($('vPopular')){
     $('vPopular').addEventListener('click',function(ev){
       if(ev.target.closest('#popAdd')){ popModal(null); return; }
-      var e1=ev.target.closest('[data-popedit]');
-      if(e1){ popModal(popById(e1.getAttribute('data-popedit'))); return; }
-      var e2=ev.target.closest('[data-poptoggle]');
-      if(e2){
-        var r=popById(e2.getAttribute('data-poptoggle'));
-        if(!r) return;
-        rpc('api_admin_popular_save',{p_token:state.token,p_id:r.id,p_word:r.word,p_sort:r.sort_order,
-          p_active:!r.is_active}).then(function(){ toast(r.is_active?'اتوقفت':'اتشغلت'); popLoad(); })
+
+      var f1=ev.target.closest('[data-popflag]');
+      if(f1){
+        var w=f1.getAttribute('data-popflag');
+        var pin=f1.hasAttribute('data-flagpin');
+        var body={p_token:state.token,p_word:w};
+        if(pin){ body.p_pinned=true; body.p_hidden=false; } else { body.p_hidden=true; body.p_pinned=false; }
+        rpc('api_admin_search_flag',body).then(function(){ toast(pin?'اتثبتت':'اتخفت'); popLoad(); })
           .catch(function(e){ toast(e.message||'مش قادر'); });
         return;
       }
+
+      var e1=ev.target.closest('[data-popedit]');
+      if(e1){ popModal(popById(e1.getAttribute('data-popedit'))); return; }
+
+      var u1=ev.target.closest('[data-popunpin]');
+      if(u1){
+        var r1=popById(u1.getAttribute('data-popunpin'));
+        if(!r1) return;
+        rpc('api_admin_search_flag',{p_token:state.token,p_word:r1.word,p_pinned:false})
+          .then(function(){ toast('اتلغى التثبيت'); popLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+
+      var u2=ev.target.closest('[data-popunhide]');
+      if(u2){
+        var r2=popById(u2.getAttribute('data-popunhide'));
+        if(!r2) return;
+        rpc('api_admin_search_flag',{p_token:state.token,p_word:r2.word,p_hidden:false})
+          .then(function(){ toast('بقت ظاهرة'); popLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+
+      var e2=ev.target.closest('[data-poptoggle]');
+      if(e2){
+        var r3=popById(e2.getAttribute('data-poptoggle'));
+        if(!r3) return;
+        rpc('api_admin_popular_save',{p_token:state.token,p_id:r3.id,p_word:r3.word,p_sort:r3.sort_order,
+          p_active:!r3.is_active}).then(function(){ toast(r3.is_active?'اتوقفت':'اتشغلت'); popLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+
       var e3=ev.target.closest('[data-popdel]');
       if(e3){
         if(!confirm('تحذف الكلمة دي نهائي؟')) return;
