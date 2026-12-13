@@ -433,6 +433,9 @@
           <button class="tab" data-tab="dir">
             <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
             الدليل</button>
+          <button class="tab" data-tab="popular">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.6 11h4.8"/></svg>
+            بحث شائع</button>
           <a class="tab" href="/ops/office.html">
             <svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             المناديب <span class="ext">↗</span></a>        </div>
@@ -547,6 +550,7 @@
     <div id="vNotify2" class="hide"></div>
     <div id="vDirsubs" class="hide"></div>
     <div id="vDir" class="hide"></div>
+    <div id="vPopular" class="hide"></div>
       </div>
     </div>
   </div>
@@ -1186,7 +1190,7 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
@@ -1208,6 +1212,7 @@
     if(state.tab==='notify2') ntfLoad();
     if(state.tab==='dir') dirLoad();
     if(state.tab==='dirsubs') dirSubs();
+    if(state.tab==='popular') popLoad();
   }
 
   /* ---------- home ---------- */
@@ -2592,6 +2597,104 @@
     });
   }
 
+  /* ---------- بحث شائع (كلمات البحث السريع في التطبيق) ---------- */
+  var popState={rows:[],edit:null};
+
+  function popLoad(){
+    var v=$('vPopular');
+    if(!v) return;
+    v.innerHTML='<div class="dhead"><h2>بحث شائع</h2></div><div class="skel" style="height:200px"></div>';
+    rpc('api_admin_popular',{p_token:state.token}).then(function(rows){
+      popState.rows=rows||[]; popRender();
+    }).catch(function(e){
+      v.innerHTML='<div class="empty">مش قادر أجيب الكلمات<br><small>'+esc(e.message)+'</small></div>';
+    });
+  }
+
+  function popRender(){
+    var rows=popState.rows||[];
+    var act=rows.filter(function(r){ return r.is_active; }).length;
+    var h='<div class="dhead"><h2>بحث شائع</h2><span class="dt">'+num(rows.length)+' كلمة · '+num(act)+' شغالة</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="popAdd">+ كلمة جديدة</button></div></div>';
+    h+='<div class="panel" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr>'+
+       '<th>الكلمة</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    if(!rows.length){
+      h+='<tr><td colspan="4" class="muted" style="padding:18px">مفيش كلمات لسه — اضغط «+ كلمة جديدة»</td></tr>';
+    }
+    rows.forEach(function(r){
+      h+='<tr><td><span class="nm">'+esc(r.word)+'</span></td>'+
+         '<td>'+num(r.sort_order)+'</td>'+
+         '<td><span class="st '+(r.is_active?'done':'rej')+'">'+(r.is_active?'شغالة':'موقوفة')+'</span></td>'+
+         '<td style="white-space:nowrap">'+
+           '<button class="btn soft sm" data-popedit="'+esc(String(r.id))+'">تعديل</button> '+
+           '<button class="btn soft sm" data-poptoggle="'+esc(String(r.id))+'">'+(r.is_active?'إيقاف':'تشغيل')+'</button> '+
+           '<button class="btn soft sm" data-popdel="'+esc(String(r.id))+'">حذف</button>'+
+         '</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(act>8){
+      h+='<div class="muted" style="margin:8px 2px 0">التطبيق بيعرض أول 8 كلمات شغالة بس — عندك '+num(act)+' شغالة.</div>';
+    }else{
+      h+='<div class="muted" style="margin:8px 2px 0">التطبيق بياخد الكلمات الشغالة بترتيب «الترتيب» وبعدين الاسم، وأقصى 8.</div>';
+    }
+    $('vPopular').innerHTML=h;
+  }
+
+  function popById(id){
+    var rows=popState.rows||[];
+    for(var i=0;i<rows.length;i++){ if(String(rows[i].id)===String(id)) return rows[i]; }
+    return null;
+  }
+
+  function popModal(r){
+    r=r||{};
+    dirModal('<h3>'+(r.id?'تعديل كلمة':'كلمة جديدة')+'</h3>'+
+      '<label for="pmWord">الكلمة</label><input id="pmWord" value="'+esc(r.word||'')+'" placeholder="مثال: سباك">'+
+      '<label for="pmSort">الترتيب</label><input id="pmSort" inputmode="numeric" value="'+esc(String(r.sort_order!=null?r.sort_order:(popState.rows.length+1)))+'">'+
+      '<label for="pmActive">الحالة</label>'+
+      '<select id="pmActive"><option value="1"'+(r.is_active===false?'':' selected')+'>شغالة</option>'+
+      '<option value="0"'+(r.is_active===false?' selected':'')+'>موقوفة</option></select>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="pmSave">حفظ</button></div>');
+    $('pmSave').addEventListener('click',function(){
+      var btn=$('pmSave'); btn.disabled=true; $('dmErr').textContent='';
+      var word=($('pmWord').value||'').trim();
+      var sort=Number(($('pmSort').value||'0').replace(/[^0-9-]/g,''))||0;
+      if(word.length<2){ btn.disabled=false; $('dmErr').textContent='اكتب كلمة (حرفين على الأقل)'; return; }
+      rpc('api_admin_popular_save',{p_token:state.token,p_id:r.id||null,p_word:word,p_sort:sort,
+        p_active:$('pmActive').value==='1'}).then(function(){
+        dirClose(); toast('اتحفظت الكلمة'); popLoad();
+      }).catch(function(e){ btn.disabled=false; $('dmErr').textContent=e.message||'مش قادر'; });
+    });
+  }
+
+  /* ---------- بحث شائع wiring ---------- */
+  if($('vPopular')){
+    $('vPopular').addEventListener('click',function(ev){
+      if(ev.target.closest('#popAdd')){ popModal(null); return; }
+      var e1=ev.target.closest('[data-popedit]');
+      if(e1){ popModal(popById(e1.getAttribute('data-popedit'))); return; }
+      var e2=ev.target.closest('[data-poptoggle]');
+      if(e2){
+        var r=popById(e2.getAttribute('data-poptoggle'));
+        if(!r) return;
+        rpc('api_admin_popular_save',{p_token:state.token,p_id:r.id,p_word:r.word,p_sort:r.sort_order,
+          p_active:!r.is_active}).then(function(){ toast(r.is_active?'اتوقفت':'اتشغلت'); popLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+      var e3=ev.target.closest('[data-popdel]');
+      if(e3){
+        if(!confirm('تحذف الكلمة دي نهائي؟')) return;
+        rpc('api_admin_popular_delete',{p_token:state.token,p_id:Number(e3.getAttribute('data-popdel'))})
+          .then(function(){ toast('اتحذفت'); popLoad(); })
+          .catch(function(e){ toast(e.message||'مش قادر'); });
+        return;
+      }
+    });
+  }
+
   /* ---------- orders ---------- */
   var ORD_TABS=[['all','الكل'],['new','جديد'],['accepted','مقبول'],['in_progress','قيد التنفيذ'],['on_way','في الطريق'],['done','تم'],['rejected','ملغي']];
   var ordState={tab:'all',q:'',page:1,per:20,rows:[],total:0,counts:{},id:null};
@@ -3882,7 +3985,7 @@
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
     tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
     notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
-    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests'};
+    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular'};
   var HASH_TAB={};
   for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
   var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
