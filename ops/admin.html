@@ -431,6 +431,9 @@
           <button class="tab" data-tab="homesec">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h3M7 16.5h6"/></svg>
             أقسام الهوم</button>
+          <button class="tab" data-tab="quick">
+            <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>
+            خدمات سريعة</button>
         </div>
 
         <div class="ngrp">
@@ -550,6 +553,7 @@
 
     <div id="vHome"></div>
     <div id="vHomesec" class="hide"></div>
+    <div id="vQuick" class="hide"></div>
     <div id="vShops" class="hide"></div>
     <div id="vReqs" class="hide"></div>
     <div id="vVerify" class="hide"></div>
@@ -1221,11 +1225,12 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers','homesec'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers','homesec','quick'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
     if(state.tab==='homesec') homeSecLoad();
+    if(state.tab==='quick') qsLoad();
     if(state.tab==='shops') loadShops();
     if(state.tab==='ads') loadAds();
     if(state.tab==='notif') loadNotif();
@@ -1712,6 +1717,131 @@
      .catch(function(e){ alert(e.message); })
      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
   });
+
+  /* ---------- quick services ---------- */
+  var qsState={rows:[],cats:[],specs:[]};
+  function qsLoad(){
+    var v=$('vQuick');
+    v.innerHTML='<div class="dhead"><h2>خدمات سريعة</h2></div><div class="skel" style="height:200px"></div>';
+    Promise.all([
+      rpc('api_admin_quick_services',{p_token:state.token}),
+      rpc('api_admin_taxonomy',{p_token:state.token,p_city:cityState.cur}).catch(function(){ return {categories:[]}; }),
+      rpc('api_admin_dir_tree',{p_token:state.token,p_city:cityState.cur}).catch(function(){ return []; })
+    ]).then(function(res){
+      qsState.rows=res[0]||[];
+      qsState.cats=(res[1]&&res[1].categories)||[];
+      var specs=[];
+      (res[2]||[]).forEach(function(g){ (g.specs||[]).forEach(function(sp){ specs.push({id:sp.id,name:sp.name,group:g.name}); }); });
+      qsState.specs=specs;
+      qsRender();
+    }).catch(function(e){ v.innerHTML='<div class="empty">مش قادر أجيب الخدمات<br><small>'+esc(e.message)+'</small></div>'; });
+  }
+  function qsRender(){
+    var rows=qsState.rows||[];
+    var act=rows.filter(function(r){ return r.active; }).length;
+    var h='<div class="dhead"><h2>خدمات سريعة</h2><span class="dt">'+num(act)+' ظاهر من '+num(rows.length)+'</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="qsAdd">+ خدمة جديدة</button></div></div>';
+    h+='<p class="muted" style="margin:0 2px 10px">دي الأيقونات اللي بتظهر في شريط «خدمات سريعة» على الهوم. كل خدمة بتفتح تخصص في تاب الدليل أو تصنيف محلات.</p>';
+    h+='<div class="panel" style="padding:0 12px">';
+    if(!rows.length) h+='<div class="muted" style="padding:14px 0">مفيش خدمات لسه.</div>';
+    rows.forEach(function(r,i){
+      var target=r.specialty_name?('دليل: '+r.specialty_name):(r.category_name?('تصنيف: '+r.category_name):'بدون وجهة');
+      h+='<div class="row" style="padding:9px 0;border-bottom:1px solid #F1F4F9;gap:7px;align-items:center;flex-wrap:wrap">'+
+          '<b style="flex:1;min-width:90px;font-size:13.5px">'+esc(r.label)+'</b>'+
+          '<span class="muted" style="font-size:11px;direction:ltr">'+esc(r.icon||'—')+'</span>'+
+          '<span class="st '+(r.specialty_name||r.category_name?'acc':'rej')+'" style="font-size:10.5px">'+esc(target)+'</span>'+
+          '<span class="st '+(r.active?'done':'rej')+'">'+(r.active?'ظاهر':'موقوف')+'</span>'+
+          '<button class="btn soft sm" data-qup="'+r.id+'">▲</button>'+
+          '<button class="btn soft sm" data-qdown="'+r.id+'">▼</button>'+
+          '<button class="btn soft sm" data-qedit="'+r.id+'">تعديل</button>'+
+          '<button class="btn sm danger" data-qdel="'+r.id+'">حذف</button>'+
+        '</div>';
+    });
+    h+='</div>';
+    $('vQuick').innerHTML=h;
+  }
+  function qsById(id){
+    var rows=qsState.rows||[];
+    for(var i=0;i<rows.length;i++){ if(String(rows[i].id)===String(id)) return rows[i]; }
+    return null;
+  }
+  function qsTargetOptions(r){
+    var specSel=r&&r.dir_specialty_id?('s:'+r.dir_specialty_id):'';
+    var catSel=r&&r.category_id?('c:'+r.category_id):'';
+    var out='<option value=""'+((!specSel&&!catSel)?' selected':'')+'>بدون وجهة</option>';
+    out+='<optgroup label="تخصصات الدليل">'+(qsState.specs||[]).map(function(sp){
+      return '<option value="s:'+sp.id+'"'+(specSel==='s:'+sp.id?' selected':'')+'>'+esc(sp.name)+' — '+esc(sp.group)+'</option>';
+    }).join('')+'</optgroup>';
+    out+='<optgroup label="تصنيفات المحلات">'+(qsState.cats||[]).map(function(c){
+      return '<option value="c:'+c.id+'"'+(catSel==='c:'+c.id?' selected':'')+'>'+esc(c.name)+'</option>';
+    }).join('')+'</optgroup>';
+    return out;
+  }
+  var QS_ICONS=['plumber','electrician','carpenter','ac','moving','cleaning','car','doctor','pharmacy','food','delivery','phone','tools','paint','glass','tailor'];
+  function qsModal(r,isNew){
+    r=r||{};
+    dirModal('<h3>'+(isNew?'خدمة جديدة':'تعديل خدمة')+'</h3>'+
+      '<label for="qsLabel">الاسم اللي يظهر</label>'+
+      '<input id="qsLabel" value="'+esc(r.label||'')+'" placeholder="مثال: سباك">'+
+      '<label for="qsIcon">الأيقونة (مفتاح من مكتبة التطبيق)</label>'+
+      '<input id="qsIcon" dir="ltr" value="'+esc(r.icon||'')+'" placeholder="plumber">'+
+      '<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:6px">'+QS_ICONS.map(function(k){
+        return '<button type="button" class="btn soft sm" data-qicon="'+k+'" style="font-size:11px;direction:ltr">'+k+'</button>';
+      }).join('')+'</div>'+
+      '<label for="qsTarget">تفتح إيه لما تتدوس</label>'+
+      '<select id="qsTarget">'+qsTargetOptions(r)+'</select>'+
+      '<div class="grid2">'+
+      '<div><label for="qsSort">الترتيب</label><input id="qsSort" inputmode="numeric" value="'+esc(String(r.sort!=null?r.sort:(qsState.rows.length+1)))+'"></div>'+
+      '<div><label for="qsActive">الحالة</label><select id="qsActive">'+
+        '<option value="1"'+(r.active===false?'':' selected')+'>ظاهر</option>'+
+        '<option value="0"'+(r.active===false?' selected':'')+'>موقوف</option></select></div></div>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="qsSave">حفظ</button></div>');
+    [].forEach.call(document.querySelectorAll('[data-qicon]'),function(b){
+      b.addEventListener('click',function(){ $('qsIcon').value=b.getAttribute('data-qicon'); });
+    });
+    $('qsSave').addEventListener('click',function(){
+      var label=($('qsLabel').value||'').trim();
+      if(!label){ $('dmErr').textContent='اكتب اسم الخدمة'; return; }
+      var tv=$('qsTarget').value||'';
+      var spec=tv.indexOf('s:')===0?Number(tv.slice(2)):null;
+      var cat=tv.indexOf('c:')===0?Number(tv.slice(2)):null;
+      var b=$('qsSave'); b.disabled=true; b.textContent='بيحفظ…';
+      rpc('api_admin_quick_service_save',{p_token:state.token,p_id:isNew?null:Number(r.id),
+        p_label:label,p_icon:($('qsIcon').value||'').trim()||null,
+        p_category_id:cat,p_dir_specialty_id:spec,
+        p_sort:Number($('qsSort').value||0),p_active:$('qsActive').value==='1'})
+        .then(function(){ dirClose(); toast(isNew?'اتضافت':'اتحفظ'); qsLoad(); })
+        .catch(function(e){ b.disabled=false; b.textContent='حفظ'; $('dmErr').textContent=(e&&e.message)||'مش قادر'; });
+    });
+  }
+  function qsMove(id,dir){
+    var rows=(qsState.rows||[]).slice(), i=-1;
+    for(var k=0;k<rows.length;k++){ if(String(rows[k].id)===String(id)){ i=k; break; } }
+    var j=i+dir;
+    if(i<0||j<0||j>=rows.length) return;
+    var tmp=rows[i]; rows[i]=rows[j]; rows[j]=tmp;
+    rpc('api_admin_quick_services_reorder',{p_token:state.token,p_ids:rows.map(function(x){ return Number(x.id); })})
+      .then(function(){ qsLoad(); })
+      .catch(function(e){ toast((e&&e.message)||'مش قادر أرتب'); });
+  }
+  if($('vQuick')){
+    $('vQuick').addEventListener('click',function(ev){
+      if(ev.target.closest('#qsAdd')){ qsModal(null,true); return; }
+      var e1=ev.target.closest('[data-qedit]'); if(e1){ qsModal(qsById(e1.getAttribute('data-qedit')),false); return; }
+      var u=ev.target.closest('[data-qup]'); if(u){ qsMove(u.getAttribute('data-qup'),-1); return; }
+      var d=ev.target.closest('[data-qdown]'); if(d){ qsMove(d.getAttribute('data-qdown'),1); return; }
+      var x=ev.target.closest('[data-qdel]');
+      if(x){
+        var row=qsById(x.getAttribute('data-qdel'));
+        if(!confirm('تحذف خدمة «'+((row&&row.label)||'')+'»؟')) return;
+        rpc('api_admin_quick_service_delete',{p_token:state.token,p_id:Number(x.getAttribute('data-qdel'))})
+          .then(function(){ toast('اتحذفت'); qsLoad(); })
+          .catch(function(e){ toast((e&&e.message)||'مش قادر أحذف'); });
+      }
+    });
+  }
 
   /* ---------- home sections (builder) ---------- */
   var AD_STYLES=[['jobs','وظائف'],['shop_signup','تسجيل محل'],['new_shop','محل جديد'],['service','خدمة أو فرع'],['brand','براند']];
@@ -4742,7 +4872,7 @@
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
     tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
     notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
-    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular',homesec:'home-sections',cities:'cities'};
+    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular',homesec:'home-sections',cities:'cities',quick:'quick-services'};
   var HASH_TAB={};
   for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
   var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
