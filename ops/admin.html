@@ -2159,10 +2159,169 @@
   /* ---------- taxonomy (المجموعات + الأقسام) ---------- */
   function loadTax(){
     $('vTax').innerHTML='<div class="empty">بيحمّل…</div>';
-    rpc('api_admin_taxonomy',{p_token:state.token}).then(function(t){
-      state.tax=t||{};
+    Promise.all([
+      rpc('api_admin_taxonomy',{p_token:state.token}),
+      rpc('api_admin_home_sections',{p_token:state.token}).catch(function(){ return []; })
+    ]).then(function(res){
+      state.tax=res[0]||{};
+      var hs=(res[1]||[]).filter(function(x){ return x.type==='categories'; })[0];
+      state.catLimit=(hs&&hs.settings&&hs.settings.limit)?Number(hs.settings.limit):8;
       renderTax();
     }).catch(function(e){ $('vTax').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+
+  var CAT_ICONS=['🍽️','🍖','☕','🍰','🍞','🐟','💊','🛒','🏪','🥬','👕','👟','📱','🔌','🏠','🧱','🛠️','🔧','💇','🧺','🩺','🧪','📚','🚗','🏛️','📖','🎁','🏗️','✂️','💻','🎮','🧸','💧','⚡','🚚','🎉'];
+  var CAT_COLORS=['#F5822A','#14224A','#1B9C63','#2F6FED','#8B5CF6','#D64545','#0E9AA7','#D9B45B'];
+
+  function catById(id){
+    var cs=taxCats();
+    for(var i=0;i<cs.length;i++){ if(String(cs[i].id)===String(id)) return cs[i]; }
+    return null;
+  }
+  function catMove(id,dir){
+    var rows=taxCats().slice(), i=-1;
+    for(var k=0;k<rows.length;k++){ if(String(rows[k].id)===String(id)){ i=k; break; } }
+    var j=i+dir;
+    if(i<0||j<0||j>=rows.length) return;
+    var tmp=rows[i]; rows[i]=rows[j]; rows[j]=tmp;
+    rpc('api_admin_categories_reorder',{p_token:state.token,p_ids:rows.map(function(x){ return Number(x.id); })})
+      .then(function(){ loadTax(); })
+      .catch(function(e){ toast((e&&e.message)||'مش قادر أرتب'); });
+  }
+  function uploadCatImage(file,id){
+    var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+    if(['jpg','jpeg','png','webp'].indexOf(ext)<0) ext='jpg';
+    var path='categories/'+id+'-'+Date.now()+'.'+ext;
+    return fetch(API+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':file.type||'image/jpeg'},
+      body:file}).then(function(r){
+        if(!r.ok) return r.text().then(function(t){ throw new Error('الرفع فشل: '+t.slice(0,120)); });
+        return API+'/storage/v1/object/public/'+BUCKET+'/'+path;
+      });
+  }
+  function catDelete(c){
+    if(!c) return;
+    var others=taxCats().filter(function(x){ return String(x.id)!==String(c.id); });
+    var opts=others.map(function(x){ return '<option value="'+esc(String(x.id))+'">'+esc(x.name)+'</option>'; }).join('');
+    var need=Number(c.shops||0)>0;
+    dirModal('<h3>حذف تصنيف «'+esc(c.name)+'»</h3>'+
+      (need?('<p class="err" style="text-align:start">التصنيف ده فيه '+num(c.shops)+' محل. اختار تصنيف بديل تتنقل له المحلات الأول، وبعد كده يتحذف.</p>'+
+        '<label for="ctReplace">تصنيف بديل</label><select id="ctReplace"><option value="">اختار تصنيف…</option>'+opts+'</select>')
+       :'<p class="muted">التصنيف ده مفيهوش محلات، هيتحذف على طول.</p>')+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn danger" id="ctDel">حذف</button></div>');
+    $('ctDel').addEventListener('click',function(){
+      var repv=need?(($('ctReplace')||{}).value||null):null;
+      if(need && !repv){ $('dmErr').textContent='اختار تصنيف بديل'; return; }
+      var b=$('ctDel'); b.disabled=true; b.textContent='بيحذف…';
+      rpc('api_admin_category_delete2',{p_token:state.token,p_id:Number(c.id),p_replace_with:repv?Number(repv):null})
+        .then(function(r){ dirClose(); toast(r&&r.moved_shops?('اتنقل '+num(r.moved_shops)+' محل واتحذف'):'اتحذف'); loadTax(); })
+        .catch(function(e){ b.disabled=false; b.textContent='حذف'; $('dmErr').textContent=(e&&e.message)||'مش قادر أحذف'; });
+    });
+  }
+  function catModal(c,isNew){
+    c=c||{};
+    var selIcon=c.icon||'🏷️', selColor=c.color||'#F5822A';
+    var ic=CAT_ICONS.map(function(e){
+      return '<button type="button" class="btn soft sm" data-pickicon="'+e+'" style="font-size:17px;padding:4px 7px'+(e===selIcon?';border:2px solid #F5822A':'')+'">'+e+'</button>';
+    }).join('');
+    var cl=CAT_COLORS.map(function(x){
+      return '<button type="button" data-pickcolor="'+x+'" style="width:30px;height:30px;border-radius:8px;background:'+x+';border:2px solid '+(x===selColor?'#14224A':'rgba(0,0,0,.08)')+';cursor:pointer"></button>';
+    }).join('');
+    var groups=taxGroups();
+    dirModal('<h3>'+(isNew?'تصنيف جديد':'تعديل تصنيف')+'</h3>'+
+      '<label for="ctName">الاسم</label><input id="ctName" value="'+esc(c.name||'')+'" placeholder="مثال: مطاعم">'+
+      '<label>صورة التصنيف (بتظهر في الهوم)</label>'+
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+        '<img id="ctPrev" src="'+esc(c.image_url||'')+'" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#EEF2F9;display:'+(c.image_url?'block':'none')+'">'+
+        '<button type="button" class="btn soft sm" id="ctPick">اختار صورة</button>'+
+        '<button type="button" class="btn soft sm" id="ctClear">شيل الصورة</button>'+
+        '<input type="file" id="ctFile" accept="image/*" style="display:none">'+
+      '</div>'+
+      '<label>الأيقونة (بتظهر لو مفيش صورة)</label>'+
+      '<div class="row" style="gap:5px;flex-wrap:wrap" id="ctIcons">'+ic+'</div>'+
+      '<input type="hidden" id="ctIcon" value="'+esc(selIcon)+'">'+
+      '<label>لون التصنيف</label>'+
+      '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">'+cl+
+        '<input class="i" id="ctColor" style="max-width:112px;height:34px;direction:ltr" value="'+esc(selColor)+'"></div>'+
+      '<label for="ctBadge">الشارة (جديد / سريع / نص حر)</label>'+
+      '<input id="ctBadge" value="'+esc(c.badge_text||'')+'" placeholder="جديد / سريع / خصم 15%">'+
+      '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">'+
+        '<button type="button" class="btn soft sm" data-pickbadge="جديد">جديد</button>'+
+        '<button type="button" class="btn soft sm" data-pickbadge="سريع">سريع</button>'+
+        '<button type="button" class="btn soft sm" data-pickbadge="">فاضي</button></div>'+
+      '<div class="grid2">'+
+      '<div><label for="ctBColor">لون الشارة</label><select id="ctBColor">'+
+        '<option value="orange"'+((c.badge_color||'orange')!=='navy'?' selected':'')+'>برتقالي</option>'+
+        '<option value="navy"'+((c.badge_color||'orange')==='navy'?' selected':'')+'>كحلي</option></select></div>'+
+      '<div><label for="ctBActive">الشارة ظاهرة؟</label><select id="ctBActive">'+
+        '<option value="1"'+(c.badge_active?' selected':'')+'>ظاهرة</option>'+
+        '<option value="0"'+(c.badge_active?'':' selected')+'>مخفية</option></select></div></div>'+
+      '<div class="grid2">'+
+      '<div><label for="ctGroup">المجموعة</label><select id="ctGroup"><option value="">بدون مجموعة</option>'+
+        groups.map(function(g){ return '<option value="'+esc(g.id)+'"'+(String(c.group_id)===String(g.id)?' selected':'')+'>'+esc(g.name)+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="ctSort">الترتيب</label><input id="ctSort" inputmode="numeric" value="'+esc(String(c.sort_order!=null?c.sort_order:(taxCats().length+1)))+'"></div></div>'+
+      '<label for="ctActive">الحالة</label><select id="ctActive">'+
+        '<option value="1"'+(c.is_active===false?'':' selected')+'>ظاهر في الهوم والدليل</option>'+
+        '<option value="0"'+(c.is_active===false?' selected':'')+'>مخفي</option></select>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="ctSave">حفظ</button></div>');
+
+    var imgCleared=false;
+    $('ctPick').addEventListener('click',function(){ $('ctFile').click(); });
+    $('ctFile').addEventListener('change',function(){
+      var f=(this.files||[])[0]; if(!f) return;
+      imgCleared=false;
+      $('ctPrev').src=URL.createObjectURL(f); $('ctPrev').style.display='block';
+    });
+    $('ctClear').addEventListener('click',function(){
+      imgCleared=true; $('ctPrev').style.display='none'; $('ctFile').value='';
+    });
+    [].forEach.call(document.querySelectorAll('[data-pickicon]'),function(b){
+      b.addEventListener('click',function(){
+        $('ctIcon').value=b.getAttribute('data-pickicon');
+        [].forEach.call(document.querySelectorAll('[data-pickicon]'),function(x){ x.style.border=''; });
+        b.style.border='2px solid #F5822A';
+      });
+    });
+    [].forEach.call(document.querySelectorAll('[data-pickcolor]'),function(b){
+      b.addEventListener('click',function(){ $('ctColor').value=b.getAttribute('data-pickcolor'); });
+    });
+    [].forEach.call(document.querySelectorAll('[data-pickbadge]'),function(b){
+      b.addEventListener('click',function(){ $('ctBadge').value=b.getAttribute('data-pickbadge'); });
+    });
+    $('ctSave').addEventListener('click',function(){
+      var name=($('ctName').value||'').trim();
+      if(!name){ $('dmErr').textContent='اكتب اسم التصنيف'; return; }
+      var btn=$('ctSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+      var file=($('ctFile').files||[])[0];
+      var id=isNew?null:Number(c.id);
+      function body(extra){
+        var b={p_token:state.token,p_id:id,p_name:name,
+          p_icon:($('ctIcon').value||null),p_color:($('ctColor').value||null),
+          p_badge:($('ctBadge').value||'').trim()||null,
+          p_badge_color:$('ctBColor').value,p_badge_active:$('ctBActive').value==='1',
+          p_group_id:$('ctGroup').value||null,p_sort:Number($('ctSort').value||0),
+          p_active:$('ctActive').value==='1'};
+        if(extra&&extra.image!==undefined) b.p_image_url=extra.image;
+        return rpc('api_admin_category_save2',b);
+      }
+      var pr;
+      if(file && id){
+        pr=uploadCatImage(file,id).then(function(u){ return body({image:u}); });
+      } else if(file && !id){
+        pr=body({image:''}).then(function(r){
+          id=r.id;
+          return uploadCatImage(file,id).then(function(u){ return body({image:u}); });
+        });
+      } else {
+        pr=body({image:imgCleared?'':null});
+      }
+      pr.then(function(){ dirClose(); toast(isNew?'اتضاف التصنيف':'اتحفظ'); loadTax(); })
+        .catch(function(e){ btn.disabled=false; btn.textContent='حفظ'; $('dmErr').textContent=(e&&e.message)||'مش قادر'; });
+    });
   }
 
   function taxGroups(){ return (state.tax&&state.tax.groups)||[]; }
@@ -2184,22 +2343,22 @@
     }
 
     function catRow(c){
-      var opts='<option value="">بدون مجموعة</option>'+groups.map(function(g){
-        return '<option value="'+esc(g.id)+'"'+(String(c.group_id)===String(g.id)?' selected':'')+'>'+esc(g.name)+'</option>';
-      }).join('');
-      return '<div class="row" style="padding:8px 0;border-bottom:1px solid #F1F4F9;gap:6px;flex-wrap:wrap">'+
-        '<input class="i" style="max-width:140px;height:38px" data-cname="'+c.id+'" value="'+esc(c.name)+'">'+
-        '<select class="i" style="max-width:170px;height:38px" data-cgrp="'+c.id+'">'+opts+'</select>'+
-        '<input class="i" style="max-width:70px;height:38px" data-csort="'+c.id+'" value="'+num(c.sort_order)+'" inputmode="numeric">'+
-        '<input class="i" style="max-width:120px;height:38px" data-cbadge="'+c.id+'" value="'+esc(c.badge_text||'')+'" placeholder="شارة: جديد / خصم 15%">'+
-        '<select class="i" style="max-width:92px;height:38px" data-ccolor="'+c.id+'">'+
-          '<option value="orange"'+((c.badge_color||'orange')!=='navy'?' selected':'')+'>برتقالي</option>'+
-          '<option value="navy"'+((c.badge_color||'orange')==='navy'?' selected':'')+'>كحلي</option></select>'+
-        '<select class="i" style="max-width:104px;height:38px" data-cbactive="'+c.id+'">'+
-          '<option value="1"'+(c.badge_active?' selected':'')+'>الشارة ظاهرة</option>'+
-          '<option value="0"'+(c.badge_active?'':' selected')+'>الشارة مخفية</option></select>'+
-        '<button class="btn" data-csave="'+c.id+'" style="height:38px">حفظ</button>'+
-        '<button class="btn" data-cdel="'+c.id+'" style="height:38px;color:#B43636">حذف</button>'+
+      var badge=(c.badge_active && c.badge_text)
+        ? '<span class="st '+(c.badge_color==='navy'?'acc':'new')+'" style="font-size:10.5px">'+esc(c.badge_text)+'</span>' : '';
+      var thumb=c.image_url
+        ? '<img src="'+esc(c.image_url)+'" alt="" style="width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 auto">'
+        : '<span style="width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#F4F6FA;flex:0 0 auto">'+esc(c.icon||'🏷️')+'</span>';
+      return '<div class="row" style="padding:8px 0;border-bottom:1px solid #F1F4F9;gap:7px;align-items:center;flex-wrap:wrap">'+
+        thumb+
+        '<b style="flex:1;min-width:96px;font-size:13.5px">'+esc(c.name)+'</b>'+
+        '<span title="'+esc(c.color||'')+'" style="width:14px;height:14px;border-radius:4px;background:'+esc(c.color||'#C9D2E3')+';display:inline-block;flex:0 0 auto"></span>'+
+        badge+
+        '<span class="st '+(c.is_active?'done':'rej')+'">'+(c.is_active?'ظاهر':'مخفي')+'</span>'+
+        '<span class="muted" style="font-size:11px">'+num(c.shops||0)+' محل</span>'+
+        '<button class="btn soft sm" data-cup="'+c.id+'">▲</button>'+
+        '<button class="btn soft sm" data-cdown="'+c.id+'">▼</button>'+
+        '<button class="btn soft sm" data-cedit="'+c.id+'">تعديل</button>'+
+        '<button class="btn sm danger" data-cdel2="'+c.id+'">حذف</button>'+
         '</div>';
     }
 
@@ -2212,15 +2371,16 @@
       '<input class="i" id="newGSort" placeholder="ترتيب" style="max-width:74px;height:38px" inputmode="numeric">'+
       '<button class="btn orange" id="addGroup" style="height:38px">+ مجموعة</button></div></div>';
 
-    h+='<div class="card"><h3>الأقسام <span class="muted">('+num(cats.length)+')</span></h3>'+
-      '<div class="muted" style="font-size:12px;margin-bottom:8px">كل قسم تختار له المجموعة بتاعته من القائمة وبتضغط حفظ.</div>'+
-      (cats.length?cats.map(catRow).join(''):'<div class="empty">مفيش أقسام</div>')+
-      '<div class="row" style="padding-top:10px;gap:6px;flex-wrap:wrap">'+
-      '<input class="i" id="newCName" placeholder="اسم قسم جديد" style="max-width:150px;height:38px">'+
-      '<select class="i" id="newCGrp" style="max-width:170px;height:38px"><option value="">بدون مجموعة</option>'+
-        groups.map(function(g){ return '<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>'; }).join('')+'</select>'+
-      '<input class="i" id="newCSort" placeholder="ترتيب" style="max-width:74px;height:38px" inputmode="numeric">'+
-      '<button class="btn orange" id="addCat" style="height:38px">+ قسم</button></div></div>';
+    h+='<div class="card"><h3>التصنيفات <span class="muted">('+num(cats.length)+')</span></h3>'+
+      '<div class="muted" style="font-size:12px;margin-bottom:8px">دي اللي بتظهر في شبكة «تصنيفات المحلات» في الهوم، ونفس الترتيب بيتطبق في تاب الدليل.</div>'+
+      '<div class="row" style="gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'+
+        '<span style="font-size:12.5px;color:#4A5A78">عدد التصنيفات في شبكة الهوم</span>'+
+        '<input class="i" id="catLimit" style="max-width:78px;height:36px" value="'+esc(String(state.catLimit||8))+'" inputmode="numeric">'+
+        '<button class="btn soft sm" id="catLimitSave" style="height:36px">حفظ العدد</button>'+
+        '<button class="btn orange sm" id="catAdd" style="height:36px;margin-inline-start:auto">+ تصنيف جديد</button>'+
+      '</div>'+
+      (cats.length?cats.map(catRow).join(''):'<div class="empty">مفيش تصنيفات</div>')+
+      '</div>';
 
     h+='<div class="card"><h3>المناطق <span class="muted">('+num((t.areas||[]).length)+')</span></h3>'+
       (t.areas||[]).map(function(a){
@@ -2256,33 +2416,28 @@
           .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحذف'); });
       });
     });
-    box.querySelectorAll('[data-csave]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var id=b.getAttribute('data-csave');
-        var nm=(box.querySelector('[data-cname="'+id+'"]')||{}).value||'';
-        var gid=(box.querySelector('[data-cgrp="'+id+'"]')||{}).value||null;
-        var so=Number((box.querySelector('[data-csort="'+id+'"]')||{}).value||0);
-        var bd=(box.querySelector('[data-cbadge="'+id+'"]')||{}).value||'';
-        var bc=(box.querySelector('[data-ccolor="'+id+'"]')||{}).value||'orange';
-        var ba=(box.querySelector('[data-cbactive="'+id+'"]')||{}).value==='1';
-        b.disabled=true;
-        rpc('api_admin_category_save',{p_token:state.token,p_id:Number(id),p_name:nm,p_group_id:gid,p_sort:so,p_active:true})
-          .then(function(){
-            return rpc('api_admin_category_badge_save',{p_token:state.token,p_id:Number(id),p_badge:bd,p_color:bc,p_active:ba});
-          })
-          .then(function(){ toast('اتحفظ'); loadTax(); })
-          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحفظ'); });
-      });
+    box.querySelectorAll('[data-cedit]').forEach(function(b){
+      b.addEventListener('click',function(){ catModal(catById(b.getAttribute('data-cedit')),false); });
     });
-    box.querySelectorAll('[data-cdel]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var id=b.getAttribute('data-cdel');
-        if(!confirm('تحذف القسم ده؟')) return;
-        b.disabled=true;
-        rpc('api_admin_category_delete',{p_token:state.token,p_id:Number(id)})
-          .then(function(){ toast('اتحذف'); loadTax(); })
-          .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحذف'); });
-      });
+    box.querySelectorAll('[data-cdel2]').forEach(function(b){
+      b.addEventListener('click',function(){ catDelete(catById(b.getAttribute('data-cdel2'))); });
+    });
+    box.querySelectorAll('[data-cup]').forEach(function(b){
+      b.addEventListener('click',function(){ catMove(b.getAttribute('data-cup'),-1); });
+    });
+    box.querySelectorAll('[data-cdown]').forEach(function(b){
+      b.addEventListener('click',function(){ catMove(b.getAttribute('data-cdown'),1); });
+    });
+    var ca=$('catAdd');
+    if(ca) ca.addEventListener('click',function(){ catModal(null,true); });
+    var clm=$('catLimitSave');
+    if(clm) clm.addEventListener('click',function(){
+      var n=Number(($('catLimit')||{}).value||0);
+      if(!n||n<1){ toast('اكتب رقم صحيح'); return; }
+      clm.disabled=true;
+      rpc('api_admin_categories_limit',{p_token:state.token,p_limit:n})
+        .then(function(){ toast('اتحفظ'); loadTax(); })
+        .catch(function(e){ clm.disabled=false; toast((e&&e.message)||'مش قادر'); });
     });
     var ag=$('addGroup');
     if(ag) ag.addEventListener('click',function(){
@@ -2293,17 +2448,6 @@
       rpc('api_admin_group_save',{p_token:state.token,p_id:null,p_name:nm,p_icon:null,p_sort:so})
         .then(function(){ toast('اتضافت'); loadTax(); })
         .catch(function(e){ ag.disabled=false; toast((e&&e.message)||'مش قادر أضيف'); });
-    });
-    var ac=$('addCat');
-    if(ac) ac.addEventListener('click',function(){
-      var nm=($('newCName')||{}).value||'';
-      var gid=($('newCGrp')||{}).value||null;
-      var so=Number(($('newCSort')||{}).value||0);
-      if(!nm.trim()){ toast('اكتب اسم القسم'); return; }
-      ac.disabled=true;
-      rpc('api_admin_category_save',{p_token:state.token,p_id:null,p_name:nm,p_group_id:gid,p_sort:so,p_active:true})
-        .then(function(){ toast('اتضاف'); loadTax(); })
-        .catch(function(e){ ac.disabled=false; toast((e&&e.message)||'مش قادر أضيف'); });
     });
   }
 
