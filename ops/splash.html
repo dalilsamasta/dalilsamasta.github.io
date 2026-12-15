@@ -80,6 +80,7 @@
   .s-card .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   .s-card .meta b{font-size:14.5px;color:var(--navy);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .s-card .meta .k{font-size:11.5px;color:var(--muted);font-weight:700;direction:ltr;text-align:right}
+  .s-card .meta .chip{align-self:flex-start}
   .chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#EEF1F7;color:#465272}
   .chip.on{background:#E9F7F0;color:var(--green)}
   .chip.off{background:#FDECEC;color:var(--red)}
@@ -339,7 +340,7 @@
               '<span class="chip '+(g.is_active?'on':'off')+'">'+(g.is_active?'ظاهر':'مقفول')+'</span>'+
               '<div class="variants">'+g.items.map(function(v){
                  return '<span class="var"><img src="'+esc(v.image_url)+'" alt="">'+
-                   (v.width&&v.height?esc(v.width+'×'+v.height):ratioTag(Number(v.aspect)||0.56))+
+                   (v.width&&v.height?'<span dir="ltr">'+esc(v.width+'×'+v.height)+'</span>':ratioTag(Number(v.aspect)||0.56))+
                    '<button class="x" data-delvar="'+esc(v.id)+'" title="حذف النسخة">×</button></span>';
               }).join('')+'</div>'+
             '</div>'+
