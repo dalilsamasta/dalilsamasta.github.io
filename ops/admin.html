@@ -451,7 +451,7 @@
             البحث</button>
           <button class="tab" data-tab="cities">
             <svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M4 21h16"/></svg>
-            المراكز</button>
+            المدن</button>
           <a class="tab" href="/ops/office.html">
             <svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             المناديب <span class="ext">↗</span></a>        </div>
@@ -1474,7 +1474,7 @@
   /* ---------- shops ---------- */
   function loadShops(){
     $('vShops').innerHTML='<div class="empty">بيحمّل…</div>';
-    Promise.all([rpc('api_admin_shops',{p_token:state.token}), state.tax?Promise.resolve(state.tax):rpc('api_admin_taxonomy',{p_token:state.token}),
+    Promise.all([rpc('api_admin_shops',{p_city:cityState.cur,p_token:state.token}), state.tax?Promise.resolve(state.tax):rpc('api_admin_taxonomy',{p_token:state.token,p_city:cityState.cur}),
                  rpc('api_admin_shop_accounts',{p_token:state.token}).catch(function(){ return []; })])
     .then(function(res){
       state.shops=res[0]||[]; state.tax=res[1]||{categories:[],areas:[]};
@@ -1587,7 +1587,8 @@
         p_status:$('shopStatus').value, p_has_delivery:$('shopDelivery').value==='1',
         p_instagram:$('shopIg').value.trim()||null, p_facebook:$('shopFb').value.trim()||null,
         p_tiktok:$('shopTk').value.trim()||null,
-        p_lat:numOrNull($('shopLat').value), p_lon:numOrNull($('shopLon').value)
+        p_lat:numOrNull($('shopLat').value), p_lon:numOrNull($('shopLon').value),
+        p_city_id:Number(cityState.cur)||null
       });
     });
     p.then(function(){ $('shopModal').classList.remove('on'); toast('اتحفظ'); loadShops(); loadHome(); })
@@ -1635,7 +1636,7 @@
   /* ---------- ads ---------- */
   function loadAds(){
     $('vAds').innerHTML='<div class="empty">بيحمّل…</div>';
-    rpc('api_admin_ads',{p_token:state.token}).then(function(rows){
+    rpc('api_admin_ads',{p_city:cityState.cur,p_token:state.token}).then(function(rows){
       state.ads=rows||[];
       var h='<div class="row" style="margin-bottom:10px"><button class="btn orange" id="addAd" style="flex:1">+ بنر / إعلان جديد</button></div>';
       h+='<p class="muted" style="margin:0 2px 10px">البنرات والإعلانات اللي بتظهر في التطبيق — اللي مفعّل ولسه في مدة العرض هو اللي بيظهر.</p>';
@@ -1703,7 +1704,8 @@
         p_sort:Number($('adSort').value)||0,
         p_active:$('adActive').value==='1', p_whatsapp:$('adWa').value.trim()||null,
         p_discount:d?Number(d):null,
-        p_start_date:$('adStart').value||null, p_end_date:$('adEnd').value||null
+        p_start_date:$('adStart').value||null, p_end_date:$('adEnd').value||null,
+        p_city_id:Number(cityState.cur)||null
       });
     });
     p.then(function(){ $('adModal').classList.remove('on'); toast('اتحفظ'); loadAds(); loadHome(); })
@@ -1732,7 +1734,7 @@
   function homeSecLoad(){
     var v=$('vHomesec');
     v.innerHTML='<div class="dhead"><h2>أقسام الهوم</h2></div><div class="skel" style="height:220px"></div>';
-    rpc('api_admin_home_sections',{p_token:state.token}).then(function(rows){
+    rpc('api_admin_home_sections',{p_token:state.token,p_city_id:Number(cityState.cur)||null}).then(function(rows){
       hsecState.rows=rows||[]; homeSecRender();
     }).catch(function(e){ v.innerHTML='<div class="empty">مش قادر أجيب الأقسام<br><small>'+esc(e.message)+'</small></div>'; });
   }
@@ -1758,7 +1760,7 @@
             '<button class="btn soft sm" data-hedit="'+r.id+'">تعديل</button>'+
             '<button class="btn sm danger" data-hdel="'+r.id+'">حذف</button>'+
           '</div>'+
-          '<div class="muted" style="font-size:11.5px;direction:ltr;text-align:left;margin-top:3px">'+esc(r.type)+
+          '<div class="muted" style="font-size:11.5px;direction:ltr;text-align:left;margin-top:3px">'+esc(r.type)+' · '+(r.city_id?esc(cityName(r.city_id)):'عام')+
             (r.badge?(' · '+esc(r.badge)):'')+' · ترتيب '+esc(String(r.sort))+'</div>'+
         '</div>';
     });
@@ -1804,6 +1806,9 @@
       '<div><label for="hsBadgeActive">الشارة ظاهرة؟</label>'+
       '<select id="hsBadgeActive"><option value="1"'+((r.badge_active===false)?'':' selected')+'>ظاهرة</option>'+
       '<option value="0"'+((r.badge_active===false)?' selected':'')+'>مخفية</option></select></div></div>'+
+      '<label for="hsCity">المدينة (عام = كل المدن)</label>'+
+      '<select id="hsCity"><option value=""'+((r.city_id==null)?' selected':'')+'>عام — كل المدن</option>'+
+        cityOptions(r.city_id)+'</select>'+
       '<label for="hsSet">إعدادات إضافية (JSON) — عدد العناصر أو المصدر أو صورة البنر</label>'+
       '<textarea id="hsSet" dir="ltr" style="font-family:monospace;font-size:12px" placeholder=\'{"limit":8}\'>'+esc(JSON.stringify(r.settings||{},null,0))+'</textarea>'+
       '<p class="err" id="dmErr"></p>'+
@@ -1823,17 +1828,21 @@
       var btn=$('hsSave'); btn.disabled=true; btn.textContent='بيحفظ…';
       var bcol=$('hsBadgeColor')?$('hsBadgeColor').value:'orange';
       var bact=$('hsBadgeActive')?$('hsBadgeActive').value==='1':true;
+      var hsCity=$('hsCity')?$('hsCity').value:'';
       var pr = isNew
         ? rpc('api_admin_home_section_add',{p_token:state.token,p_type:$('hsType').value,p_title:title||null,
-            p_status:status,p_badge:badge||null,p_settings:set||{}})
+            p_status:status,p_badge:badge||null,p_settings:set||{},
+            p_city_id:hsCity?Number(hsCity):null})
         : rpc('api_admin_home_section_save',{p_token:state.token,p_id:Number(r.id),p_title:title,
             p_status:status,p_badge:badge||null,p_settings:set,
-            p_badge_color:bcol,p_badge_active:bact});
+            p_badge_color:bcol,p_badge_active:bact,
+            p_city_id:hsCity?Number(hsCity):null,p_city_clear:!hsCity});
       pr.then(function(res){
         if(isNew && res && res.id){
           return rpc('api_admin_home_section_save',{p_token:state.token,p_id:Number(res.id),p_title:title||null,
             p_status:status,p_badge:badge||null,p_settings:set||{},
-            p_badge_color:bcol,p_badge_active:bact});
+            p_badge_color:bcol,p_badge_active:bact,
+            p_city_id:hsCity?Number(hsCity):null,p_city_clear:!hsCity});
         }
         return null;
       }).then(function(){ dirClose(); toast(isNew?'اتضاف القسم':'اتحفظ'); homeSecLoad(); })
@@ -2160,8 +2169,8 @@
   function loadTax(){
     $('vTax').innerHTML='<div class="empty">بيحمّل…</div>';
     Promise.all([
-      rpc('api_admin_taxonomy',{p_token:state.token}),
-      rpc('api_admin_home_sections',{p_token:state.token}).catch(function(){ return []; })
+      rpc('api_admin_taxonomy',{p_token:state.token,p_city:cityState.cur}),
+      rpc('api_admin_home_sections',{p_token:state.token,p_city_id:Number(cityState.cur)||null}).catch(function(){ return []; })
     ]).then(function(res){
       state.tax=res[0]||{};
       var hs=(res[1]||[]).filter(function(x){ return x.type==='categories'; })[0];
@@ -2172,6 +2181,17 @@
 
   var CAT_ICONS=['🍽️','🍖','☕','🍰','🍞','🐟','💊','🛒','🏪','🥬','👕','👟','📱','🔌','🏠','🧱','🛠️','🔧','💇','🧺','🩺','🧪','📚','🚗','🏛️','📖','🎁','🏗️','✂️','💻','🎮','🧸','💧','⚡','🚚','🎉'];
   var CAT_COLORS=['#F5822A','#14224A','#1B9C63','#2F6FED','#8B5CF6','#D64545','#0E9AA7','#D9B45B'];
+
+  function cityName(id){
+    var l=(typeof cityState!=='undefined'&&cityState.list)||[];
+    for(var i=0;i<l.length;i++){ if(String(l[i].id)===String(id)) return l[i].name; }
+    return id?('مدينة '+id):'عام';
+  }
+  function cityOptions(sel){
+    return ((typeof cityState!=='undefined'&&cityState.list)||[]).map(function(c){
+      return '<option value="'+esc(String(c.id))+'"'+(String(c.id)===String(sel)?' selected':'')+'>'+esc(c.name)+'</option>';
+    }).join('');
+  }
 
   function catById(id){
     var cs=taxCats();
@@ -2259,6 +2279,9 @@
         '<option value="1"'+(c.badge_active?' selected':'')+'>ظاهرة</option>'+
         '<option value="0"'+(c.badge_active?'':' selected')+'>مخفية</option></select></div></div>'+
       '<div class="grid2">'+
+      '<div><label for="ctCity">المدينة</label><select id="ctCity">'+
+        '<option value=""'+((c.city_id==null)?' selected':'')+'>عام — كل المدن</option>'+
+        cityOptions(c.city_id)+'</select></div>'+
       '<div><label for="ctGroup">المجموعة</label><select id="ctGroup"><option value="">بدون مجموعة</option>'+
         groups.map(function(g){ return '<option value="'+esc(g.id)+'"'+(String(c.group_id)===String(g.id)?' selected':'')+'>'+esc(g.name)+'</option>'; }).join('')+'</select></div>'+
       '<div><label for="ctSort">الترتيب</label><input id="ctSort" inputmode="numeric" value="'+esc(String(c.sort_order!=null?c.sort_order:(taxCats().length+1)))+'"></div></div>'+
@@ -2304,7 +2327,9 @@
           p_badge:($('ctBadge').value||'').trim()||null,
           p_badge_color:$('ctBColor').value,p_badge_active:$('ctBActive').value==='1',
           p_group_id:$('ctGroup').value||null,p_sort:Number($('ctSort').value||0),
-          p_active:$('ctActive').value==='1'};
+          p_active:$('ctActive').value==='1',
+          p_city_id:$('ctCity').value?Number($('ctCity').value):null,
+          p_city_clear:!$('ctCity').value};
         if(extra&&extra.image!==undefined) b.p_image_url=extra.image;
         return rpc('api_admin_category_save2',b);
       }
@@ -2355,6 +2380,7 @@
         badge+
         '<span class="st '+(c.is_active?'done':'rej')+'">'+(c.is_active?'ظاهر':'مخفي')+'</span>'+
         '<span class="muted" style="font-size:11px">'+num(c.shops||0)+' محل</span>'+
+        '<span class="st '+(c.city_id?'acc':'new')+'" style="font-size:10.5px">'+esc(c.city_id?cityName(c.city_id):'عام')+'</span>'+
         '<button class="btn soft sm" data-cup="'+c.id+'">▲</button>'+
         '<button class="btn soft sm" data-cdown="'+c.id+'">▼</button>'+
         '<button class="btn soft sm" data-cedit="'+c.id+'">تعديل</button>'+
@@ -2634,6 +2660,7 @@
 
   function cityPick(id){
     cityState.cur=id?String(id):null;
+    state.tax=null; state.shops=[];
     try{ localStorage.setItem('smasta_city', cityState.cur||''); }catch(e){}
     var on=document.querySelector('.tab.on');
     if(on){ on.click(); } else { show(); }
@@ -2642,24 +2669,24 @@
   function cityLoad(){
     var v=$('vCities');
     if(!v) return;
-    v.innerHTML='<div class="dhead"><h2>المراكز</h2></div><div class="skel" style="height:180px"></div>';
+    v.innerHTML='<div class="dhead"><h2>المدن</h2></div><div class="skel" style="height:180px"></div>';
     rpc('api_admin_cities_list',{p_token:state.token}).then(function(rows){
       cityState.rows=rows||[]; cityRender();
     }).catch(function(e){
-      v.innerHTML='<div class="empty">مش قادر أجيب المراكز<br><small>'+esc(e.message)+'</small></div>';
+      v.innerHTML='<div class="empty">مش قادر أجيب المدن<br><small>'+esc(e.message)+'</small></div>';
     });
   }
 
   function cityRender(){
     var rows=cityState.rows||[];
     var act=rows.filter(function(c){ return c.is_active; }).length;
-    var h='<div class="dhead"><h2>المراكز</h2><span class="dt">'+num(rows.length)+' مركز · '+num(act)+' شغال</span>'+
-          '<div class="dsp"><button class="btn orange sm" id="cityAdd">+ مركز جديد</button></div></div>';
+    var h='<div class="dhead"><h2>المدن</h2><span class="dt">'+num(rows.length)+' مدينة · '+num(act)+' شغال</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="cityAdd">+ مدينة جديدة</button></div></div>';
     h+='<div class="panel" style="padding:0;overflow-x:auto"><table class="dtbl citytbl"><thead><tr>'+
-       '<th>المركز</th><th>الـslug</th><th>المحافظة</th><th>الترتيب</th>'+
+       '<th>المدينة</th><th>الـslug</th><th>المحافظة</th><th>الإحداثيات</th><th>الترتيب</th>'+
        '<th>الحالة</th><th>أرقام</th><th>محلات</th><th>طلبات</th><th>أوردرات</th>'+
        '<th>أوامر</th></tr></thead><tbody>';
-    if(!rows.length) h+='<tr><td colspan="10" class="muted" style="padding:16px">مفيش مراكز.</td></tr>';
+    if(!rows.length) h+='<tr><td colspan="11" class="muted" style="padding:16px">مفيش مدن.</td></tr>';
     rows.forEach(function(c){
       h+='<tr>'+
          '<td>'+(c.image_url?'<img src="'+esc(c.image_url)+'" style="width:34px;height:34px;border-radius:9px;object-fit:cover;vertical-align:middle;margin-left:6px">':'<span style="display:inline-block;width:34px;height:34px;border-radius:9px;background:#EEF3FC;vertical-align:middle;margin-left:6px"></span>')+
@@ -2668,6 +2695,7 @@
            (c.is_active?'':'<span class="sub">قريباً</span>')+'</td>'+
          '<td dir="ltr" style="font-size:12px;color:#5B6B85">'+esc(c.slug||'—')+'</td>'+
          '<td>'+esc(c.governorate||'—')+'</td>'+
+         '<td dir="ltr" style="font-size:11.5px;color:#5B6B85">'+(c.lat!=null&&c.lng!=null?(Number(c.lat).toFixed(4)+', '+Number(c.lng).toFixed(4)):'—')+'</td>'+
          '<td><span class="num">'+num(c.sort_order||0)+'</span></td>'+
          '<td><span class="st '+(c.is_active?'done':'rej')+'">'+(c.is_active?'مفتوح':'مقفول')+'</span></td>'+
          '<td><span class="num">'+num(c.entries||0)+'</span></td>'+
@@ -2683,8 +2711,8 @@
     });
     h+='</tbody></table></div>';
     h+='<div class="muted" style="margin:8px 2px 0;line-height:1.9">'+
-       'المركز المختار من فوق في الهيدر هو اللي كل التابات بتشتغل عليه. '+
-       'المقفول بيظهر «قريباً» في التطبيق. الحذف مسموح بس للمركز اللي مفيهوش ولا صف بيانات.</div>';
+       'المدينة المختارة من فوق في الهيدر هي اللي كل التابات بتشتغل عليها (المحلات، التصنيفات، أقسام الهوم، البنرات). '+
+       'المقفول بيظهر «قريباً» في التطبيق. الحذف مسموح بس للمدينة اللي مفيهاش ولا صف بيانات.</div>';
     $('vCities').innerHTML=h;
 
     if($('cityAdd')) $('cityAdd').addEventListener('click',function(){ cityModal(null); });
