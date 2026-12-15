@@ -208,9 +208,7 @@ function render(secs){
       if(!it.length) return;
       var a=it[0];
       h+='<div class="sec">'+(s.title?'<div class="head"><h3>'+esc(s.title)+'</h3></div>':'')+
-         '<div class="bn" style="background-image:url('+esc(a.image_url)+')"><div class="ov"></div><div class="tx">'+
-         '<b>'+esc(a.title)+'</b><span>'+esc(a.subtitle||'')+'</span>'+
-         (a.button_text?'<span class="btn">'+esc(a.button_text)+'</span>':'')+'</div></div></div>';
+         '<div class="bn" style="background-image:url('+esc(a.image_url)+');min-height:128px"></div></div>';
     } else if(s.type==='custom_banner'){
       if(!it.length) return;
       var c=it[0];
