@@ -1796,6 +1796,13 @@
         '<button type="button" class="btn soft sm" data-hbadge="قريبًا">قريبًا</button>'+
         '<button type="button" class="btn soft sm" data-hbadge="">فاضي</button>'+
       '</div>'+
+      '<div class="grid2">'+
+      '<div><label for="hsBadgeColor">لون الشارة</label>'+
+      '<select id="hsBadgeColor"><option value="orange"'+((r.badge_color||'orange')!=='navy'?' selected':'')+'>برتقالي</option>'+
+      '<option value="navy"'+((r.badge_color||'orange')==='navy'?' selected':'')+'>كحلي</option></select></div>'+
+      '<div><label for="hsBadgeActive">الشارة ظاهرة؟</label>'+
+      '<select id="hsBadgeActive"><option value="1"'+((r.badge_active===false)?'':' selected')+'>ظاهرة</option>'+
+      '<option value="0"'+((r.badge_active===false)?' selected':'')+'>مخفية</option></select></div></div>'+
       '<label for="hsSet">إعدادات إضافية (JSON) — عدد العناصر أو المصدر أو صورة البنر</label>'+
       '<textarea id="hsSet" dir="ltr" style="font-family:monospace;font-size:12px" placeholder=\'{"limit":8}\'>'+esc(JSON.stringify(r.settings||{},null,0))+'</textarea>'+
       '<p class="err" id="dmErr"></p>'+
@@ -1813,12 +1820,22 @@
       var set=null;
       if(raw){ try{ set=JSON.parse(raw); }catch(e){ $('dmErr').textContent='الإعدادات لازم تكون JSON صحيح'; return; } }
       var btn=$('hsSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+      var bcol=$('hsBadgeColor')?$('hsBadgeColor').value:'orange';
+      var bact=$('hsBadgeActive')?$('hsBadgeActive').value==='1':true;
       var pr = isNew
         ? rpc('api_admin_home_section_add',{p_token:state.token,p_type:$('hsType').value,p_title:title||null,
             p_status:status,p_badge:badge||null,p_settings:set||{}})
         : rpc('api_admin_home_section_save',{p_token:state.token,p_id:Number(r.id),p_title:title,
-            p_status:status,p_badge:badge||null,p_settings:set});
-      pr.then(function(){ dirClose(); toast(isNew?'اتضاف القسم':'اتحفظ'); homeSecLoad(); })
+            p_status:status,p_badge:badge||null,p_settings:set,
+            p_badge_color:bcol,p_badge_active:bact});
+      pr.then(function(res){
+        if(isNew && res && res.id){
+          return rpc('api_admin_home_section_save',{p_token:state.token,p_id:Number(res.id),p_title:title||null,
+            p_status:status,p_badge:badge||null,p_settings:set||{},
+            p_badge_color:bcol,p_badge_active:bact});
+        }
+        return null;
+      }).then(function(){ dirClose(); toast(isNew?'اتضاف القسم':'اتحفظ'); homeSecLoad(); })
         .catch(function(e){ btn.disabled=false; btn.textContent='حفظ'; $('dmErr').textContent=(e&&e.message)||'مش قادر'; });
     });
   }
@@ -2173,6 +2190,13 @@
         '<input class="i" style="max-width:140px;height:38px" data-cname="'+c.id+'" value="'+esc(c.name)+'">'+
         '<select class="i" style="max-width:170px;height:38px" data-cgrp="'+c.id+'">'+opts+'</select>'+
         '<input class="i" style="max-width:70px;height:38px" data-csort="'+c.id+'" value="'+num(c.sort_order)+'" inputmode="numeric">'+
+        '<input class="i" style="max-width:120px;height:38px" data-cbadge="'+c.id+'" value="'+esc(c.badge_text||'')+'" placeholder="شارة: جديد / خصم 15%">'+
+        '<select class="i" style="max-width:92px;height:38px" data-ccolor="'+c.id+'">'+
+          '<option value="orange"'+((c.badge_color||'orange')!=='navy'?' selected':'')+'>برتقالي</option>'+
+          '<option value="navy"'+((c.badge_color||'orange')==='navy'?' selected':'')+'>كحلي</option></select>'+
+        '<select class="i" style="max-width:104px;height:38px" data-cbactive="'+c.id+'">'+
+          '<option value="1"'+(c.badge_active?' selected':'')+'>الشارة ظاهرة</option>'+
+          '<option value="0"'+(c.badge_active?'':' selected')+'>الشارة مخفية</option></select>'+
         '<button class="btn" data-csave="'+c.id+'" style="height:38px">حفظ</button>'+
         '<button class="btn" data-cdel="'+c.id+'" style="height:38px;color:#B43636">حذف</button>'+
         '</div>';
@@ -2237,8 +2261,14 @@
         var nm=(box.querySelector('[data-cname="'+id+'"]')||{}).value||'';
         var gid=(box.querySelector('[data-cgrp="'+id+'"]')||{}).value||null;
         var so=Number((box.querySelector('[data-csort="'+id+'"]')||{}).value||0);
+        var bd=(box.querySelector('[data-cbadge="'+id+'"]')||{}).value||'';
+        var bc=(box.querySelector('[data-ccolor="'+id+'"]')||{}).value||'orange';
+        var ba=(box.querySelector('[data-cbactive="'+id+'"]')||{}).value==='1';
         b.disabled=true;
         rpc('api_admin_category_save',{p_token:state.token,p_id:Number(id),p_name:nm,p_group_id:gid,p_sort:so,p_active:true})
+          .then(function(){
+            return rpc('api_admin_category_badge_save',{p_token:state.token,p_id:Number(id),p_badge:bd,p_color:bc,p_active:ba});
+          })
           .then(function(){ toast('اتحفظ'); loadTax(); })
           .catch(function(e){ b.disabled=false; toast((e&&e.message)||'مش قادر أحفظ'); });
       });
