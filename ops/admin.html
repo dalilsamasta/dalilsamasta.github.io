@@ -1711,57 +1711,177 @@
      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
   });
 
-  /* ---------- home sections ---------- */
+  /* ---------- home sections (builder) ---------- */
   var AD_STYLES=[['jobs','وظائف'],['shop_signup','تسجيل محل'],['new_shop','محل جديد'],['service','خدمة أو فرع'],['brand','براند']];
   function adStyleLabel(s){
     for(var i=0;i<AD_STYLES.length;i++){ if(AD_STYLES[i][0]===s) return AD_STYLES[i][1]; }
     return s?String(s):'بدون نوع';
   }
+
+  var HSEC_TYPES=[['categories','التصنيفات'],['ads_slider','بنر الإعلانات'],['offers_slider','العروض'],
+    ['top_ordered','الأكثر طلبًا'],['new_in_city','جديد في سمسطا'],['trip_card','اطلب مشوار أو رحلة'],
+    ['ask_sanad','اسأل سند'],['custom_banner','بنر مخصص'],['text_block','قسم نص']];
+  function hsecTypeLabel(t){
+    for(var i=0;i<HSEC_TYPES.length;i++){ if(HSEC_TYPES[i][0]===t) return HSEC_TYPES[i][1]; }
+    return t?String(t):'';
+  }
+  function hsecStatusLabel(v){ return v==='hidden'?'مخفي':(v==='coming_soon'?'قريبًا':'ظاهر'); }
   var hsecState={rows:[]};
+
   function homeSecLoad(){
     var v=$('vHomesec');
-    v.innerHTML='<div class="dhead"><h2>أقسام الهوم</h2></div><div class="skel" style="height:200px"></div>';
+    v.innerHTML='<div class="dhead"><h2>أقسام الهوم</h2></div><div class="skel" style="height:220px"></div>';
     rpc('api_admin_home_sections',{p_token:state.token}).then(function(rows){
       hsecState.rows=rows||[]; homeSecRender();
     }).catch(function(e){ v.innerHTML='<div class="empty">مش قادر أجيب الأقسام<br><small>'+esc(e.message)+'</small></div>'; });
   }
+
   function homeSecRender(){
     var rows=hsecState.rows||[];
-    var shown=rows.filter(function(r){ return r.active; }).length;
-    var h='<div class="dhead"><h2>أقسام الهوم</h2><span class="dt">'+num(shown)+' ظاهر من '+num(rows.length)+'</span></div>';
-    h+='<p class="muted" style="margin:0 2px 10px">الترتيب بيحدد مكان القسم في الصفحة (الأصغر الأول). القسم المقفول بيختفي من التطبيق، والشريط اللي بتكتبه هنا بيظهر على الكارت وهو مقفول (زي «قريبًا»).</p>';
-    h+='<div class="panel" style="padding:0;overflow:auto"><table class="dtbl"><thead><tr>'+
-       '<th>القسم</th><th class="hide-sm">المفتاح</th><th>الظهور</th><th>الترتيب</th><th>الشريط</th><th></th></tr></thead><tbody>';
-    if(!rows.length) h+='<tr><td colspan="6" class="muted" style="padding:16px">مفيش أقسام</td></tr>';
-    rows.forEach(function(r){
-      h+='<tr>'+
-        '<td><span class="nm">'+esc(r.label)+'</span></td>'+
-        '<td class="hide-sm" style="direction:ltr;font-size:11.5px;color:#7A8496">'+esc(r.key)+'</td>'+
-        '<td><select class="i" style="height:34px;max-width:112px" data-hactive="'+esc(r.key)+'">'+
-          '<option value="1"'+(r.active?' selected':'')+'>ظاهر</option>'+
-          '<option value="0"'+(r.active?'':' selected')+'>مقفول</option></select></td>'+
-        '<td><input class="i" style="height:34px;max-width:72px" data-hsort="'+esc(r.key)+'" value="'+esc(String(r.sort))+'"></td>'+
-        '<td><input class="i" style="height:34px;max-width:140px" data-hbadge="'+esc(r.key)+'" value="'+esc(r.badge||'')+'" placeholder="قريبًا"></td>'+
-        '<td><button class="btn orange sm" data-hsave="'+esc(r.key)+'">حفظ</button></td>'+
-      '</tr>';
+    var live=rows.filter(function(r){ return r.status==='live'; }).length;
+    var soon=rows.filter(function(r){ return r.status==='coming_soon'; }).length;
+    var h='<div class="dhead"><h2>أقسام الهوم</h2><span class="dt">'+num(live)+' ظاهر · '+num(soon)+' قريبًا · '+num(rows.length)+' الكل</span>'+
+          '<div class="dsp"><button class="btn orange sm" id="hsecAdd">+ قسم جديد</button></div></div>';
+    h+='<p class="muted" style="margin:0 2px 10px">اسحب القسم من المقبض عشان ترتّب، أو استخدم الأسهم. الترتيب من فوق لتحت هو ترتيب الصفحة. «مخفي» = القسم بيختفي خالص. «قريبًا» = ظاهر بشريط ومش بيتداس. التصنيفات عددها من إعدادات القسم (limit) والتطبيق بيعرض «شوف الكل» للباقي.</p>';
+    h+='<div class="panel" id="hsecList" style="padding:0 12px">';
+    if(!rows.length) h+='<div class="muted" style="padding:14px 0">مفيش أقسام لسه — اضغط «+ قسم جديد».</div>';
+    rows.forEach(function(r,i){
+      var stCls=r.status==='live'?'done':(r.status==='coming_soon'?'acc':'rej');
+      h+='<div class="hrow" draggable="true" data-hrow="'+r.id+'" style="border-bottom:1px solid #EDF1F9;padding:10px 0">'+
+          '<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">'+
+            '<span style="cursor:grab;color:#9AA6BD;font-size:15px;letter-spacing:-2px">⋮⋮</span>'+
+            '<b style="flex:1;min-width:120px">'+esc(r.title||hsecTypeLabel(r.type))+'</b>'+
+            '<span class="st '+stCls+'">'+esc(hsecStatusLabel(r.status))+'</span>'+
+            '<button class="btn soft sm" data-hup="'+r.id+'"'+(i===0?' disabled':'')+'>▲</button>'+
+            '<button class="btn soft sm" data-hdown="'+r.id+'"'+(i===rows.length-1?' disabled':'')+'>▼</button>'+
+            '<button class="btn soft sm" data-hedit="'+r.id+'">تعديل</button>'+
+            '<button class="btn sm danger" data-hdel="'+r.id+'">حذف</button>'+
+          '</div>'+
+          '<div class="muted" style="font-size:11.5px;direction:ltr;text-align:left;margin-top:3px">'+esc(r.type)+
+            (r.badge?(' · '+esc(r.badge)):'')+' · ترتيب '+esc(String(r.sort))+'</div>'+
+        '</div>';
     });
-    h+='</tbody></table></div>';
+    h+='</div>';
     $('vHomesec').innerHTML=h;
   }
+
+  function hsecById(id){
+    var rows=hsecState.rows||[];
+    for(var i=0;i<rows.length;i++){ if(String(rows[i].id)===String(id)) return rows[i]; }
+    return null;
+  }
+
+  function hsecModal(r, isNew){
+    r=r||{};
+    var typeOpts=HSEC_TYPES.map(function(t){
+      return '<option value="'+t[0]+'"'+((r.type||'categories')===t[0]?' selected':'')+'>'+esc(t[1])+'</option>';
+    }).join('');
+    var st=(r.status||'live');
+    dirModal('<h3>'+(isNew?'قسم جديد':'تعديل قسم')+'</h3>'+
+      '<label for="hsType">النوع</label>'+
+      (isNew?'<select id="hsType">'+typeOpts+'</select>'
+            :'<input id="hsType" value="'+esc(hsecTypeLabel(r.type))+' ('+esc(r.type)+')" disabled>')+
+      '<label for="hsTitle">العنوان اللي يظهر في التطبيق</label>'+
+      '<input id="hsTitle" value="'+esc(r.title||'')+'" placeholder="مثال: عروض النهاردة">'+
+      '<label for="hsStatus">الحالة</label>'+
+      '<select id="hsStatus">'+
+        '<option value="live"'+(st==='live'?' selected':'')+'>ظاهر</option>'+
+        '<option value="coming_soon"'+(st==='coming_soon'?' selected':'')+'>قريبًا (ظاهر ومقفول)</option>'+
+        '<option value="hidden"'+(st==='hidden'?' selected':'')+'>مخفي</option>'+
+      '</select>'+
+      '<label for="hsBadge">الشارة (تظهر على القسم في التطبيق)</label>'+
+      '<input id="hsBadge" value="'+esc(r.badge||'')+'" placeholder="جديد / قريبًا / سيبها فاضية">'+
+      '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">'+
+        '<button type="button" class="btn soft sm" data-hbadge="جديد">جديد</button>'+
+        '<button type="button" class="btn soft sm" data-hbadge="قريبًا">قريبًا</button>'+
+        '<button type="button" class="btn soft sm" data-hbadge="">فاضي</button>'+
+      '</div>'+
+      '<label for="hsSet">إعدادات إضافية (JSON) — عدد العناصر أو المصدر أو صورة البنر</label>'+
+      '<textarea id="hsSet" dir="ltr" style="font-family:monospace;font-size:12px" placeholder=\'{"limit":8}\'>'+esc(JSON.stringify(r.settings||{},null,0))+'</textarea>'+
+      '<p class="err" id="dmErr"></p>'+
+      '<div class="foot"><button class="btn soft" id="dmCancel">إلغاء</button>'+
+      '<button class="btn primary" id="hsSave">حفظ</button></div>');
+    [].forEach.call(document.querySelectorAll('[data-hbadge]'),function(b){
+      b.addEventListener('click',function(){ $('hsBadge').value=b.getAttribute('data-hbadge'); });
+    });
+    $('hsSave').addEventListener('click',function(){
+      var title=($('hsTitle').value||'').trim();
+      var status=$('hsStatus').value;
+      var badge=($('hsBadge').value||'').trim();
+      if(status==='coming_soon' && !badge) badge='قريبًا';
+      var raw=($('hsSet').value||'').trim();
+      var set=null;
+      if(raw){ try{ set=JSON.parse(raw); }catch(e){ $('dmErr').textContent='الإعدادات لازم تكون JSON صحيح'; return; } }
+      var btn=$('hsSave'); btn.disabled=true; btn.textContent='بيحفظ…';
+      var pr = isNew
+        ? rpc('api_admin_home_section_add',{p_token:state.token,p_type:$('hsType').value,p_title:title||null,
+            p_status:status,p_badge:badge||null,p_settings:set||{}})
+        : rpc('api_admin_home_section_save',{p_token:state.token,p_id:Number(r.id),p_title:title,
+            p_status:status,p_badge:badge||null,p_settings:set});
+      pr.then(function(){ dirClose(); toast(isNew?'اتضاف القسم':'اتحفظ'); homeSecLoad(); })
+        .catch(function(e){ btn.disabled=false; btn.textContent='حفظ'; $('dmErr').textContent=(e&&e.message)||'مش قادر'; });
+    });
+  }
+
+  function hsecMove(id, dir){
+    var rows=(hsecState.rows||[]).slice();
+    var i=-1;
+    for(var k=0;k<rows.length;k++){ if(String(rows[k].id)===String(id)){ i=k; break; } }
+    var j=i+dir;
+    if(i<0||j<0||j>=rows.length) return;
+    var tmp=rows[i]; rows[i]=rows[j]; rows[j]=tmp;
+    var ids=rows.map(function(x){ return Number(x.id); });
+    rpc('api_admin_home_sections_reorder',{p_token:state.token,p_ids:ids})
+      .then(function(){ homeSecLoad(); })
+      .catch(function(e){ toast((e&&e.message)||'مش قادر أرتب'); });
+  }
+
+  function hsecDrop(dragId, targetId){
+    var rows=(hsecState.rows||[]).slice();
+    var from=-1, to=-1;
+    for(var k=0;k<rows.length;k++){
+      if(String(rows[k].id)===String(dragId)) from=k;
+      if(String(rows[k].id)===String(targetId)) to=k;
+    }
+    if(from<0||to<0||from===to) return;
+    var moved=rows.splice(from,1)[0];
+    rows.splice(to,0,moved);
+    var ids=rows.map(function(x){ return Number(x.id); });
+    rpc('api_admin_home_sections_reorder',{p_token:state.token,p_ids:ids})
+      .then(function(){ homeSecLoad(); })
+      .catch(function(e){ toast((e&&e.message)||'مش قادر أرتب'); });
+  }
+
   if($('vHomesec')){
+    var hsecDrag=null;
     $('vHomesec').addEventListener('click',function(ev){
-      var b=ev.target.closest('[data-hsave]'); if(!b) return;
-      var k=b.getAttribute('data-hsave');
-      var actEl=document.querySelector('[data-hactive="'+k+'"]');
-      var sortEl=document.querySelector('[data-hsort="'+k+'"]');
-      var badgeEl=document.querySelector('[data-hbadge="'+k+'"]');
-      var act=actEl?actEl.value==='1':true;
-      var so=sortEl?Number(sortEl.value||0):0;
-      var bd=badgeEl?((badgeEl.value||'').trim()||null):null;
-      b.disabled=true; b.textContent='بيحفظ…';
-      rpc('api_admin_home_section_save',{p_token:state.token,p_key:k,p_active:act,p_sort:so,p_badge:bd})
-        .then(function(){ toast('اتحفظ'); homeSecLoad(); })
-        .catch(function(e){ b.disabled=false; b.textContent='حفظ'; toast((e&&e.message)||'مش قادر أحفظ'); });
+      if(ev.target.closest('#hsecAdd')){ hsecModal(null,true); return; }
+      var e1=ev.target.closest('[data-hedit]'); if(e1){ hsecModal(hsecById(e1.getAttribute('data-hedit')),false); return; }
+      var u=ev.target.closest('[data-hup]'); if(u){ hsecMove(u.getAttribute('data-hup'),-1); return; }
+      var d=ev.target.closest('[data-hdown]'); if(d){ hsecMove(d.getAttribute('data-hdown'),1); return; }
+      var x=ev.target.closest('[data-hdel]');
+      if(x){
+        var row=hsecById(x.getAttribute('data-hdel'));
+        if(!confirm('تحذف قسم «'+((row&&row.title)||'')+'» من الهوم؟')) return;
+        rpc('api_admin_home_section_delete',{p_token:state.token,p_id:Number(x.getAttribute('data-hdel'))})
+          .then(function(){ toast('اتحذف'); homeSecLoad(); })
+          .catch(function(e){ toast((e&&e.message)||'مش قادر أحذف'); });
+      }
+    });
+    $('vHomesec').addEventListener('dragstart',function(ev){
+      var r=ev.target.closest('[data-hrow]'); if(!r) return;
+      hsecDrag=r.getAttribute('data-hrow');
+      try{ ev.dataTransfer.setData('text/plain', hsecDrag); ev.dataTransfer.effectAllowed='move'; }catch(e){}
+    });
+    $('vHomesec').addEventListener('dragover',function(ev){
+      if(hsecDrag && ev.target.closest('[data-hrow]')){ ev.preventDefault(); }
+    });
+    $('vHomesec').addEventListener('drop',function(ev){
+      var r=ev.target.closest('[data-hrow]'); if(!r||!hsecDrag) return;
+      ev.preventDefault();
+      var target=r.getAttribute('data-hrow');
+      var d=hsecDrag; hsecDrag=null;
+      hsecDrop(d,target);
     });
   }
 
