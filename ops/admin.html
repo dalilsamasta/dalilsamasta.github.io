@@ -427,6 +427,13 @@
         </div>
 
         <div class="ngrp">
+          <span class="ngt">الهوم</span>
+          <button class="tab" data-tab="homesec">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h3M7 16.5h6"/></svg>
+            أقسام الهوم</button>
+        </div>
+
+        <div class="ngrp">
           <span class="ngt">أوردرات</span>          <button class="tab" data-tab="orders">
             <svg viewBox="0 0 24 24"><path d="M6 2 4 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             الطلبات <span class="cnt hide" id="cntOrders"></span></button>
@@ -542,6 +549,7 @@
       <div class="main">
 
     <div id="vHome"></div>
+    <div id="vHomesec" class="hide"></div>
     <div id="vShops" class="hide"></div>
     <div id="vReqs" class="hide"></div>
     <div id="vVerify" class="hide"></div>
@@ -643,12 +651,24 @@
     </div>
     <label>العنوان</label>
     <input id="adName" placeholder="مثال: خصم 20% على المشويات">
+    <label>نوع الإعلان</label>
+    <select id="adType">
+      <option value="jobs">وظائف — انضم لفريق سند</option>
+      <option value="shop_signup">تسجيل محل — سجل محلك في سند</option>
+      <option value="new_shop">محل جديد انضم</option>
+      <option value="service">خدمة أو فرع جديد</option>
+      <option value="brand">إعلان براند عام</option>
+    </select>
+    <label>وصف قصير (اختياري)</label>
+    <textarea id="adDesc" placeholder="سطر بيظهر تحت العنوان في الإعلان"></textarea>
     <div class="grid2">
       <div><label>البراند / المحل</label><input id="adBrand" placeholder="اسم البراند"></div>
       <div><label>نسبة الخصم %</label><input id="adDiscount" inputmode="numeric" placeholder="20"></div>
     </div>
-    <label>الرابط (اختياري)</label>
-    <input id="adUrl" dir="ltr" placeholder="https://…">
+    <div class="grid2">
+      <div><label>الرابط (اختياري)</label><input id="adUrl" dir="ltr" placeholder="https://…"></div>
+      <div><label>رقم واتساب (اختياري)</label><input id="adWa" dir="ltr" inputmode="tel" placeholder="201xxxxxxxxx"></div>
+    </div>
     <div class="grid2">
       <div><label>يبدأ من</label><input id="adStart" type="date" dir="ltr"></div>
       <div><label>لحد</label><input id="adEnd" type="date" dir="ltr"></div>
@@ -1201,10 +1221,11 @@
     show();
   });
   function show(){
-    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers'].forEach(function(k){
+    ['home','orders','coupons','zones2','offices','dir','dirsubs','popular','cities','tables','settings','notify2','ads','shops','reqs','verify','notif','tax','zones','rate','offers','homesec'].forEach(function(k){
       $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hide', state.tab!==k);
     });
     if(state.tab==='home') loadHome();
+    if(state.tab==='homesec') homeSecLoad();
     if(state.tab==='shops') loadShops();
     if(state.tab==='ads') loadAds();
     if(state.tab==='notif') loadNotif();
@@ -1624,7 +1645,7 @@
         if(a.start_date||a.end_date){ dates=' · '+(a.start_date?('من '+a.start_date):'')+(a.end_date?(' لحد '+a.end_date):''); }
         return '<div class="banner">'+
           (a.image_url?'<img src="'+esc(a.image_url)+'" alt="">':'<div style="width:92px;height:58px;border-radius:10px;background:#EEF1F7"></div>')+
-          '<div class="b"><b>'+esc(a.title||'بدون عنوان')+'</b><small>'+esc(a.brand||'')+
+          '<div class="b"><b>'+esc(a.title||'بدون عنوان')+'</b><small>'+esc(adStyleLabel(a.style))+(a.brand?(' · '+esc(a.brand)):'')+
             (a.discount_percent?' · خصم '+a.discount_percent+'%':'')+' · ترتيب '+num(a.sort_order)+esc(dates)+'</small></div>'+
           '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
             '<span class="pill '+(a.is_active?'on':'off')+'">'+(a.is_active?'مفعّل':'موقوف')+'</span>'+
@@ -1650,6 +1671,11 @@
     var a=id?state.ads.filter(function(x){ return String(x.id)===String(id); })[0]:null;
     $('adTitle').textContent=a?'تعديل البنر / الإعلان':'بنر / إعلان جديد';
     $('adName').value=a?(a.title||''):'';
+    var st=(a&&a.style)?String(a.style):'';
+    if(['jobs','shop_signup','new_shop','service','brand'].indexOf(st)<0) st='brand';
+    $('adType').value=st;
+    $('adDesc').value=a?(a.description||''):'';
+    $('adWa').value=a?(a.whatsapp||''):'';
     $('adBrand').value=a?(a.brand||''):'';
     $('adDiscount').value=a&&a.discount_percent!=null?a.discount_percent:'';
     $('adUrl').value=a?(a.link_url||''):'';
@@ -1671,9 +1697,12 @@
       var d=$('adDiscount').value.trim();
       return rpc('api_admin_ad_save',{
         p_token:state.token, p_id:state.editAd, p_title:$('adName').value.trim()||null,
+        p_description:$('adDesc').value.trim()||null,
         p_brand:$('adBrand').value.trim()||null, p_image_url:url||(($('adPrev').classList.contains('hide'))?null:$('adPrev').src),
-        p_link_url:$('adUrl').value.trim()||null, p_sort:Number($('adSort').value)||0,
-        p_active:$('adActive').value==='1', p_discount:d?Number(d):null,
+        p_link_url:$('adUrl').value.trim()||null, p_style:$('adType').value||'brand',
+        p_sort:Number($('adSort').value)||0,
+        p_active:$('adActive').value==='1', p_whatsapp:$('adWa').value.trim()||null,
+        p_discount:d?Number(d):null,
         p_start_date:$('adStart').value||null, p_end_date:$('adEnd').value||null
       });
     });
@@ -1681,6 +1710,60 @@
      .catch(function(e){ alert(e.message); })
      .then(function(){ btn.disabled=false; btn.textContent='حفظ'; });
   });
+
+  /* ---------- home sections ---------- */
+  var AD_STYLES=[['jobs','وظائف'],['shop_signup','تسجيل محل'],['new_shop','محل جديد'],['service','خدمة أو فرع'],['brand','براند']];
+  function adStyleLabel(s){
+    for(var i=0;i<AD_STYLES.length;i++){ if(AD_STYLES[i][0]===s) return AD_STYLES[i][1]; }
+    return s?String(s):'بدون نوع';
+  }
+  var hsecState={rows:[]};
+  function homeSecLoad(){
+    var v=$('vHomesec');
+    v.innerHTML='<div class="dhead"><h2>أقسام الهوم</h2></div><div class="skel" style="height:200px"></div>';
+    rpc('api_admin_home_sections',{p_token:state.token}).then(function(rows){
+      hsecState.rows=rows||[]; homeSecRender();
+    }).catch(function(e){ v.innerHTML='<div class="empty">مش قادر أجيب الأقسام<br><small>'+esc(e.message)+'</small></div>'; });
+  }
+  function homeSecRender(){
+    var rows=hsecState.rows||[];
+    var shown=rows.filter(function(r){ return r.active; }).length;
+    var h='<div class="dhead"><h2>أقسام الهوم</h2><span class="dt">'+num(shown)+' ظاهر من '+num(rows.length)+'</span></div>';
+    h+='<p class="muted" style="margin:0 2px 10px">الترتيب بيحدد مكان القسم في الصفحة (الأصغر الأول). القسم المقفول بيختفي من التطبيق، والشريط اللي بتكتبه هنا بيظهر على الكارت وهو مقفول (زي «قريبًا»).</p>';
+    h+='<div class="panel" style="padding:0;overflow:auto"><table class="dtbl"><thead><tr>'+
+       '<th>القسم</th><th class="hide-sm">المفتاح</th><th>الظهور</th><th>الترتيب</th><th>الشريط</th><th></th></tr></thead><tbody>';
+    if(!rows.length) h+='<tr><td colspan="6" class="muted" style="padding:16px">مفيش أقسام</td></tr>';
+    rows.forEach(function(r){
+      h+='<tr>'+
+        '<td><span class="nm">'+esc(r.label)+'</span></td>'+
+        '<td class="hide-sm" style="direction:ltr;font-size:11.5px;color:#7A8496">'+esc(r.key)+'</td>'+
+        '<td><select class="i" style="height:34px;max-width:112px" data-hactive="'+esc(r.key)+'">'+
+          '<option value="1"'+(r.active?' selected':'')+'>ظاهر</option>'+
+          '<option value="0"'+(r.active?'':' selected')+'>مقفول</option></select></td>'+
+        '<td><input class="i" style="height:34px;max-width:72px" data-hsort="'+esc(r.key)+'" value="'+esc(String(r.sort))+'"></td>'+
+        '<td><input class="i" style="height:34px;max-width:140px" data-hbadge="'+esc(r.key)+'" value="'+esc(r.badge||'')+'" placeholder="قريبًا"></td>'+
+        '<td><button class="btn orange sm" data-hsave="'+esc(r.key)+'">حفظ</button></td>'+
+      '</tr>';
+    });
+    h+='</tbody></table></div>';
+    $('vHomesec').innerHTML=h;
+  }
+  if($('vHomesec')){
+    $('vHomesec').addEventListener('click',function(ev){
+      var b=ev.target.closest('[data-hsave]'); if(!b) return;
+      var k=b.getAttribute('data-hsave');
+      var actEl=document.querySelector('[data-hactive="'+k+'"]');
+      var sortEl=document.querySelector('[data-hsort="'+k+'"]');
+      var badgeEl=document.querySelector('[data-hbadge="'+k+'"]');
+      var act=actEl?actEl.value==='1':true;
+      var so=sortEl?Number(sortEl.value||0):0;
+      var bd=badgeEl?((badgeEl.value||'').trim()||null):null;
+      b.disabled=true; b.textContent='بيحفظ…';
+      rpc('api_admin_home_section_save',{p_token:state.token,p_key:k,p_active:act,p_sort:so,p_badge:bd})
+        .then(function(){ toast('اتحفظ'); homeSecLoad(); })
+        .catch(function(e){ b.disabled=false; b.textContent='حفظ'; toast((e&&e.message)||'مش قادر أحفظ'); });
+    });
+  }
 
   /* ---------- notifications ---------- */
   function loadNotif(){
@@ -4299,7 +4382,7 @@
   var TAB_HASH={home:'dashboard',orders:'orders',offices:'offices',shops:'shops',reqs:'shop-orders',
     tax:'categories',zones:'delivery',zones2:'zones',ads:'banners',notif:'notifications',
     notify2:'notifications-targeted',offers:'offers',coupons:'coupons',verify:'verification',
-    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular'};
+    rate:'reviews',tables:'tables',settings:'settings',dir:'directory',dirsubs:'directory-requests',popular:'popular',homesec:'home-sections'};
   var HASH_TAB={};
   for(var hk in TAB_HASH){ if(TAB_HASH.hasOwnProperty(hk)) HASH_TAB[TAB_HASH[hk]]=hk; }
   var MODAL_IDS=['shopModal','prodModal','adModal','accModal','userModal','zoneModal',
