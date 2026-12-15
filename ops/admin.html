@@ -1742,7 +1742,7 @@
     var soon=rows.filter(function(r){ return r.status==='coming_soon'; }).length;
     var h='<div class="dhead"><h2>أقسام الهوم</h2><span class="dt">'+num(live)+' ظاهر · '+num(soon)+' قريبًا · '+num(rows.length)+' الكل</span>'+
           '<div class="dsp"><button class="btn orange sm" id="hsecAdd">+ قسم جديد</button></div></div>';
-    h+='<p class="muted" style="margin:0 2px 10px">اسحب القسم من المقبض عشان ترتّب، أو استخدم الأسهم. الترتيب من فوق لتحت هو ترتيب الصفحة. «مخفي» = القسم بيختفي خالص. «قريبًا» = ظاهر بشريط ومش بيتداس. التصنيفات عددها من إعدادات القسم (limit) والتطبيق بيعرض «شوف الكل» للباقي.</p>';
+    h+='<p class="muted" style="margin:0 2px 10px">اسحب القسم من المقبض عشان ترتّب، أو استخدم الأسهم. الترتيب من فوق لتحت هو ترتيب الصفحة. «مخفي» = القسم بيختفي خالص. «قريبًا» = ظاهر بشريط ومش بيتداس. عدد كروت أي قسم من إعدادات القسم (settings) زي limit، ومسافة «قريب منك» من max_km.</p>';
     h+='<div class="panel" id="hsecList" style="padding:0 12px">';
     if(!rows.length) h+='<div class="muted" style="padding:14px 0">مفيش أقسام لسه — اضغط «+ قسم جديد».</div>';
     rows.forEach(function(r,i){
