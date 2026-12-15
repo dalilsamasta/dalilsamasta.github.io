@@ -1718,9 +1718,10 @@
     return s?String(s):'بدون نوع';
   }
 
-  var HSEC_TYPES=[['categories','التصنيفات'],['ads_slider','بنر الإعلانات'],['offers_slider','العروض'],
-    ['top_ordered','الأكثر طلبًا'],['new_in_city','جديد في سمسطا'],['nearby','قريب منك'],['trip_card','اطلب مشوار أو رحلة'],
-    ['ask_sanad','اسأل سند'],['custom_banner','بنر مخصص'],['text_block','قسم نص']];
+  var HSEC_TYPES=[['categories','التصنيفات'],['quick_services','خدمات سريعة'],['ads_slider','بنر الإعلانات'],
+    ['offers_slider','العروض'],['top_ordered','الأكثر طلبًا'],['new_in_city','جديد في سمسطا'],
+    ['nearby','قريب منك'],['trip_card','اطلب مشوار أو رحلة'],['ask_sanad','اسأل سند'],
+    ['emergency_strip','أرقام الطوارئ'],['custom_banner','بنر مخصص'],['text_block','قسم نص']];
   function hsecTypeLabel(t){
     for(var i=0;i<HSEC_TYPES.length;i++){ if(HSEC_TYPES[i][0]===t) return HSEC_TYPES[i][1]; }
     return t?String(t):'';
