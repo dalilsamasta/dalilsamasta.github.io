@@ -1720,14 +1720,27 @@
     return s?String(s):'بدون نوع';
   }
 
-  var HSEC_TYPES=[['categories','التصنيفات'],['quick_services','خدمات سريعة'],['ads_slider','بنر الإعلانات'],
-    ['offers_slider','العروض'],['top_ordered','الأكثر طلبًا'],['new_in_city','جديد في سمسطا'],
-    ['nearby','قريب منك'],['trip_card','اطلب مشوار أو رحلة'],['ask_sanad','اسأل سند'],
-    ['emergency_strip','أرقام الطوارئ'],['custom_banner','بنر مخصص'],['text_block','قسم نص']];
-  function hsecTypeLabel(t){
-    for(var i=0;i<HSEC_TYPES.length;i++){ if(HSEC_TYPES[i][0]===t) return HSEC_TYPES[i][1]; }
-    return t?String(t):'';
+  var HSEC_TYPES=[
+    ['categories','التصنيفات','شبكة تصنيفات المحلات — عددها من إعدادات القسم (limit)'],
+    ['quick_services','خدمات سريعة','شريط أيقونات خدمات سريعة (سباك، كهربائي، مغسلة…)'],
+    ['ads_slider','بنر الإعلانات','سلايدر البنرات اللي في تبويب «البنرات والإعلانات»'],
+    ['nearby','قريب منك','أقرب المحلات للمستخدم بالمسافة — من إعدادات القسم (limit و max_km)'],
+    ['offers_slider','العروض','سلايدر عروض وخصومات المحلات'],
+    ['top_ordered','الأكثر طلبًا','أكتر المحلات طلبًا — بيتحسب أوتوماتيك من بيانات التطبيق'],
+    ['new_in_city','جديد في {city}','أحدث المحلات اللي اتضافت في المدينة — {city} بتتحول لاسم المدينة'],
+    ['trip_card','اطلب مشوار أو رحلة','كارت طلب مشوار أو رحلة'],
+    ['ask_sanad','اسأل سند','كارت المساعد الذكي «اسأل سند»'],
+    ['shop_signup','سجل محلك','دعوة لأصحاب المحلات إنهم يسجلوا محلاتهم'],
+    ['emergency_strip','أرقام الطوارئ','شريط أرقام الطوارئ (إسعاف / مطافي / شرطة)'],
+    ['custom_banner','بنر مخصص','صورة بنر بتحطها في إعدادات القسم (image_url)'],
+    ['text','قسم نص','قسم نص حر (text في الإعدادات)']
+  ];
+  function hsecTypeMeta(t){
+    for(var i=0;i<HSEC_TYPES.length;i++){ if(HSEC_TYPES[i][0]===t) return HSEC_TYPES[i]; }
+    return null;
   }
+  function hsecTypeLabel(t){ var m=hsecTypeMeta(t); return m?m[1]:(t?String(t):''); }
+  function hsecTypeDesc(t){ var m=hsecTypeMeta(t); return m?m[2]:''; }
   function hsecStatusLabel(v){ return v==='hidden'?'مخفي':(v==='coming_soon'?'قريبًا':'ظاهر'); }
   var hsecState={rows:[]};
 
@@ -1748,13 +1761,21 @@
     h+='<p class="muted" style="margin:0 2px 10px">اسحب القسم من المقبض عشان ترتّب، أو استخدم الأسهم. الترتيب من فوق لتحت هو ترتيب الصفحة. «مخفي» = القسم بيختفي خالص. «قريبًا» = ظاهر بشريط ومش بيتداس. عدد كروت أي قسم من إعدادات القسم (settings) زي limit، ومسافة «قريب منك» من max_km.</p>';
     h+='<div class="panel" id="hsecList" style="padding:0 12px">';
     if(!rows.length) h+='<div class="muted" style="padding:14px 0">مفيش أقسام لسه — اضغط «+ قسم جديد».</div>';
+    var typeCount={}, typeSeen={};
+    rows.forEach(function(r){ typeCount[r.type]=(typeCount[r.type]||0)+1; });
     rows.forEach(function(r,i){
+      var dupWarn='';
+      if(typeCount[r.type]>1){
+        typeSeen[r.type]=(typeSeen[r.type]||0)+1;
+        if(typeSeen[r.type]>1){ dupWarn='<span class="st rej" style="font-size:10.5px">مكرر — مش هيظهر</span>'; }
+      }
       var stCls=r.status==='live'?'done':(r.status==='coming_soon'?'acc':'rej');
       h+='<div class="hrow" draggable="true" data-hrow="'+r.id+'" style="border-bottom:1px solid #EDF1F9;padding:10px 0">'+
           '<div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">'+
             '<span style="cursor:grab;color:#9AA6BD;font-size:15px;letter-spacing:-2px">⋮⋮</span>'+
             '<b style="flex:1;min-width:120px">'+esc(r.title||hsecTypeLabel(r.type))+'</b>'+
             '<span class="st '+stCls+'">'+esc(hsecStatusLabel(r.status))+'</span>'+
+            (dupWarn||'')+
             '<button class="btn soft sm" data-hup="'+r.id+'"'+(i===0?' disabled':'')+'>▲</button>'+
             '<button class="btn soft sm" data-hdown="'+r.id+'"'+(i===rows.length-1?' disabled':'')+'>▼</button>'+
             '<button class="btn soft sm" data-hedit="'+r.id+'">تعديل</button>'+
@@ -1784,6 +1805,8 @@
       '<label for="hsType">النوع</label>'+
       (isNew?'<select id="hsType">'+typeOpts+'</select>'
             :'<input id="hsType" value="'+esc(hsecTypeLabel(r.type))+' ('+esc(r.type)+')" disabled>')+
+      '<p class="muted" id="hsTypeDesc" style="margin:6px 2px 0;font-size:12px;line-height:1.7">'+esc(hsecTypeDesc(r.type||'categories'))+'</p>'+
+      '<p class="err" id="hsTypeWarn" style="margin:6px 2px 0;font-size:12px"></p>'+
       '<label for="hsTitle">العنوان اللي يظهر في التطبيق</label>'+
       '<input id="hsTitle" value="'+esc(r.title||'')+'" placeholder="مثال: عروض النهاردة">'+
       '<label for="hsStatus">الحالة</label>'+
@@ -1817,6 +1840,20 @@
     [].forEach.call(document.querySelectorAll('[data-hbadge]'),function(b){
       b.addEventListener('click',function(){ $('hsBadge').value=b.getAttribute('data-hbadge'); });
     });
+    function hsecTypeCheck(){
+      var t=isNew?($('hsType')?$('hsType').value:''):(r.type||'');
+      var d=$('hsTypeDesc'); if(d) d.textContent=hsecTypeDesc(t);
+      var w=$('hsTypeWarn'); if(!w) return;
+      var n=(hsecState.rows||[]).filter(function(x){
+        return x.type===t && (isNew || String(x.id)!==String(r.id));
+      }).length;
+      w.textContent = (t && n>0)
+        ? ('تنبيه: فيه '+n+' قسم من النوع ده بالفعل. التطبيق بيرسم أول واحد بس من كل نوع، فالقسم ده مش هيظهر.')
+        : '';
+    }
+    if($('hsType')) $('hsType').addEventListener('change',hsecTypeCheck);
+    hsecTypeCheck();
+
     $('hsSave').addEventListener('click',function(){
       var title=($('hsTitle').value||'').trim();
       var status=$('hsStatus').value;
