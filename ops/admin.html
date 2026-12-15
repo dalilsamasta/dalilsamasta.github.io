@@ -1748,7 +1748,7 @@
       var target=r.specialty_name?('دليل: '+r.specialty_name):(r.category_name?('تصنيف: '+r.category_name):'بدون وجهة');
       h+='<div class="row" style="padding:9px 0;border-bottom:1px solid #F1F4F9;gap:7px;align-items:center;flex-wrap:wrap">'+
           '<b style="flex:1;min-width:90px;font-size:13.5px">'+esc(r.label)+'</b>'+
-          '<span class="muted" style="font-size:11px;direction:ltr">'+esc(r.icon||'—')+'</span>'+
+          '<span style="width:30px;height:30px;border-radius:50%;background:#F1F4F9;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1">'+esc(r.icon||'—')+'</span>'+
           '<span class="st '+(r.specialty_name||r.category_name?'acc':'rej')+'" style="font-size:10.5px">'+esc(target)+'</span>'+
           '<span class="st '+(r.active?'done':'rej')+'">'+(r.active?'ظاهر':'موقوف')+'</span>'+
           '<button class="btn soft sm" data-qup="'+r.id+'">▲</button>'+
