@@ -1777,16 +1777,16 @@
     }).join('')+'</optgroup>';
     return out;
   }
-  var QS_ICONS=['plumber','electrician','carpenter','ac','moving','cleaning','car','doctor','pharmacy','food','delivery','phone','tools','paint','glass','tailor'];
+  var QS_ICONS=['🔧','⚡','🔨','❄️','🚚','🧹','🚗','🩺','💊','🍽️','🛵','📞','🛠️','🎨','🪟','🧵'];
   function qsModal(r,isNew){
     r=r||{};
     dirModal('<h3>'+(isNew?'خدمة جديدة':'تعديل خدمة')+'</h3>'+
       '<label for="qsLabel">الاسم اللي يظهر</label>'+
       '<input id="qsLabel" value="'+esc(r.label||'')+'" placeholder="مثال: سباك">'+
-      '<label for="qsIcon">الأيقونة (مفتاح من مكتبة التطبيق)</label>'+
-      '<input id="qsIcon" dir="ltr" value="'+esc(r.icon||'')+'" placeholder="plumber">'+
+      '<label for="qsIcon">الأيقونة (إيموجي زي 🔧)</label>'+
+      '<input id="qsIcon" value="'+esc(r.icon||'')+'" placeholder="🔧" style="font-size:20px;text-align:center">'+
       '<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:6px">'+QS_ICONS.map(function(k){
-        return '<button type="button" class="btn soft sm" data-qicon="'+k+'" style="font-size:11px;direction:ltr">'+k+'</button>';
+        return '<button type="button" class="btn soft sm" data-qicon="'+k+'" style="font-size:18px;line-height:1">'+k+'</button>';
       }).join('')+'</div>'+
       '<label for="qsTarget">تفتح إيه لما تتدوس</label>'+
       '<select id="qsTarget">'+qsTargetOptions(r)+'</select>'+
