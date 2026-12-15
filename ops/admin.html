@@ -2451,8 +2451,9 @@
         '<button type="button" class="btn soft sm" data-pickbadge="">فاضي</button></div>'+
       '<div class="grid2">'+
       '<div><label for="ctBColor">لون الشارة</label><select id="ctBColor">'+
-        '<option value="orange"'+((c.badge_color||'orange')!=='navy'?' selected':'')+'>برتقالي</option>'+
-        '<option value="navy"'+((c.badge_color||'orange')==='navy'?' selected':'')+'>كحلي</option></select></div>'+
+        '<option value="orange"'+((c.badge_color||'orange')==='orange'?' selected':'')+'>برتقالي</option>'+
+        '<option value="navy"'+(c.badge_color==='navy'?' selected':'')+'>كحلي</option>'+
+        '<option value="green"'+(c.badge_color==='green'?' selected':'')+'>أخضر</option></select></div>'+
       '<div><label for="ctBActive">الشارة ظاهرة؟</label><select id="ctBActive">'+
         '<option value="1"'+(c.badge_active?' selected':'')+'>ظاهرة</option>'+
         '<option value="0"'+(c.badge_active?'':' selected')+'>مخفية</option></select></div></div>'+
@@ -2579,7 +2580,7 @@
 
     function catRow(c,isChild,parentName){
       var badge=(c.badge_active && c.badge_text)
-        ? '<span class="st '+(c.badge_color==='navy'?'acc':'new')+'" style="font-size:10.5px">'+esc(c.badge_text)+'</span>' : '';
+        ? '<span class="st '+(c.badge_color==='navy'?'acc':(c.badge_color==='green'?'done':'new'))+'" style="font-size:10.5px">'+esc(c.badge_text)+'</span>' : '';
       var thumb=c.image_url
         ? '<img src="'+esc(c.image_url)+'" alt="" style="width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 auto">'
         : '<span style="width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#F4F6FA;flex:0 0 auto">'+esc(c.icon||'🏷️')+'</span>';
