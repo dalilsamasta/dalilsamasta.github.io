@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>تتبع الأوردر | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=12">
+<style>
+.thead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:22rem 44rem 30rem;border-radius:0 0 56rem 56rem}
+.thead .back{display:inline-flex;align-items:center;gap:8rem;color:#C3CEE4;font-size:calc(20rem * var(--t));font-weight:700;text-decoration:none}
+.thead .back svg{width:34rem;height:34rem;stroke:#C3CEE4;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.thead .t{font-size:calc(38rem * var(--t));font-weight:900;margin-top:12rem}
+.thead .s{font-size:calc(21rem * var(--t));font-weight:600;color:#C3CEE4;margin-top:8rem}
+.hero{background:#fff;border-radius:30rem;margin:-26rem 44rem 0;padding:24rem;box-shadow:0 10rem 26rem rgba(16,27,51,.10);position:relative;z-index:2}
+.hero .pill{display:inline-block;font-size:calc(18rem * var(--t));font-weight:800;color:#fff;background:var(--orange);border-radius:999rem;padding:7rem 20rem}
+.hero h2{font-size:calc(31rem * var(--t));font-weight:900;color:var(--navy);margin-top:14rem}
+.hero p{font-size:calc(21rem * var(--t));font-weight:600;color:var(--text2);margin-top:8rem;line-height:1.55}
+.hero .eta{display:flex;align-items:center;gap:8rem;margin-top:14rem;font-size:calc(19rem * var(--t));font-weight:700;color:#7C8798}
+.hero .eta i{width:16rem;height:16rem;border-radius:50%;background:#1B9C63;display:inline-block;font-style:normal}
+.steps{display:flex;gap:7rem;margin-top:18rem}
+.steps i{flex:1;height:11rem;border-radius:6rem;background:#E7ECF4}
+.steps i.on{background:linear-gradient(90deg,#F5822A,#FFA45C)}
+.card{background:#fff;border-radius:26rem;margin:18rem 44rem 0;padding:20rem;box-shadow:0 4rem 14rem rgba(16,27,51,.07)}
+.card h3{font-size:calc(24rem * var(--t));font-weight:900;color:var(--navy);margin-bottom:14rem;display:flex;align-items:center;justify-content:space-between}
+.card h3 span{font-size:calc(18rem * var(--t));font-weight:800;color:#7C8798}
+.tl .row{display:flex;gap:14rem;align-items:flex-start;padding-bottom:16rem;position:relative}
+.tl .row:last-child{padding-bottom:0}
+.tl .dot{width:34rem;height:34rem;border-radius:50%;background:#EEF1F7;color:#A9B5C9;font-size:calc(17rem * var(--t));font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative;z-index:2}
+.tl .dot.done{background:#F5822A;color:#fff}
+.tl .dot.now{background:#14224A;color:#fff}
+.tl .line{position:absolute;right:16rem;top:34rem;bottom:0;width:2rem;background:#E7ECF4}
+.tl .row.done .line{background:#F7C7A2}
+.tl .row:last-child .line{display:none}
+.tl .tx{flex:1;min-width:0}
+.tl .tx b{display:block;font-size:calc(21rem * var(--t));font-weight:800;color:var(--navy)}
+.tl .tx span{display:block;font-size:calc(18rem * var(--t));font-weight:600;color:#7C8798;margin-top:4rem}
+.tl .tm{font-size:calc(18rem * var(--t));font-weight:700;color:#A9B5C9;flex:0 0 auto}
+.code{display:flex;gap:10rem;direction:ltr;justify-content:center;margin-top:6rem}
+.code b{width:56rem;height:66rem;border-radius:16rem;background:#F4F7FC;border:1.5px solid #E3E8F1;display:flex;align-items:center;justify-content:center;font-size:calc(32rem * var(--t));font-weight:900;color:var(--navy)}
+.items .li{display:flex;align-items:center;justify-content:space-between;padding:11rem 0;border-bottom:1px solid #F0F3F8;font-size:calc(21rem * var(--t));font-weight:700;color:var(--text)}
+.items .li:last-child{border-bottom:0}
+.items .li .q{color:#7C8798;font-weight:700;margin-inline-start:8rem}
+.tot{display:flex;align-items:center;justify-content:space-between;margin-top:12rem;padding-top:12rem;border-top:1px dashed #DCE2EC;font-size:calc(21rem * var(--t));font-weight:700;color:#7C8798}
+.tot.big b{font-size:calc(26rem * var(--t));font-weight:900;color:var(--navy)}
+.tot b{font-weight:800;color:var(--navy)}
+.tot.big span{font-size:calc(26rem * var(--t));font-weight:900;color:var(--orange)}
+.who{display:flex;align-items:center;gap:14rem}
+.who .av{width:74rem;height:74rem;border-radius:50%;background:#F4F7FC;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.who .av svg{width:40rem;height:40rem;stroke:#F2740A;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.who .in{flex:1;min-width:0}
+.who .in b{display:block;font-size:calc(23rem * var(--t));font-weight:900;color:var(--navy)}
+.who .in span{display:block;font-size:calc(19rem * var(--t));font-weight:600;color:#7C8798;margin-top:4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .acts{display:flex;gap:8rem;flex:0 0 auto}
+.who .acts a{width:60rem;height:60rem;border-radius:18rem;display:flex;align-items:center;justify-content:center}
+.who .acts a.call{background:#F2740A}
+.who .acts a.wa{background:#25D366}
+.who .acts a svg{width:30rem;height:30rem;fill:#fff}
+.err{margin:26rem 44rem;text-align:center}
+.err b{display:block;font-size:calc(26rem * var(--t));font-weight:900;color:var(--navy)}
+.err p{font-size:calc(21rem * var(--t));font-weight:600;color:var(--text2);margin-top:10rem;line-height:1.6}
+.err a{display:inline-block;margin-top:18rem;background:var(--orange);color:#fff;border-radius:999rem;padding:14rem 30rem;font-size:calc(22rem * var(--t));font-weight:900;text-decoration:none}
+@media (min-width:601px){ .hero,.card,.err{max-width:820px;margin-left:auto;margin-right:auto} .hero{margin-top:-26rem} }
+</style>
+</head><body>
+<div class="app">
+  <main class="scroll" style="padding-bottom:calc(320rem + env(safe-area-inset-bottom))">
+    <header class="thead">
+      <a class="back" href="orders.html"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg> طلباتي</a>
+      <div class="t">تتبع الأوردر</div>
+      <div class="s" id="ts">…</div>
+    </header>
+    <div id="body"><div class="err"><b>بنحمّل…</b></div></div>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=3"></script>
+<script src="track.js?v=1"></script>
+</body></html>
