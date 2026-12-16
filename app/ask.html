@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>اسأل سند | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=10">
+<style>
+.chat{display:flex;flex-direction:column;gap:14rem;padding:24rem 44rem 0}
+.bub{max-width:82%;border-radius:26rem;padding:14rem 18rem;font-size:calc(22rem * var(--t));font-weight:600;line-height:1.6}
+.bub.me{align-self:flex-start;background:var(--navy);color:#fff}
+.bub.sn{align-self:flex-end;background:#fff;color:var(--text);box-shadow:0 3rem 10rem rgba(16,27,51,.07)}
+.bub.sn b{color:var(--navy);font-weight:900}
+.cards{display:grid;gap:10rem;margin-top:12rem}
+.cc{display:flex;align-items:center;gap:12rem;background:#F7F9FD;border-radius:20rem;padding:10rem 12rem}
+.cc img{width:74rem;height:74rem;border-radius:16rem;object-fit:cover;background:#E9EEF6;flex:0 0 auto}
+.cc b{font-size:calc(21rem * var(--t));font-weight:900;color:var(--navy);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc span{font-size:calc(18rem * var(--t));font-weight:600;color:var(--text2);display:block;margin-top:4rem}
+.sug{display:flex;gap:10rem;overflow-x:auto;padding:16rem 44rem 8rem;scrollbar-width:none}
+.sug::-webkit-scrollbar{display:none}
+.sug button{background:#fff;color:var(--navy);border-radius:999rem;padding:11rem 22rem;font-size:calc(20rem * var(--t));font-weight:800;white-space:nowrap;font-family:inherit;box-shadow:0 3rem 10rem rgba(16,27,51,.06)}
+.inputbar{position:fixed;bottom:calc(216rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:100%;max-width:430px;padding:0 20rem;display:flex;gap:10rem;z-index:44}
+.inputbar input{flex:1;border:0;border-radius:26rem;padding:18rem 20rem;font-family:inherit;font-size:calc(22rem * var(--t));font-weight:600;box-shadow:0 6rem 18rem rgba(16,27,51,.14);outline:0}
+.inputbar button{width:96rem;height:96rem;border-radius:26rem;background:var(--orange);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.inputbar svg{width:48rem;height:48rem}
+@media (min-width:601px){ .chat{max-width:760px;margin:0 auto;width:100%} .inputbar{max-width:760px} }
+</style>
+</head><body>
+<div class="app">
+  <main class="scroll" style="padding:0 0 calc(360rem + env(safe-area-inset-bottom))">
+    <div class="chat" id="chat">
+      <div class="bub sn"><b>أهلاً 👋 أنا سند.</b><br>قولّي محتاج إيه وأنا أدلّك على الأحسن في سمسطا — دكتور، سباك، مغسلة، مطعم…</div>
+    </div>
+    <div class="sug" id="sug"></div>
+  </main>
+  <div class="inputbar">
+    <input id="q" placeholder="اكتب اللي محتاجه…" autocomplete="off">
+    <button id="send"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20.5l18-8.5L3 3.5v6.6l12 1.9-12 1.9z"/></svg></button>
+  </div>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=1"></script>
+<script src="ask.js?v=1"></script>
+</body></html>
