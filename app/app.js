@@ -343,14 +343,13 @@ function buildSections(list) {
 
   // حركة انطواء الترحيب مع السكرول (زي التطبيق)
   const greet = document.getElementById('greet');
-  const sc = document.getElementById('scroll');
-  if (greet && !sc._hooked) {
-    sc._hooked = true;
+  if (greet && !window._hooked) {
+    window._hooked = true;
     const nat = greet.offsetHeight;
     greet.dataset.nat = nat;
     let collapsed = false;
-    sc.addEventListener('scroll', () => {
-      const y = sc.scrollTop;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
       const want = collapsed ? y > 0 : y > 60 * (window.innerWidth / 1080);
       if (want !== collapsed) {
         collapsed = want;
