@@ -123,11 +123,7 @@ function render(d) {
         <div class="acts">${callBtn(drv.phone)}${waBtn(drv.phone)}</div>
       </div>
     </div>` : ''}
-
-    <div class="card">
-      <h3>رقم الأوردر</h3>
-      <div class="who"><div class="in"><b>${esc(o.code || '')}</b><span>${esc(hm(o.created_at))}</span></div></div>
-    </div>`;
+`;
 
   document.getElementById('body').innerHTML = html;
 }
