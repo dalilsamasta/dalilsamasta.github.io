@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 <style>
 .cover{position:relative;height:420rem;background:#0E1830}
 .cover img{width:100%;height:100%;object-fit:cover}
@@ -33,6 +33,15 @@
 .acts a.call{background:var(--orange)}
 .acts a.wa{background:#25D366}
 .acts a svg{width:44rem;height:44rem}
+.cpwrap{margin:20rem 44rem 0}
+.cps{display:flex;gap:12rem;overflow-x:auto;padding:4rem 0 6rem;scrollbar-width:none}
+.cps::-webkit-scrollbar{display:none}
+.cp{flex:0 0 auto;text-align:right;background:linear-gradient(135deg,#FFF3E7,#FFE7CE);border:1.5px dashed #F2A55F;border-radius:22rem;padding:14rem 18rem;font-family:inherit}
+.cp b{display:block;font-size:calc(21rem * var(--t));font-weight:900;color:#8A4B00}
+.cp span{display:block;font-size:calc(18rem * var(--t));font-weight:700;color:#A5661F;margin-top:4rem}
+.cp i{display:block;font-style:normal;font-size:calc(19rem * var(--t));font-weight:900;color:var(--navy);margin-top:8rem;letter-spacing:1rem}
+.cp.picked{background:linear-gradient(135deg,#EAF7F0,#D6F0E2);border-color:#7CC9A2}
+.cp.picked b,.cp.picked span,.cp.picked i{color:#1B7A4F}
 .mtitle{display:flex;align-items:center;justify-content:space-between;margin:26rem 44rem 12rem}
 .mtitle b{font-size:calc(32rem * var(--t));font-weight:900;color:var(--navy)}
 .mtitle span{font-size:calc(20rem * var(--t));font-weight:600;color:var(--text2)}
@@ -48,7 +57,7 @@
 .mi .qty button{width:60rem;height:60rem;border-radius:18rem;background:#F1F4FA;color:var(--navy);font-size:calc(32rem * var(--t));font-weight:900;display:flex;align-items:center;justify-content:center}
 .mi .qty b{font-size:calc(24rem * var(--t));font-weight:900;min-width:34rem;text-align:center}
 .mi.sold{opacity:.55}
-.cartbar{position:fixed;bottom:calc(320rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 88rem);max-width:1040px;background:var(--navy);color:#fff;border-radius:26rem;padding:16rem 22rem;display:none;align-items:center;justify-content:space-between;z-index:45;box-shadow:0 8rem 24rem rgba(11,23,52,.35)}
+.cartbar{position:fixed;bottom:calc(360rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 88rem);max-width:1040px;background:var(--navy);color:#fff;border-radius:26rem;padding:16rem 22rem;display:none;align-items:center;justify-content:space-between;z-index:45;box-shadow:0 8rem 24rem rgba(11,23,52,.35)}
 .cartbar.show{display:flex}
 .cartbar b{font-size:calc(24rem * var(--t));font-weight:800}
 .cartbar a{background:var(--orange);color:#fff;border-radius:999rem;padding:12rem 26rem;font-size:calc(22rem * var(--t));font-weight:900}
@@ -70,5 +79,5 @@
   <nav class="bar" id="bar"></nav>
 </div>
 <script src="common.js?v=3"></script>
-<script src="shop.js?v=2"></script>
+<script src="shop.js?v=3"></script>
 </body></html>
