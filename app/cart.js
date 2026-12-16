@@ -1,7 +1,7 @@
 /* السلة والطلب — api_order_create_zone (نفس DalilCart) */
 const SHOP = qs('shop') || localStorage.getItem('sanad_cart_shop') || '';
 const CK = 'sanad_cart_' + SHOP;
-let BIZ = null, ITEMS = [];
+let BIZ = null, ITEMS = [], ZONES = [], ZONE = localStorage.getItem('sanad_zone') || '';
 try { const r = JSON.parse(localStorage.getItem(CK) || '[]'); ITEMS = Array.isArray(r) ? r : []; } catch (e) { ITEMS = []; }
 const deviceId = () => {
   let d = localStorage.getItem('sanad_device');
@@ -38,6 +38,7 @@ function render() {
       <label>التليفون</label><input id="ph" inputmode="tel" value="${esc(localStorage.getItem('sanad_phone') || '')}" placeholder="01xxxxxxxxx">
       <label>العنوان بالتفصيل</label><textarea id="ad" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">${esc(localStorage.getItem('sanad_addr') || '')}</textarea>
       <label>ملاحظات (اختياري)</label><input id="nt" placeholder="مثلاً من غير بصل">
+      ${ZONES.length ? `<label>منطقة التوصيل</label><div class="pays">${ZONES.map(z => `<button class="pay ${String(z.id) === String(ZONE) ? 'on' : ''}" data-zone="${z.id}">${esc(z.name)}${z.fee ? ' • ' + AR(z.fee) + ' ج.م' : ''}</button>`).join('')}</div>` : ''}
       ${pays.length ? `<label>طريقة الدفع</label><div class="pays">${pays.map(p => `<button class="pay ${p[0] === payKey ? 'on' : ''}" data-pay="${p[0]}">${p[1]}</button>`).join('')}</div>` : ''}
     </div>
     <button class="send" id="send">أكّد الطلب • ${AR(total())} ج.م</button>
@@ -52,6 +53,8 @@ document.addEventListener('click', e => {
     if (i >= 0) { ITEMS[i].qty--; if (ITEMS[i].qty <= 0) ITEMS.splice(i, 1); save(); render(); }
   }
   if (pay) { localStorage.setItem('sanad_pay', pay.dataset.pay); render(); }
+  const z = e.target.closest('[data-zone]');
+  if (z) { ZONE = z.dataset.zone; localStorage.setItem('sanad_zone', ZONE); render(); }
   if (e.target.id === 'send') submit();
 });
 
@@ -66,6 +69,7 @@ async function submit() {
     err.textContent = 'اكتب اسمك وتليفونك وعنوانك بالتفصيل عشان السواق يوصلك.';
     return;
   }
+  if (ZONES.length && !ZONE) { err.textContent = 'اختار منطقة التوصيل الأول.'; return; }
   const btn = document.getElementById('send');
   btn.disabled = true; btn.textContent = 'بنسجّل أوردرك…';
   localStorage.setItem('sanad_name', nm);
@@ -80,7 +84,7 @@ async function submit() {
       p_notes: nt,
       p_items: ITEMS.map(i => ({ product_id: i.product_id, name: i.name, price: Number(i.price || 0), qty: i.qty })),
       p_device_id: deviceId(),
-      p_zone_id: null,
+      p_zone_id: ZONE || null,
       p_payment_method: localStorage.getItem('sanad_pay') || 'cash'
     });
     if (!r || r.ok === false) throw new Error((r && r.error) || 'رفض');
@@ -103,6 +107,11 @@ async function submit() {
     document.getElementById('back').href = 'shop.html?id=' + encodeURIComponent(SHOP);
     try { const b = await rest(`/businesses?select=id,name,pay_cash,pay_instapay,pay_wallet,min_order&id=eq.${encodeURIComponent(SHOP)}`); BIZ = b[0] || null; } catch (e) {}
   }
+  try {
+    const z = await rest('/delivery_zones?select=id,name,fee,minutes,is_active&order=name.asc&limit=100');
+    ZONES = (z || []).filter(x => x.is_active !== false);
+    if (ZONES.length === 1) ZONE = String(ZONES[0].id);
+  } catch (e) { ZONES = []; }
   document.getElementById('cs').textContent = BIZ ? BIZ.name : `${AR(count())} صنف`;
   render();
 })();
