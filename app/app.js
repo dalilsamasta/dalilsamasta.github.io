@@ -82,9 +82,14 @@ function buildHeader(city) {
         <span class="filters">${IC.sliders}</span>
       </button>
     </div>`;
-  requestAnimationFrame(() => {
-    document.getElementById('scroll').style.paddingTop = hdr.offsetHeight + 'px';
-  });
+  const syncPad = () => {
+    const sc = document.getElementById('scroll');
+    if (sc) sc.style.paddingTop = hdr.offsetHeight + 'px';
+  };
+  requestAnimationFrame(syncPad);
+  if (window.ResizeObserver) new ResizeObserver(syncPad).observe(hdr);
+  window.addEventListener('load', syncPad);
+  setTimeout(syncPad, 400); setTimeout(syncPad, 1200);
 }
 
 /* ---------------- كارتا المشوار واسأل سند ---------------- */
