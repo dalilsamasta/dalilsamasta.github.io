@@ -485,10 +485,19 @@ function startAds() {
 /* ---------------- التشغيل ---------------- */
 (async function boot() {
   const bar = document.getElementById('bar');
-  const labels = ['الرئيسية', 'الدليل', 'مشوار', 'طلباتي', 'حسابي'];
-  const icons = [IC.tabHome(true), IC.tabGuide, IC.tabRide, IC.tabOrders, IC.tabAccount];
-  bar.innerHTML = labels.map((l, i) =>
-    `<div class="tab ${i === 0 ? 'on' : ''}">${icons[i]}<b>${l}</b></div>`).join('');
+  const NAVBASE = SB + '/storage/v1/object/public/business-images/';
+  const NAV = [
+    { label: 'دليلك', svg: IC.tabGuide, img: 'guide.png' },
+    { label: 'توصيلة', svg: IC.tabRide, img: 'delivery.png' },
+    { label: 'الرئيسية', home: true },
+    { label: 'طلبات', svg: IC.tabOrders, img: 'orders.png' },
+    { label: 'حسابي', svg: IC.tabAccount, img: 'account.png' }
+  ];
+  bar.innerHTML = NAV.map(t => t.home
+    ? `<div class="tab home"><span class="ic"></span><b>${t.label}</b></div>`
+    : `<div class="tab"><span class="ic">${t.svg}<img src="${NAVBASE}${t.img}" alt=""
+         onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span><b>${t.label}</b></div>`
+  ).join('') + '<div class="falcon"><img src="assets/falcon.png" alt="سند"></div>';
 
   let city = { id: 1, name: 'سمسطا', governorate: 'بني سويف' };
   try {
