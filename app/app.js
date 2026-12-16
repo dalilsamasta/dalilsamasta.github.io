@@ -355,6 +355,9 @@ function buildSections(list) {
         collapsed = want;
         greet.style.height = (collapsed ? 0 : nat) + 'px';
         greet.style.opacity = collapsed ? 0 : 1;
+        const hd = document.getElementById('hdr');
+        const sc = document.getElementById('scroll');
+        if (hd && sc) sc.style.paddingTop = hd.offsetHeight + 'px';
       }
     }, { passive: true });
   }
