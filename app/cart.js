@@ -4,7 +4,7 @@ const CK = 'sanad_cart_' + SHOP;
 let BIZ = null, ITEMS = [], ZONES = [], ZONE = localStorage.getItem('sanad_zone') || '';
 const CPK = 'sanad_coupon_' + SHOP;
 let COUPON = null;      // {code, discount, title, message}
-let DISCOUNT = 0;
+let DISCOUNT = 0, CPMSG = '';
 try { const c = JSON.parse(localStorage.getItem(CPK) || 'null'); if (c && c.code) COUPON = c; } catch (e) { COUPON = null; }
 try { const r = JSON.parse(localStorage.getItem(CK) || '[]'); ITEMS = Array.isArray(r) ? r : []; } catch (e) { ITEMS = []; }
 const deviceId = () => {
@@ -127,7 +127,7 @@ async function submit() {
       p_device_id: deviceId(),
       p_zone_id: ZONE || null,
       p_payment_method: localStorage.getItem('sanad_pay') || 'cash',
-      p_coupon_code: COUPON ? COUPON.code : null
+      p_coupon_code: COUPON && DISCOUNT > 0 ? COUPON.code : null
     });
     if (!r || r.ok === false) throw new Error((r && r.error) || 'رفض');
     localStorage.removeItem(CK);
@@ -156,5 +156,19 @@ async function submit() {
     if (ZONES.length === 1) ZONE = String(ZONES[0].id);
   } catch (e) { ZONES = []; }
   document.getElementById('cs').textContent = BIZ ? BIZ.name : `${AR(count())} صنف`;
+  if (COUPON && COUPON.code && !(DISCOUNT > 0)) {
+    try {
+      const r = await rpc('api_coupon_validate', { p_code: COUPON.code, p_business_id: SHOP || null, p_subtotal: total(), p_city_id: CITY_ID || null });
+      if (r && r.ok === true) {
+        COUPON = { code: r.code || COUPON.code, title: r.title || COUPON.title || '', discount: Number(r.discount || 0) };
+        DISCOUNT = Number(r.discount || 0);
+        saveCoupon();
+      } else {
+        CPMSG = (r && r.message) || 'الكود ده مش شغال';
+        clearCoupon();
+      }
+    } catch (e) {}
+  }
   render();
+  if (CPMSG) { const el = document.getElementById('cpErr'); if (el) el.textContent = CPMSG; }
 })();
