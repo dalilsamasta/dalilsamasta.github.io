@@ -318,3 +318,4 @@ a{color:inherit;text-decoration:none}
   .pair{gap:28rem}
   .stitle h2{font-size:calc(32rem * var(--t))}
 }
+a.search{text-decoration:none;color:inherit;cursor:pointer}
