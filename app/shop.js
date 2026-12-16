@@ -1,21 +1,32 @@
 /* صفحة المحل — businesses + business_products + business_rating_summary */
 const ID = qs('id');
 const CART_KEY = 'sanad_cart_' + ID;
-let BIZ = null, PRODS = [], CART = {};
-try { CART = JSON.parse(localStorage.getItem(CART_KEY) || '{}') || {}; } catch (e) { CART = {}; }
+let BIZ = null, PRODS = [], CART = [];
+try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); CART = Array.isArray(raw) ? raw : []; } catch (e) { CART = []; }
 
 const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>';
 const truck = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5h10v9h-10zM12.5 11h4l3 3v2.5h-7z"/><circle cx="6.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></svg>';
 
 function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(CART)); paintCart(); }
+const qtyOf = id => (CART.find(x => x.product_id === id) || {}).qty || 0;
 function cartTotals() {
   let n = 0, total = 0;
-  Object.keys(CART).forEach(k => {
-    const p = PRODS.find(x => x.id === k); if (!p) return;
-    n += CART[k]; total += CART[k] * Number(p.price || 0);
-  });
+  CART.forEach(it => { n += it.qty; total += it.qty * Number(it.price || 0); });
   return { n, total };
+}
+function addItem(p) {
+  const f = CART.find(x => x.product_id === p.id);
+  if (f) f.qty += 1;
+  else CART.push({ product_id: p.id, name: p.name, price: Number(p.price || 0), qty: 1, image: p.image_url || '' });
+  saveCart();
+}
+function decItem(id) {
+  const i = CART.findIndex(x => x.product_id === id);
+  if (i < 0) return;
+  CART[i].qty -= 1;
+  if (CART[i].qty <= 0) CART.splice(i, 1);
+  saveCart();
 }
 function paintCart() {
   const { n, total } = cartTotals();
@@ -26,7 +37,7 @@ function paintCart() {
 }
 
 function menuItem(p) {
-  const q = CART[p.id] || 0;
+  const q = qtyOf(p.id);
   const sold = p.sold_out || p.is_active === false;
   return `<div class="mi ${sold ? 'sold' : ''}">
     ${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : '<img alt="">'}
@@ -81,12 +92,8 @@ function render() {
 
 document.addEventListener('click', e => {
   const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-  if (inc) { const id = inc.dataset.inc; CART[id] = (CART[id] || 0) + 1; saveCart(); render(); }
-  if (dec) {
-    const id = dec.dataset.dec; CART[id] = (CART[id] || 0) - 1;
-    if (CART[id] <= 0) delete CART[id];
-    saveCart(); render();
-  }
+  if (inc) { const p = PRODS.find(x => x.id === inc.dataset.inc); if (p) { addItem(p); render(); } }
+  if (dec) { decItem(dec.dataset.dec); render(); }
 });
 
 (async function boot() {
