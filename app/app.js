@@ -77,11 +77,11 @@ function buildHeader(city) {
       </div>
     </div>
     <div class="searchwrap">
-      <button class="search">
+      <a class="search" href="explore.html">
         <span class="go">${IC.mag}</span>
         <span class="ph">دور على مطعم، كافيه، سوبر ماركت...</span>
         <span class="filters">${IC.sliders}</span>
-      </button>
+      </a>
     </div>`;
   const syncPad = () => {
     const sc = document.getElementById('scroll');
