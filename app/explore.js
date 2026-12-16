@@ -156,6 +156,12 @@ document.getElementById('q').addEventListener('input', (e) => {
   tmr = setTimeout(go, 320);
 });
 
+const P = new URLSearchParams(location.search);
+if (P.get('q')) { S.q = P.get('q').trim(); const qi = document.getElementById('q'); if (qi) qi.value = S.q; }
+if (P.get('spec')) { S.spec = +P.get('spec') || 0; S.group = +P.get('g') || 0; }
+else if (P.get('g')) { S.group = +P.get('g') || 0; }
+if (P.get('open') === '1') S.open = true;
+
 (async function boot() {
   bar();
   try {
