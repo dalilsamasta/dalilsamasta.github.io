@@ -45,11 +45,11 @@ const el = (html) => { const t = document.createElement('template'); t.innerHTML
 const spillCls = c => (c === 'navy' ? 'navy' : c === 'red' ? 'red' : c === 'green' ? 'green' : 'orange');
 
 /* عنوان قسم: [شوف الكل ‹] ..... [شارة] [العنوان] */
-function sectionTitle(s, small) {
+function sectionTitle(s, small, noMore) {
   const badge = s.badge_active && s.badge ? `<span class="spill ${spillCls(s.badge_color)}">${esc(s.badge)}</span>` : '';
   return `<div class="stitle">
     <div class="right"><h2 class="${small ? 'sm' : ''}">${esc(s.title || '')}</h2>${badge}</div>
-    <div class="more">شوف الكل ${IC.chev('#7C8798', 2.6)}</div>
+    ${noMore ? '' : `<div class="more">شوف الكل ${IC.chev('#7C8798', 2.6)}</div>`}
   </div>`;
 }
 
@@ -142,7 +142,7 @@ function categories(s) {
     return `<div class="cat">${b}<div class="tile">${img}<b>${esc(o.name)}</b></div></div>`;
   }).join('');
   return el(`<div class="sec">
-    ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active }, true)}
+    ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active }, true, true)}
     <div class="cats">${cells}</div>
   </div>`);
 }
