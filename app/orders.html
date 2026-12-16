@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>طلباتي | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=10">
+<style>
+.ohead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:26rem 44rem 30rem;border-radius:0 0 56rem 56rem}
+.ohead .t{font-size:calc(40rem * var(--t));font-weight:900}
+.ohead .s{font-size:calc(21rem * var(--t));font-weight:500;color:#C3CEE4;margin-top:8rem}
+.list{display:grid;gap:14rem;margin:18rem 44rem 0}
+.oc{background:#fff;border-radius:26rem;padding:18rem 20rem;box-shadow:0 4rem 14rem rgba(16,27,51,.07)}
+.oc .top{display:flex;align-items:center;justify-content:space-between;gap:10rem}
+.oc .top b{font-size:calc(25rem * var(--t));font-weight:900;color:var(--navy)}
+.oc .st{font-size:calc(17rem * var(--t));font-weight:800;border-radius:999rem;padding:5rem 16rem}
+.oc .row{display:flex;align-items:center;justify-content:space-between;margin-top:10rem;font-size:calc(19rem * var(--t));font-weight:600;color:var(--text2)}
+.oc .row .tot{font-size:calc(22rem * var(--t));font-weight:900;color:var(--orange)}
+.gate{margin:30rem 44rem;text-align:center}
+.gate b{display:block;font-size:calc(26rem * var(--t));font-weight:900;color:var(--navy)}
+.gate p{font-size:calc(21rem * var(--t));font-weight:500;color:var(--text2);margin-top:10rem;line-height:1.6}
+.gate a{display:inline-block;margin-top:18rem;background:var(--orange);color:#fff;border-radius:999rem;padding:14rem 30rem;font-size:calc(22rem * var(--t));font-weight:900}
+@media (min-width:601px){ .list{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head><body>
+<div class="app">
+  <main class="scroll" style="padding-bottom:calc(216rem + env(safe-area-inset-bottom))">
+    <header class="ohead"><div class="t">طلباتي</div><div class="s" id="os">…</div></header>
+    <div id="body"></div>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=1"></script>
+<script src="orders.js?v=1"></script>
+</body></html>
