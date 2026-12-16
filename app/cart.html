@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 <style>
 .chead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:26rem 44rem 30rem;border-radius:0 0 56rem 56rem}
 .ctop{display:flex;align-items:center;gap:14rem}
@@ -31,6 +31,17 @@
 .tot.sub b,.tot.sub span{font-size:calc(22rem * var(--t));color:#7C8798;font-weight:800}
 .tot.sub{margin-top:8rem;padding-top:0;border-top:0}
 .tot.grand{margin-top:6rem}
+.cp{display:flex;align-items:center;gap:10rem}
+.cp input{margin:0}
+.cpb{background:var(--navy);color:#fff;border-radius:18rem;padding:16rem 24rem;font-size:calc(21rem * var(--t));font-weight:900;font-family:inherit;flex:0 0 auto}
+.cpb:disabled{opacity:.6}
+.cp.on{justify-content:space-between;background:#EAF7F0;border:1.5px solid #C7EBD8;border-radius:20rem;padding:14rem 16rem}
+.cp.on .in b{display:block;font-size:calc(21rem * var(--t));font-weight:900;color:#1B7A4F}
+.cp.on .in span{display:block;font-size:calc(18rem * var(--t));font-weight:700;color:#3C7D5E;margin-top:4rem}
+.cpx{background:#fff;color:#B3261E;border:1.5px solid #F3D6D3;border-radius:14rem;padding:10rem 18rem;font-size:calc(19rem * var(--t));font-weight:800;font-family:inherit;flex:0 0 auto}
+.cperr{font-size:calc(19rem * var(--t));font-weight:700;color:#B3261E;margin-top:10rem;min-height:1em}
+.tot.sub.disc b,.tot.sub.disc span{color:#1B7A4F}
+
 label{display:block;font-size:calc(20rem * var(--t));font-weight:800;color:var(--navy);margin:16rem 0 8rem}
 input,textarea{width:100%;border:1.5px solid #E3E8F1;border-radius:20rem;padding:16rem 18rem;font-family:inherit;font-size:calc(22rem * var(--t));font-weight:600;color:var(--text);background:#FAFBFD;outline:0}
 input:focus,textarea:focus{border-color:var(--orange);background:#fff}
@@ -50,7 +61,7 @@ textarea{min-height:110rem;resize:vertical}
 </style>
 </head><body>
 <div class="app">
-  <main class="scroll" style="padding-bottom:calc(320rem + env(safe-area-inset-bottom))">
+  <main class="scroll" style="padding-bottom:calc(360rem + env(safe-area-inset-bottom))">
     <header class="chead"><div class="ctop">
       <a class="back" id="back" href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a>
       <div><div class="cn">السلة</div><div class="cs" id="cs">…</div></div>
@@ -60,5 +71,5 @@ textarea{min-height:110rem;resize:vertical}
   <nav class="bar" id="bar"></nav>
 </div>
 <script src="common.js?v=3"></script>
-<script src="cart.js?v=3"></script>
+<script src="cart.js?v=4"></script>
 </body></html>
