@@ -9,8 +9,7 @@ const STRIPS = new URLSearchParams(location.search).has('strips');
 const DESIGN_ORDER = ['categories','quick_services','custom_banner','nearby','order_again',
   'ads_slider','offers_slider','top_ordered','new_in_city','shop_signup','emergency_strip','text'];
 
-const AR = s => String(s == null ? '' : s)
-  .replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]).replace(/\./g, '٫');
+const AR = s => String(s == null ? '' : s); // أرقام لاتينية زي التطبيق
 const arNum = (v, dec) => AR(dec > 0 ? Number(v).toFixed(dec) : String(Math.round(v)));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
