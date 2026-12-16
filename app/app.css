@@ -4,6 +4,7 @@
    ونفس معامل التطبيق: k = عرض الشاشة / 1080 ، والخط × 1.45
    ============================================================ */
 :root{
+  --maxw:430px;
   --navy:#14224A; --navy-mid:#1B3168; --navy-dark:#0F1B3C;
   --orange:#F2740A; --orange-lt:#FF9A3C;
   --text:#101B33; --text2:#7C8798; --bg:#F4F6FB;
@@ -11,20 +12,21 @@
   --t:1.45;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{font-size:calc(min(100vw, 430px) / 1080);background:#e9edf5}
+html{font-size:calc(100vw / 1080);background:#e9edf5}
+@media (min-width:601px){ html{font-size:calc(600px / 1080)} }
 body{
   font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:var(--bg);color:var(--text);direction:rtl;
   min-height:100vh;overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
-.app{position:relative;width:100%;max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);overflow-x:hidden}
+.app{position:relative;width:100%;max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);overflow-x:hidden}
 img{display:block}
 button{font-family:inherit;border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 
 /* ---------------- الهيدر ---------------- */
-.hdr{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:30;background:var(--bg)}
+.hdr{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:30;background:var(--bg)}
 .navy{
   position:relative;overflow:hidden;
   border-radius:0 0 76rem 76rem;
@@ -161,7 +163,7 @@ a{color:inherit;text-decoration:none}
 .hrow{display:flex;gap:16rem;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:none}
 .hrow::-webkit-scrollbar{display:none}
 .nearby .hrow{padding-right:12rem}
-.near{position:relative;flex:0 0 auto;border-radius:28rem;overflow:hidden;background:#fff}
+.near{position:relative;flex:0 0 auto;width:var(--w);height:var(--h);border-radius:28rem;overflow:hidden;background:#fff}
 .near img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .near .shade{position:absolute;left:0;right:0;bottom:0;height:230rem;background:linear-gradient(to top,rgba(20,34,74,.94),rgba(20,34,74,0))}
 .near .info{position:absolute;left:0;right:0;bottom:0;padding:0 20rem 18rem}
@@ -180,7 +182,7 @@ a{color:inherit;text-decoration:none}
 
 /* سلايدر البنرات */
 .ads .hrow{gap:12rem;scroll-snap-type:x mandatory}
-.ads .card2{position:relative;flex:0 0 auto;border-radius:30rem;overflow:hidden;background:var(--navy)}
+.ads .card2{position:relative;flex:0 0 auto;width:var(--w);height:var(--h);border-radius:30rem;overflow:hidden;background:var(--navy)}
 .ads .card2 img{width:100%;height:100%;object-fit:cover}
 .dots{display:flex;align-items:center;justify-content:center;gap:10rem;margin-top:22rem}
 .dots i{display:block;width:10rem;height:10rem;border-radius:999rem;background:#D8DEE9;transition:width .25s,background .25s}
@@ -188,7 +190,7 @@ a{color:inherit;text-decoration:none}
 
 /* العروض */
 .offers .hrow{padding:0 44rem;gap:18rem}
-.offer{position:relative;flex:0 0 auto;border-radius:26rem;overflow:hidden;background:var(--navy)}
+.offer{position:relative;flex:0 0 auto;width:var(--w);height:var(--h);border-radius:26rem;overflow:hidden;background:var(--navy)}
 .offer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .offer .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(16,27,51,.90),rgba(16,27,51,.20) 55%,rgba(0,0,0,0))}
 .offer .tag{position:absolute;top:14rem;right:14rem;background:var(--orange);color:#fff;border-radius:999rem;padding:5rem 16rem;font-size:calc(18rem * var(--t));font-weight:800}
@@ -212,6 +214,10 @@ a{color:inherit;text-decoration:none}
 .srow .thumb{width:110rem;height:110rem;border-radius:22rem;object-fit:cover;background:#F1F4FA;margin:0 16rem;flex:0 0 auto}
 .srow .rank{width:84rem;height:84rem;border-radius:999rem;display:flex;align-items:center;justify-content:center;font-size:calc(38rem * var(--t));font-weight:900;color:#9AA5B5;margin-right:6rem;flex:0 0 auto}
 .srow .rank.first{background:var(--orange);color:#fff}
+.rowscroll,.strip-now{display:flex;overflow-x:auto;gap:16rem;padding-bottom:2rem;-ms-overflow-style:none;scrollbar-width:none}
+.rowscroll::-webkit-scrollbar,.strip-now::-webkit-scrollbar{display:none}
+.rowscroll .srow,.strip-now .srow{flex:0 0 auto;width:calc(100% - 112rem)}
+.rowscroll .srow + .srow,.strip-now .srow + .srow{margin-top:0}
 .srow .new{background:#FFEEDD;color:var(--orange);border-radius:999rem;padding:8rem 22rem;font-size:calc(20rem * var(--t));font-weight:800;flex:0 0 auto}
 
 /* عندك محل؟ */
@@ -235,7 +241,7 @@ a{color:inherit;text-decoration:none}
 
 /* ---------------- البار السفلي (نفس DalilNavBar: ٥ تابات + سند في النص) ---------------- */
 .bar{
-  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:40;
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:40;
   height:calc(205rem + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
   background:#fff;border-top:1px solid #E6EAF1;
@@ -280,3 +286,36 @@ a{color:inherit;text-decoration:none}
 .tsec{background:#fff;border-radius:24rem;padding:22rem 26rem}
 .tsec b{font-size:calc(30rem * var(--t));font-weight:900;color:var(--navy);display:block}
 .tsec span{font-size:calc(22rem * var(--t));font-weight:500;color:var(--text2);display:block;margin-top:8rem;line-height:1.6}
+
+
+/* ============================================================
+   تجاوب: موبايل (≤600) = نفس التطبيق بالحرف، تابلت 601–1024،
+   ديسكتوب ≥1025 — الحاوية تتوسّع والشبكات تزيد أعمدة
+   ============================================================ */
+@media (min-width:601px){
+  :root{--maxw:100%}
+  .cats{grid-template-columns:repeat(6,1fr)}
+  .near{width:calc((100% - 44rem) / 3);height:auto;aspect-ratio:526 / 368}
+  .offer{width:calc((100% - 54rem) / 4);height:auto;aspect-ratio:396 / 200}
+  .ads .card2{width:calc(100% - 120rem);height:auto;aspect-ratio:1080 / 400}
+  .ads .card2 img{position:absolute;inset:0}
+  .bar{justify-content:center}
+  .bar .tab{max-width:260rem}
+  .qs .it{max-width:300rem}
+  .qs{justify-content:center}
+  .pair{gap:24rem}
+  .mascot{width:190rem;height:280rem}
+}
+@media (min-width:1025px){
+  :root{--maxw:1120px}
+  .cats{grid-template-columns:repeat(7,1fr)}
+  .near{width:calc((100% - 60rem) / 4);height:auto;aspect-ratio:526 / 368}
+  .offer{width:calc((100% - 54rem) / 4);height:auto;aspect-ratio:396 / 200}
+  .ads .card2{width:calc((100% - 36rem) / 2)}
+  .rowsbox{display:flex;overflow-x:auto;gap:16rem;padding-bottom:2rem;-ms-overflow-style:none;scrollbar-width:none}
+  .rowsbox::-webkit-scrollbar{display:none}
+  .rowsbox .srow{flex:0 0 auto;width:calc((100% - 32rem) / 2.4)}
+  .rowsbox .srow + .srow{margin-top:0}
+  .pair{gap:28rem}
+  .stitle h2{font-size:calc(32rem * var(--t))}
+}
