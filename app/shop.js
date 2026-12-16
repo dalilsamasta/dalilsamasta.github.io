@@ -31,8 +31,10 @@ function decItem(id) {
 function paintCart() {
   const { n, total } = cartTotals();
   const bar = document.getElementById('cartbar');
-  if (!n) { bar.classList.remove('show'); bar.innerHTML = ''; return; }
+  const main = document.querySelector('main.scroll');
+  if (!n) { bar.classList.remove('show'); bar.innerHTML = ''; if (main) main.style.paddingBottom = 'calc(360rem + env(safe-area-inset-bottom))'; return; }
   bar.classList.add('show');
+  if (main) main.style.paddingBottom = 'calc(480rem + env(safe-area-inset-bottom))';
   bar.innerHTML = `<b>${AR(n)} أصناف • ${AR(total)} ج.م</b><a href="cart.html?shop=${encodeURIComponent(ID)}">اعرض السلة</a>`;
 }
 
