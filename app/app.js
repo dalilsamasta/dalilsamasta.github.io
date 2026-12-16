@@ -5,6 +5,7 @@
 const SB = 'https://gqpaeycopasvkyqziivt.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
 
+const STRIPS = new URLSearchParams(location.search).has('strips');
 const DESIGN_ORDER = ['categories','quick_services','custom_banner','nearby','order_again',
   'ads_slider','offers_slider','top_ordered','new_in_city','shop_signup','emergency_strip','text'];
 
@@ -165,7 +166,7 @@ function nearby(s) {
     const st = o.open_state;
     const pill = (st && st !== 'null')
       ? `<span class="open ${String(st).toLowerCase() === 'open' ? 'on' : 'off'}">${String(st).toLowerCase() === 'open' ? '● مفتوح' : 'مقفول'}</span>` : '';
-    return `<div class="near" style="width:${W}rem;height:${H}rem">
+    return `<div class="near" style="--w:${W}rem;--h:${H}rem">
       <img src="${esc(o.image_url || o.cover_url || '')}" alt="">
       <div class="shade"></div>
       ${pill}
@@ -207,9 +208,9 @@ function adsSlider(s) {
   const W = 1080 - 44 * 2, H = Math.round(W * 400 / 1080);
   const cards = items.map(o => {
     if (o.image_url && o.image_url !== 'null') {
-      return `<div class="card2" style="width:${W}rem;height:${H}rem"><img src="${esc(o.image_url)}" alt=""></div>`;
+      return `<div class="card2" style="--w:${W}rem;--h:${H}rem"><img src="${esc(o.image_url)}" alt=""></div>`;
     }
-    return `<div class="card2" style="width:${W}rem;height:${H}rem">
+    return `<div class="card2" style="--w:${W}rem;--h:${H}rem">
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,#22356B,#0E1830)"></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 26rem 24rem;color:#fff">
         <div style="font-size:calc(38rem * var(--t));font-weight:900">${esc(o.title || '')}</div>
@@ -231,7 +232,7 @@ function offersSlider(s) {
   if (!items.length) return null;
   const cards = items.map(o => {
     const sub = o.description || o.subtitle || '';
-    return `<div class="offer" style="width:396rem;height:200rem">
+    return `<div class="offer" style="--w:396rem;--h:200rem">
       <img src="${esc(o.image_url || '')}" alt="">
       <div class="shade"></div>
       <span class="tag">عرض</span>
@@ -263,7 +264,7 @@ function topOrdered(s) {
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
-    <div>${rows}</div>
+    <div class="${STRIPS ? 'rowscroll' : 'rowsbox'}">${rows}</div>
   </div>`);
 }
 
@@ -287,7 +288,7 @@ function newInCity(s) {
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
-    <div>${rows}</div>
+    <div class="${STRIPS ? 'rowscroll' : 'rowsbox'}">${rows}</div>
   </div>`);
 }
 
@@ -437,7 +438,7 @@ function buildSections(list) {
     let collapsed = false;
     window.addEventListener('scroll', () => {
       const y = window.scrollY;
-      const want = collapsed ? y > 0 : y > 60 * (window.innerWidth / 1080);
+      const want = collapsed ? y > 0 : y > 60 * parseFloat(getComputedStyle(document.documentElement).fontSize);
       if (want !== collapsed) {
         collapsed = want;
         greet.style.height = (collapsed ? 0 : nat) + 'px';
@@ -458,7 +459,8 @@ function startAds() {
   if (!row || !dots) return;
   const cards = [...row.children];
   if (cards.length < 2) return;
-  const step = () => cards[0].offsetWidth + (12 * window.innerWidth / 1080);
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const step = () => cards[0].offsetWidth + (12 * rem());
   let i = 0, timer = null, paused = false;
 
   const paint = () => {
