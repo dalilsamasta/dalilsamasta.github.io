@@ -50,7 +50,7 @@ function sectionTitle(s, small, noMore) {
   const badge = s.badge_active && s.badge ? `<span class="spill ${spillCls(s.badge_color)}">${esc(s.badge)}</span>` : '';
   return `<div class="stitle">
     <div class="right"><h2 class="${small ? 'sm' : ''}">${esc(s.title || '')}</h2>${badge}</div>
-    ${noMore ? '' : `<div class="more">شوف الكل ${IC.chev('#7C8798', 2.6)}</div>`}
+    ${noMore ? '' : `<a class="more" href="explore.html">شوف الكل ${IC.chev('#7C8798', 2.6)}</a>`}
   </div>`;
 }
 
@@ -145,7 +145,7 @@ function categories(s) {
     }
     const b = badge && badge !== 'null'
       ? `<span class="b ${spillCls(o.badge_color || 'navy')}">${esc(badge)}</span>` : '';
-    return `<div class="cat">${b}<div class="tile">${img}<b>${esc(o.name)}</b></div></div>`;
+    return `<a class="cat" href="category.html?id=${encodeURIComponent(o.id)}">${b}<div class="tile">${img}<b>${esc(o.name)}</b></div></a>`;
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active }, true, true)}
@@ -166,12 +166,12 @@ function nearby(s) {
     const st = o.open_state;
     const pill = (st && st !== 'null')
       ? `<span class="open ${String(st).toLowerCase() === 'open' ? 'on' : 'off'}">${String(st).toLowerCase() === 'open' ? '● مفتوح' : 'مقفول'}</span>` : '';
-    return `<div class="near" style="--w:${W}rem;--h:${H}rem">
+    return `<a class="near" href="shop.html?id=${encodeURIComponent(o.id || '')}" style="--w:${W}rem;--h:${H}rem">
       <img src="${esc(o.image_url || o.cover_url || '')}" alt="">
       <div class="shade"></div>
       ${pill}
       <div class="info"><b>${esc(o.name)}</b>${meta.length ? `<span>${esc(meta.join('  •  '))}</span>` : ''}</div>
-    </div>`;
+    </a>`;
   }).join('');
   return el(`<div class="sec bleed nearby">
     <div style="padding:0 44rem">${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}</div>
@@ -193,12 +193,25 @@ function quickServices(s) {
     if (icon && icon.includes('/')) inner = `<img src="${esc(icon)}" alt="">`;
     else if (icon && icon.endsWith('.png')) inner = '';
     else inner = `<span class="emo">${esc(icon || '•')}</span>`;
-    return `<div class="it"><div class="cir">${inner}</div><b>${esc(label)}</b></div>`;
+    return `<a class="it" href="explore.html?spec=${encodeURIComponent(o.dir_specialty_id || o.specialty_id || '')}"><div class="cir">${inner}</div><b>${esc(label)}</b></a>`;
   }).join('');
   return el(`<div class="sec">
     ${s.title ? sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active }) : ''}
     <div class="qs">${row}</div>
   </div>`);
+}
+
+/* رابط البنر حسب style — نفس SanadAdsSlider */
+function adHref(o) {
+  const t = String(o.target || '').trim();
+  if (/^https?:/i.test(t)) return t;
+  const biz = o.business_id || o.shop_id || '';
+  if (biz) return 'shop.html?id=' + encodeURIComponent(biz);
+  const st = String(o.style || '').toLowerCase();
+  if (st === 'jobs') return 'explore.html';
+  if (st === 'shop_signup') return 'explore.html';
+  if (st === 'service' || st === 'new_shop' || st === 'brand') return 'explore.html';
+  return 'explore.html';
 }
 
 /* ---------------- سلايدر البنرات ---------------- */
@@ -208,14 +221,14 @@ function adsSlider(s) {
   const W = 1080 - 44 * 2, H = Math.round(W * 400 / 1080);
   const cards = items.map(o => {
     if (o.image_url && o.image_url !== 'null') {
-      return `<div class="card2" style="--w:${W}rem;--h:${H}rem"><img src="${esc(o.image_url)}" alt=""></div>`;
+      return `<a class="card2" href="${adHref(o)}" style="--w:${W}rem;--h:${H}rem"><img src="${esc(o.image_url)}" alt=""></a>`;
     }
-    return `<div class="card2" style="--w:${W}rem;--h:${H}rem">
+    return `<a class="card2" href="${adHref(o)}" style="--w:${W}rem;--h:${H}rem">
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,#22356B,#0E1830)"></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 26rem 24rem;color:#fff">
         <div style="font-size:calc(38rem * var(--t));font-weight:900">${esc(o.title || '')}</div>
         <div style="font-size:calc(23rem * var(--t));font-weight:500;color:#DCE6F5;margin-top:6rem">${esc(o.description || o.subtitle || '')}</div>
-      </div></div>`;
+      </div></a>`;
   }).join('');
   const dots = items.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
   const node = el(`<div class="sec ads">
@@ -232,12 +245,12 @@ function offersSlider(s) {
   if (!items.length) return null;
   const cards = items.map(o => {
     const sub = o.description || o.subtitle || '';
-    return `<div class="offer" style="--w:396rem;--h:200rem">
+    return `<a class="offer" href="shop.html?id=${encodeURIComponent(o.business_id || o.shop_id || '')}" style="--w:396rem;--h:200rem">
       <img src="${esc(o.image_url || '')}" alt="">
       <div class="shade"></div>
       <span class="tag">عرض</span>
       <div class="info"><b>${esc(o.title || o.name || '')}</b>${sub && sub !== 'null' ? `<span>${esc(sub)}</span>` : ''}</div>
-    </div>`;
+    </a>`;
   }).join('');
   return el(`<div class="sec offers">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
@@ -252,7 +265,7 @@ function topOrdered(s) {
   const rows = items.map((o, i) => {
     const rank = i + 1;
     const orders = o.orders_count || 0;
-    return `<div class="srow">
+    return `<a class="srow" href="shop.html?id=${encodeURIComponent(o.id || '')}">
       <div class="info">
         <b>${esc(o.name)}</b>
         ${o.category_name && o.category_name !== 'null' ? `<span>${esc(o.category_name)}</span>` : ''}
@@ -260,7 +273,7 @@ function topOrdered(s) {
       </div>
       <img class="thumb" src="${esc(o.image_url || o.cover_url || '')}" alt="">
       <div class="rank ${rank === 1 ? 'first' : ''}">${AR(rank)}</div>
-    </div>`;
+    </a>`;
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
@@ -280,11 +293,11 @@ function newInCity(s) {
     if (o.distance_km != null && o.distance_km >= 0) {
       sub = (cat ? cat + ' • ' : '') + arNum(o.distance_km, 1) + ' كم';
     }
-    return `<div class="srow">
+    return `<a class="srow" href="shop.html?id=${encodeURIComponent(o.id || '')}">
       <div class="info"><b>${esc(o.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>
       <img class="thumb" src="${esc(o.image_url || o.cover_url || '')}" alt="">
       <span class="new">جديد</span>
-    </div>`;
+    </a>`;
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
@@ -326,14 +339,14 @@ function orderAgain(s) {
     const name = o.business_name || o.shop_name || o.name || '';
     const last = o.last_items || o.items_summary || '';
     const times = o.orders_count || o.times || 1;
-    return `<div class="srow">
+    return `<a class="srow" href="shop.html?id=${encodeURIComponent(o.business_id || o.id || '')}">
       <div class="info"><b>${esc(name)}</b>
         ${last ? `<span>${esc(last)}</span>` : ''}
         <div class="again">طلبت <b>${AR(times)}</b> مرات</div>
       </div>
       <img class="thumb sm" src="${esc(o.image_url || o.business_image || '')}" alt="">
       <span class="mini orange">اطلب تاني</span>
-    </div>`;
+    </a>`;
   }).join('');
   return el(`<div class="sec">
     ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
