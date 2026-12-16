@@ -9,17 +9,20 @@ const qs = k => new URLSearchParams(location.search).get(k);
 const CITY = localStorage.getItem('sanad_city') || 'سمسطا';
 const CITY_ID = +(localStorage.getItem('sanad_city_id') || 1);
 
+function authToken() {
+  try { const s = JSON.parse(localStorage.getItem('sanad_session') || 'null'); return (s && s.access_token) || ''; } catch (e) { return ''; }
+}
 async function rpc(fn, body) {
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
     method: 'POST',
-    headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    headers: { apikey: KEY, Authorization: 'Bearer ' + (authToken() || KEY), 'Content-Type': 'application/json' },
     body: JSON.stringify(body || {})
   });
   if (!r.ok) throw new Error(fn + ' ' + r.status + ' ' + (await r.text()).slice(0, 120));
   return r.json();
 }
 async function rest(path) {
-  const r = await fetch(SB + '/rest/v1' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+  const r = await fetch(SB + '/rest/v1' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + (authToken() || KEY) } });
   if (!r.ok) throw new Error('rest ' + r.status);
   return r.json();
 }
