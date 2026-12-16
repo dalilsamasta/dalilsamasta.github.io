@@ -13,7 +13,7 @@ async function load() {
   }
   sub.textContent = 'بنحمّل…';
   try {
-    const j = await rpc('api_fav_list', { p_city: CITY, p_uid: UID() });
+    const j = await rpc('api_fav_list', { p_uid: UID() });
     const rows = (j && (j.rows || (Array.isArray(j) ? j : null))) || [];
     sub.textContent = rows.length ? `${AR(rows.length)} في المفضلة` : 'فاضية';
     if (!rows.length) {
