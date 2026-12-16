@@ -1,5 +1,12 @@
 /* اسأل سند — شات بحث على بيانات الدليل (زي DalilChat) */
 const chat = document.getElementById('chat');
+let SPEC_ICON = {};
+async function loadIcons() {
+  try {
+    const h = await rpc('api_dir_home', { p_city: CITY });
+    (h.groups || []).forEach(g => (g.specs || []).forEach(sp => { if (sp.icon) SPEC_ICON[sp.id] = sp.icon; }));
+  } catch (e) {}
+}
 const SUGS = ['سباك', 'دكتور أسنان', 'مغسلة', 'صيدلية', 'مطعم', 'كهربائي'];
 function add(html, me) {
   const d = document.createElement('div');
@@ -11,7 +18,7 @@ function add(html, me) {
 function cardsHtml(rows) {
   return `<div class="cards">${rows.slice(0, 6).map(o => `
     <a class="cc" href="shop.html?id=${encodeURIComponent(o.id)}">
-      ${o.image_url ? `<img src="${esc(o.image_url)}" alt="" loading="lazy">` : '<img alt="">'}
+      ${o.icon ? `<img class="ic" src="${esc(o.icon)}" alt="" loading="lazy">` : (o.image_url ? `<img src="${esc(o.image_url)}" alt="" loading="lazy">` : '<img class="ic" alt="">')}
       <div><b>${esc(o.name)}</b><span>${esc([o.spec || o.category_name, o.area || o.area_name].filter(Boolean).join(' • '))}</span></div>
     </a>`).join('')}</div>`;
 }
@@ -29,7 +36,7 @@ async function search(q) {
     if (!rows.length) {
       try {
         const d = await rpc('api_dir_list', { p_q: term, p_spec: null, p_group: null, p_limit: 8, p_offset: 0, p_city: CITY });
-        rows = (d.rows || []).map(r => ({ id: r.id, name: r.name, spec: r.spec, area: r.area, image_url: '' }));
+        rows = (d.rows || []).map(r => ({ id: r.id, name: r.name, spec: r.spec, area: r.area, image_url: '', icon: SPEC_ICON[r.spec_id] || '' }));
       } catch (e) {}
     }
     // ٣) لو الكلمة قسم/تصنيف → نجيب محلاته
@@ -59,3 +66,4 @@ document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'E
 document.getElementById('sug').innerHTML = SUGS.map(s => `<button data-s="${esc(s)}">${esc(s)}</button>`).join('');
 document.getElementById('sug').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) search(b.dataset.s); });
 navBar('home');
+loadIcons();
