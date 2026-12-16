@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>السلة | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=10">
+<style>
+.chead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:26rem 44rem 30rem;border-radius:0 0 56rem 56rem}
+.ctop{display:flex;align-items:center;gap:14rem}
+.ctop a.back{width:80rem;height:80rem;border-radius:26rem;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ctop a.back svg{width:42rem;height:42rem}
+.ctop .cn{font-size:calc(40rem * var(--t));font-weight:900}
+.ctop .cs{font-size:calc(21rem * var(--t));font-weight:500;color:#C3CEE4;margin-top:6rem}
+.box{background:#fff;border-radius:28rem;margin:18rem 44rem 0;padding:18rem 20rem;box-shadow:0 4rem 14rem rgba(16,27,51,.07)}
+.line{display:flex;align-items:center;gap:12rem;padding:12rem 0;border-bottom:1px solid #F0F3F8}
+.line:last-child{border-bottom:0}
+.line img{width:96rem;height:96rem;border-radius:20rem;object-fit:cover;background:#F1F4FA;flex:0 0 auto}
+.line .in{flex:1;min-width:0}
+.line .in b{display:block;font-size:calc(23rem * var(--t));font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .in span{display:block;font-size:calc(19rem * var(--t));font-weight:700;color:var(--orange);margin-top:6rem}
+.qty{display:flex;align-items:center;gap:10rem;flex:0 0 auto}
+.qty button{width:60rem;height:60rem;border-radius:18rem;background:#F1F4FA;color:var(--navy);font-size:calc(32rem * var(--t));font-weight:900;display:flex;align-items:center;justify-content:center}
+.qty b{font-size:calc(23rem * var(--t));font-weight:900;min-width:30rem;text-align:center}
+.tot{display:flex;align-items:center;justify-content:space-between;margin-top:14rem;padding-top:14rem;border-top:1px dashed #DCE2EC}
+.tot b{font-size:calc(26rem * var(--t));font-weight:900;color:var(--navy)}
+.tot span{font-size:calc(26rem * var(--t));font-weight:900;color:var(--orange)}
+label{display:block;font-size:calc(20rem * var(--t));font-weight:800;color:var(--navy);margin:16rem 0 8rem}
+input,textarea{width:100%;border:1.5px solid #E3E8F1;border-radius:20rem;padding:16rem 18rem;font-family:inherit;font-size:calc(22rem * var(--t));font-weight:600;color:var(--text);background:#FAFBFD;outline:0}
+input:focus,textarea:focus{border-color:var(--orange);background:#fff}
+textarea{min-height:110rem;resize:vertical}
+.pays{display:flex;gap:10rem;margin-top:8rem;flex-wrap:wrap}
+.pay{background:#F1F4FA;color:var(--navy);border-radius:999rem;padding:12rem 22rem;font-size:calc(20rem * var(--t));font-weight:800}
+.pay.on{background:var(--navy);color:#fff}
+.send{display:block;width:calc(100% - 88rem);margin:22rem 44rem 0;background:var(--orange);color:#fff;border-radius:26rem;padding:20rem;font-size:calc(26rem * var(--t));font-weight:900;text-align:center;font-family:inherit}
+.send[disabled]{opacity:.6}
+.done{margin:30rem 44rem;text-align:center}
+.done .ok{width:140rem;height:140rem;border-radius:999rem;background:#E7F7EF;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.done .ok svg{width:76rem;height:76rem}
+.done b{display:block;font-size:calc(30rem * var(--t));font-weight:900;color:var(--navy);margin-top:16rem}
+.done p{font-size:calc(22rem * var(--t));font-weight:600;color:var(--text2);margin-top:10rem;line-height:1.6}
+.err{color:#B3261E;font-size:calc(20rem * var(--t));font-weight:700;margin-top:12rem;text-align:center}
+@media (min-width:601px){ .box{max-width:760px;margin-left:auto;margin-right:auto} .send{max-width:760px;margin-left:auto;margin-right:auto} }
+</style>
+</head><body>
+<div class="app">
+  <main class="scroll" style="padding-bottom:calc(216rem + env(safe-area-inset-bottom))">
+    <header class="chead"><div class="ctop">
+      <a class="back" id="back" href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a>
+      <div><div class="cn">السلة</div><div class="cs" id="cs">…</div></div>
+    </div></header>
+    <div id="body"></div>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="common.js?v=1"></script>
+<script src="cart.js?v=1"></script>
+</body></html>
