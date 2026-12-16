@@ -36,11 +36,11 @@ function when(d) {
 function orderCard(o) {
   const st = chipOf(o.status);
   const d = o.created_at ? new Date(o.created_at) : null;
-  return `<div class="oc">
+  return `<a class="oc" href="track.html?code=${encodeURIComponent(o.code || '')}">
     <div class="top"><b>${esc(o.business_name || ('طلب ' + (o.code || '')))}</b>
       <span class="st" style="color:${st[1]};background:${st[2]}">${esc(st[0])}</span></div>
     <div class="row"><span class="meta">${esc(o.code || '')}<i>·</i>${esc(when(d))}</span><span class="tot">${esc(money(o.total))}</span></div>
-  </div>`;
+  </a>`;
 }
 (async function boot() {
   navBar('orders');
