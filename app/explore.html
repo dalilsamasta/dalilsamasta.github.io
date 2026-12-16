@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#14224A">
+<title>دليل سمسطا | سند</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=10">
+<style>
+.xhead{background:linear-gradient(255deg,#0E1830 0%,#14224A 50%,#1B2C5C 100%);color:#fff;padding:30rem 44rem 30rem;border-radius:0 0 56rem 56rem}
+.xt{font-size:calc(46rem * var(--t));font-weight:900;line-height:1.25}
+.xs{font-size:calc(22rem * var(--t));font-weight:500;color:#C3CEE4;margin-top:10rem}
+.xsearch{margin-top:22rem;display:flex;align-items:center;background:#fff;border-radius:38rem;padding:14rem 18rem;box-shadow:0 8rem 20rem rgba(8,16,38,.28)}
+.xsearch svg{width:40rem;height:40rem;flex:0 0 auto}
+.xsearch input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-size:calc(27rem * var(--t));font-weight:600;color:var(--navy);margin:0 12rem}
+.xsearch input::placeholder{color:#9AA5B5;font-weight:500}
+.pop{display:flex;gap:12rem;overflow-x:auto;margin-top:18rem;padding-bottom:4rem;scrollbar-width:none}
+.pop::-webkit-scrollbar{display:none}
+.pop b{background:rgba(255,255,255,.15);color:#fff;font-size:calc(22rem * var(--t));font-weight:700;border-radius:999rem;padding:10rem 24rem;white-space:nowrap}
+.pop b.on{background:var(--orange)}
+.chips{display:flex;gap:12rem;overflow-x:auto;padding:18rem 44rem 4rem;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipf{background:#fff;color:var(--navy);font-size:calc(22rem * var(--t));font-weight:800;border-radius:999rem;padding:12rem 26rem;white-space:nowrap;box-shadow:0 3rem 10rem rgba(16,27,51,.06)}
+.chipf.on{background:var(--navy);color:#fff}
+.chipf.org.on{background:var(--orange)}
+.emg{margin:18rem 0 0}
+.emgt{font-size:calc(30rem * var(--t));font-weight:900;color:var(--navy);margin:0 44rem 12rem}
+.emgrow{display:flex;gap:14rem;overflow-x:auto;padding:0 44rem 6rem;scrollbar-width:none}
+.emgrow::-webkit-scrollbar{display:none}
+.emgc{flex:0 0 auto;width:270rem;background:#fff;border-radius:28rem;padding:16rem 14rem;display:flex;flex-direction:column;align-items:center;box-shadow:0 4rem 12rem rgba(16,27,51,.07)}
+.emgc img{width:120rem;height:120rem;object-fit:contain}
+.emgc b{font-size:calc(21rem * var(--t));font-weight:800;color:var(--navy);margin-top:8rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.emgc span{font-size:calc(19rem * var(--t));font-weight:700;color:var(--orange);margin-top:4rem;direction:ltr}
+.gsec{margin:26rem 44rem 0}
+.ghead{display:flex;align-items:center;gap:12rem;margin-bottom:12rem}
+.ghead img{width:70rem;height:70rem;object-fit:contain}
+.ghead b{font-size:calc(32rem * var(--t));font-weight:900;color:var(--navy)}
+.ghead i{font-size:calc(19rem * var(--t));font-weight:700;color:#fff;background:var(--navy);border-radius:999rem;padding:3rem 14rem;font-style:normal}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:12rem}
+.spec{background:#fff;border-radius:26rem;padding:14rem 6rem 12rem;text-align:center;box-shadow:0 3rem 10rem rgba(16,27,51,.05)}
+.spec img{width:104rem;height:104rem;object-fit:contain;margin:0 auto}
+.spec b{display:block;font-size:calc(19rem * var(--t));font-weight:800;color:var(--navy);margin-top:6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spec span{display:block;font-size:calc(16rem * var(--t));font-weight:600;color:var(--text2);margin-top:3rem}
+.spec.off{opacity:.5}
+.spec.off span{color:#B3BCC9}
+.res{display:grid;gap:16rem;margin:18rem 44rem 0}
+.rc{background:#fff;border-radius:28rem;padding:18rem 20rem;display:flex;align-items:center;gap:14rem;box-shadow:0 4rem 12rem rgba(16,27,51,.07)}
+.rc .ic{width:104rem;height:104rem;flex:0 0 auto;border-radius:22rem;background:#F4F6FB;display:flex;align-items:center;justify-content:center}
+.rc .ic img{width:88rem;height:88rem;object-fit:contain}
+.rc .in{flex:1;min-width:0}
+.rc .in b{display:block;font-size:calc(26rem * var(--t));font-weight:900;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .in span{display:block;font-size:calc(19rem * var(--t));font-weight:600;color:var(--text2);margin-top:5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .st{display:inline-block;margin-top:8rem;font-size:calc(17rem * var(--t));font-weight:800;border-radius:999rem;padding:3rem 14rem}
+.rc .st.on{background:#E7F7EF;color:#1B9C63}
+.rc .st.off{background:#F1F3F7;color:#8A93A3}
+.rc .acts{display:flex;flex-direction:column;gap:8rem;flex:0 0 auto}
+.rc .acts a{width:80rem;height:80rem;border-radius:24rem;display:flex;align-items:center;justify-content:center}
+.rc .acts a.call{background:var(--orange)}
+.rc .acts a.wa{background:#25D366}
+.rc .acts svg{width:44rem;height:44rem}
+.empty{margin:40rem 44rem;text-align:center;font-size:calc(24rem * var(--t));font-weight:600;color:var(--text2)}
+@media (min-width:601px){ .specs{grid-template-columns:repeat(7,1fr)} .res{grid-template-columns:repeat(2,1fr)} .emgc{width:300rem} }
+@media (min-width:1025px){ .res{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head><body>
+<div class="app">
+  <main class="scroll" id="scroll" style="padding-bottom:calc(216rem + env(safe-area-inset-bottom))">
+    <header class="xhead">
+      <div class="xt">دليل سمسطا</div>
+      <div class="xs" id="cnt">…</div>
+      <div class="xsearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2.1" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.1 15.1L19.7 19.7"/></svg>
+        <input id="q" placeholder="دوّر على دكتور، سباك، مغسلة…" autocomplete="off">
+      </div>
+      <div class="pop" id="pop"></div>
+    </header>
+    <div id="emg"></div>
+    <div class="chips" id="chips"></div>
+    <div id="body"></div>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<script src="explore.js?v=1"></script>
+</body></html>
