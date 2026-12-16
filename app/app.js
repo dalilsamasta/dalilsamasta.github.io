@@ -316,11 +316,77 @@ function emergencyStrip(s) {
   </div></div>`);
 }
 
+
+/* ---------------- اطلب تاني ---------------- */
+function orderAgain(s) {
+  const items = s.items || [];
+  if (!items.length) return null;
+  const rows = items.map(o => {
+    const name = o.business_name || o.shop_name || o.name || '';
+    const last = o.last_items || o.items_summary || '';
+    const times = o.orders_count || o.times || 1;
+    return `<div class="srow">
+      <div class="info"><b>${esc(name)}</b>
+        ${last ? `<span>${esc(last)}</span>` : ''}
+        <div class="again">طلبت <b>${AR(times)}</b> مرات</div>
+      </div>
+      <img class="thumb sm" src="${esc(o.image_url || o.business_image || '')}" alt="">
+      <span class="mini orange">اطلب تاني</span>
+    </div>`;
+  }).join('');
+  return el(`<div class="sec">
+    ${sectionTitle({ title: s.title, badge: s.badge, badge_color: s.badge_color, badge_active: s.badge_active })}
+    <div>${rows}</div>
+  </div>`);
+}
+
+/* ---------------- بنر مخصص ---------------- */
+const GROW_BANNER = 'https://gqpaeycopasvkyqziivt.supabase.co/storage/v1/object/public/code/banner-grow-1.png';
+function customBanner(s) {
+  const st = s.settings || {};
+  let img = st.image_url || '', title = s.title || '', sub = s.subtitle || '';
+  let cta = st.cta || '', link = st.link || '';
+  const items = s.items || [];
+  if (items.length) {
+    const o = items[0] || {};
+    img = o.image_url || ''; title = o.title || ''; sub = o.subtitle || '';
+    cta = o.button_text || o.cta || ''; link = o.target || o.link_url || o.link || '';
+  }
+  const hasImg = !!(img && String(img).trim());
+  const hasText = !!(title || sub || cta);
+  if (!hasImg && !hasText) return null;
+  return el(`<div class="sec"><div class="cbanner">
+    ${hasImg ? `<img src="${esc(img)}" alt="">` : ''}
+    ${hasText ? `<div class="shade"></div><div class="cbinfo">
+      ${title ? `<b>${esc(title)}</b>` : ''}
+      ${sub ? `<span>${esc(sub)}</span>` : ''}
+      ${cta ? `<i>${esc(cta)}</i>` : ''}
+    </div>` : ''}
+  </div></div>`);
+}
+
+/* ---------------- نص حر ---------------- */
+function textSection(s) {
+  const st = s.settings || {};
+  const body = st.body || s.subtitle || '';
+  if (!body) return null;
+  return el(`<div class="sec"><div class="tsec">
+    ${s.title ? `<b>${esc(s.title)}</b>` : ''}
+    <span>${esc(body)}</span>
+  </div></div>`);
+}
+
+/* بنر «نكبر مع بعض» — نفس بديل التطبيق لما مفيش بنر من اللوحة */
+function growBanner() {
+  return el(`<div class="sec"><div class="cbanner grow"><img src="${GROW_BANNER}" alt=""></div></div>`);
+}
+
 /* ---------------- الرسم ---------------- */
 const RENDER = {
   categories, nearby, quick_services: quickServices, ads_slider: adsSlider,
   offers_slider: offersSlider, top_ordered: topOrdered, new_in_city: newInCity,
-  shop_signup: shopSignup, emergency_strip: emergencyStrip
+  shop_signup: shopSignup, emergency_strip: emergencyStrip,
+  order_again: orderAgain, custom_banner: customBanner, text: textSection
 };
 
 function designIndex(t) { const i = DESIGN_ORDER.indexOf(t); return i < 0 ? 900 : i; }
@@ -336,14 +402,30 @@ function buildSections(list) {
   box.appendChild(pairRow(find('trip_card'), find('ask_sanad')));
 
   const views = [];
+  let sawBanner = false, sawShop = false, quickView = null, emergView = null;
   list.forEach(s => {
     if (s.type === 'trip_card' || s.type === 'ask_sanad') return;
     const fn = RENDER[s.type];
     if (!fn) return;
     let v = null;
     try { v = fn(s); } catch (e) { console.warn('section failed', s.type, e); }
-    if (v) views.push(v);
+    if (!v) return;
+    if (s.type === 'custom_banner' || s.type === 'ads_slider') sawBanner = true;
+    if (s.type === 'shop_signup') sawShop = true;
+    if (s.type === 'quick_services') quickView = v;
+    if (s.type === 'emergency_strip') emergView = v;
+    views.push(v);
   });
+  // نفس بدائل التطبيق: بنر «نكبر مع بعض» وكارت «عندك محل؟» لو اللوحة مبعتتهمش
+  if (!sawBanner) {
+    const at = quickView ? views.indexOf(quickView) + 1 : views.length;
+    views.splice(at, 0, growBanner());
+  }
+  if (!sawShop) {
+    const at = emergView ? views.indexOf(emergView) : views.length;
+    views.splice(at < 0 ? views.length : at, 0,
+      shopSignup({ title: 'عندك محل؟', subtitle: 'ضيفه على سند وخلي الناس تلاقيه' }));
+  }
   views.forEach(v => box.appendChild(v));
 
   // حركة انطواء الترحيب مع السكرول (زي التطبيق)
