@@ -1,7 +1,7 @@
 /* صفحة المحل — businesses + business_products + business_rating_summary */
 const ID = qs('id');
 const CART_KEY = 'sanad_cart_' + ID;
-let BIZ = null, PRODS = [], CART = [], COUPONS = [];
+let BIZ = null, PRODS = [], CART = [], COUPONS = [], CP_GENERAL = false;
 try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); CART = Array.isArray(raw) ? raw : []; } catch (e) { CART = []; }
 
 const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
@@ -86,13 +86,14 @@ function render() {
       ${w ? `<a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">${IC.wa} واتساب</a>` : ''}
     </div>
     ${COUPONS.length ? `<div class="cpwrap">
-      <div class="mtitle"><b>كوبونات المحل</b><span>${AR(COUPONS.length)} كوبون</span></div>
+      <div class="mtitle"><b>${CP_GENERAL ? 'كوبونات متاحة' : 'كوبونات المحل'}</b><span>${AR(COUPONS.length)} كوبون</span></div>
       <div class="cps">${COUPONS.map(c => {
         const val = String(c.value_type) === 'percent' ? (AR(c.value) + '%') : (AR(c.value) + ' ج.م');
         return `<button class="cp" data-cp="${esc(c.code)}" data-cpt="${esc(c.title || '')}">
           <b>${esc(c.title || c.code)}</b>
           <span>خصم ${val}${Number(c.min_order) > 0 ? ' • من ' + AR(c.min_order) + ' ج.م' : ''}</span>
           <i>${esc(c.code)}</i>
+          ${c.is_admin ? '<em class="cpb">كوبون عام</em>' : ''}
         </button>`;
       }).join('')}</div>
     </div>` : ''}
@@ -130,7 +131,15 @@ document.addEventListener('click', e => {
       try { const c = await rest(`/categories?select=id,name&id=eq.${BIZ.category_id}`); BIZ._cat = (c[0] || {}).name || ''; } catch (e) {}
     }
     document.title = (BIZ.name || 'المحل') + ' | سند';
-    try { const cs = await rpc('api_business_coupons', { p_business_id: ID }); COUPONS = Array.isArray(cs) ? cs : []; } catch (e) { COUPONS = []; }
+    try { const cs = await rpc('api_business_coupons', { p_business_id: ID }); COUPONS = (Array.isArray(cs) ? cs : []).map(c => Object.assign({}, c, { is_admin: false })); } catch (e) { COUPONS = []; }
+    if (!COUPONS.length) {
+      try {
+        const hc = await rpc('api_home_coupons', { p_city_id: CITY_ID });
+        const gen = (Array.isArray(hc) ? hc : []).filter(c => !c.business_id || c.is_admin === true);
+        COUPONS = gen.slice(0, 2).map(c => Object.assign({}, c, { is_admin: true }));
+      } catch (e) { COUPONS = []; }
+    }
+    CP_GENERAL = COUPONS.length > 0 && COUPONS.every(c => c.is_admin);
     render();
   } catch (err) {
     document.getElementById('body').innerHTML = '<div class="box"><p>مش قادرين نحمّل المحل دلوقتي.</p></div>';
