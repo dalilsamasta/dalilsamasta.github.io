@@ -1,7 +1,7 @@
 /* صفحة المحل — businesses + business_products + business_rating_summary */
 const ID = qs('id');
 const CART_KEY = 'sanad_cart_' + ID;
-let BIZ = null, PRODS = [], CART = [];
+let BIZ = null, PRODS = [], CART = [], COUPONS = [];
 try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); CART = Array.isArray(raw) ? raw : []; } catch (e) { CART = []; }
 
 const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="#F2740A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
@@ -85,12 +85,30 @@ function render() {
       ${b.phone ? `<a class="call" href="tel:${esc(b.phone)}">${IC.call} اتصل</a>` : ''}
       ${w ? `<a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">${IC.wa} واتساب</a>` : ''}
     </div>
+    ${COUPONS.length ? `<div class="cpwrap">
+      <div class="mtitle"><b>كوبونات المحل</b><span>${AR(COUPONS.length)} كوبون</span></div>
+      <div class="cps">${COUPONS.map(c => {
+        const val = String(c.value_type) === 'percent' ? (AR(c.value) + '%') : (AR(c.value) + ' ج.م');
+        return `<button class="cp" data-cp="${esc(c.code)}" data-cpt="${esc(c.title || '')}">
+          <b>${esc(c.title || c.code)}</b>
+          <span>خصم ${val}${Number(c.min_order) > 0 ? ' • من ' + AR(c.min_order) + ' ج.م' : ''}</span>
+          <i>${esc(c.code)}</i>
+        </button>`;
+      }).join('')}</div>
+    </div>` : ''}
     <div class="mtitle"><b>المنيو</b><span>${AR(PRODS.length)} صنف</span></div>
     <div class="menu">${PRODS.length ? PRODS.map(menuItem).join('') : '<div class="box"><p>المنيو لسه مش مرفوع.</p></div>'}</div>`;
   paintCart();
 }
 
 document.addEventListener('click', e => {
+  const cp = e.target.closest('[data-cp]');
+  if (cp) {
+    localStorage.setItem('sanad_coupon_' + ID, JSON.stringify({ code: cp.dataset.cp, title: cp.dataset.cpt, discount: 0 }));
+    cp.classList.add('picked');
+    const t = cp.querySelector('i'); if (t) t.textContent = 'اتحفظ — هيتطبق في السلة';
+    return;
+  }
   const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
   if (inc) { const p = PRODS.find(x => x.id === inc.dataset.inc); if (p) { addItem(p); render(); } }
   if (dec) { decItem(dec.dataset.dec); render(); }
@@ -112,6 +130,7 @@ document.addEventListener('click', e => {
       try { const c = await rest(`/categories?select=id,name&id=eq.${BIZ.category_id}`); BIZ._cat = (c[0] || {}).name || ''; } catch (e) {}
     }
     document.title = (BIZ.name || 'المحل') + ' | سند';
+    try { const cs = await rpc('api_business_coupons', { p_business_id: ID }); COUPONS = Array.isArray(cs) ? cs : []; } catch (e) { COUPONS = []; }
     render();
   } catch (err) {
     document.getElementById('body').innerHTML = '<div class="box"><p>مش قادرين نحمّل المحل دلوقتي.</p></div>';
