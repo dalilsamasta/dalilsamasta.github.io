@@ -2,7 +2,7 @@
 const SB = 'https://gqpaeycopasvkyqziivt.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcGFleWNvcGFzdmt5cXppaXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDk5NTcsImV4cCI6MjExMTk4NTk1N30.-hIqUZ6blcFRGceDBzNoGzrxfbQD9qxESLZX8DGgO-k';
 const IMG = SB + '/storage/v1/object/public/business-images/';
-const AR = s => String(s == null ? '' : s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const AR = s => String(s == null ? '' : s); // أرقام لاتينية زي التطبيق
 const arNum = (v, dec) => AR(dec > 0 ? Number(v || 0).toFixed(dec) : String(Math.round(v || 0)));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const qs = k => new URLSearchParams(location.search).get(k);
