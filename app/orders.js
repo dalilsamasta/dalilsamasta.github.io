@@ -6,23 +6,40 @@ const deviceId = () => {
   return d;
 };
 const STATUS = {
-  pending: ['قيد المراجعة', '#8A93A3', '#F1F3F7'],
-  accepted: ['اتقبل', '#1B6AC9', '#E8F1FD'],
-  preparing: ['بيتحضّر', '#B26A00', '#FFF3E0'],
-  delivering: ['في الطريق', '#F2740A', '#FFF3E7'],
-  delivered: ['اتسلّم', '#1B9C63', '#E7F7EF'],
-  cancelled: ['ملغي', '#B3261E', '#FDECEA'],
-  rejected: ['مرفوض', '#B3261E', '#FDECEA']
+  done:      ['اتسلم', '#14224A', '#EEF1F7'],
+  delivered: ['اتسلم', '#14224A', '#EEF1F7'],
+  rejected:  ['اتلغى', '#C0564C', '#FDECEA'],
+  cancelled: ['اتلغى', '#C0564C', '#FDECEA'],
+  canceled:  ['اتلغى', '#C0564C', '#FDECEA'],
+  on_way:    ['في الطريق', '#F2740A', '#FFF3E7'],
+  onway:     ['في الطريق', '#F2740A', '#FFF3E7'],
+  accepted:  ['اتقبل', '#F2740A', '#FFF3E7'],
+  preparing: ['بيتحضر', '#F2740A', '#FFF3E7']
 };
+const chipOf = st => STATUS[String(st || '').toLowerCase()] || ['جديد', '#FFFFFF', '#F2740A'];
+function money(v) {
+  const n = Number(v || 0), r = Math.round(n);
+  return (Math.abs(n - r) < 0.001 ? String(r) : (Math.round(n * 10) / 10).toString()) + ' ج.م';
+}
+function clock(d) {
+  let h = d.getHours() % 12; if (h === 0) h = 12;
+  return h + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' ص' : ' م');
+}
+function when(d) {
+  if (!d) return '';
+  const now = new Date(), y = new Date(now); y.setDate(y.getDate() - 1);
+  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (same(d, now)) return clock(d);
+  if (same(d, y)) return 'أمس ' + clock(d);
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+}
 function orderCard(o) {
-  const st = STATUS[String(o.status || '').toLowerCase()] || [o.status || '', '#8A93A3', '#F1F3F7'];
+  const st = chipOf(o.status);
   const d = o.created_at ? new Date(o.created_at) : null;
-  const when = d ? d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' • ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
   return `<div class="oc">
-    <div class="top"><b>${esc(o.business_name || 'طلب')}</b>
+    <div class="top"><b>${esc(o.business_name || ('طلب ' + (o.code || '')))}</b>
       <span class="st" style="color:${st[1]};background:${st[2]}">${esc(st[0])}</span></div>
-    <div class="row"><span>${esc(when)}</span><span class="tot">${AR(o.total || 0)} ج.م</span></div>
-    <div class="row"><span>كود: ${esc(o.code || '—')}</span></div>
+    <div class="row"><span class="meta">${esc(o.code || '')}<i>·</i>${esc(when(d))}</span><span class="tot">${esc(money(o.total))}</span></div>
   </div>`;
 }
 (async function boot() {
@@ -49,7 +66,7 @@ function orderCard(o) {
     document.getElementById('os').textContent = list.length ? `${AR(list.length)} طلب` : 'مفيش طلبات لسه';
     body.innerHTML = list.length
       ? `<div class="list">${list.map(orderCard).join('')}</div>`
-      : `<div class="gate"><b>مفيش طلبات لسه</b><p>اطلب من أي محل في الدليل وهتلاقي طلبك هنا.</p><a href="explore.html">اتفرج على الدليل</a></div>`;
+      : `<div class="gate"><b>لسه معملتش طلب</b><p>اطلب من أي محل في دليل سمسطا، وطلبك هيتابع من هنا</p><a href="explore.html">اتفرج على المحلات</a></div>`;
   } catch (e) {
     document.getElementById('os').textContent = '';
     body.innerHTML = '<div class="gate"><p>مش قادرين نجيب الطلبات دلوقتي.</p></div>';
