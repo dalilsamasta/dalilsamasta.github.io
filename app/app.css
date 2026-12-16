@@ -87,7 +87,7 @@ a{color:inherit;text-decoration:none}
 .search .filters{width:62rem;height:62rem;flex:0 0 auto}
 
 /* ---------------- المحتوى ---------------- */
-.scroll{position:relative;z-index:1;padding-bottom:calc(320rem + env(safe-area-inset-bottom))}
+.scroll{position:relative;z-index:1;padding-bottom:calc(360rem + env(safe-area-inset-bottom))}
 .content{display:flex;flex-direction:column}
 .sec{margin:0 44rem 30rem}
 .sec.bleed{margin-left:0;margin-right:0}
