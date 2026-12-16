@@ -10,6 +10,8 @@ const deviceId = () => {
 };
 const save = () => { localStorage.setItem(CK, JSON.stringify(ITEMS)); };
 const total = () => ITEMS.reduce((s, i) => s + i.qty * Number(i.price || 0), 0);
+const zfee = () => { const z = ZONES.find(x => String(x.id) === String(ZONE)); return z && z.fee ? Number(z.fee) : 0; };
+const grand = () => total() + zfee();
 const count = () => ITEMS.reduce((s, i) => s + i.qty, 0);
 
 function render() {
@@ -32,6 +34,8 @@ function render() {
         <div class="qty"><button data-dec="${i.product_id}">−</button><b>${AR(i.qty)}</b><button data-inc="${i.product_id}">+</button></div>
       </div>`).join('')}
       <div class="tot"><b>الإجمالي</b><span>${AR(total())} ج.م</span></div>
+      ${zfee() ? `<div class="tot sub"><b>التوصيل</b><span>${AR(zfee())} ج.م</span></div>
+      <div class="tot grand"><b>المطلوب</b><span>${AR(grand())} ج.م</span></div>` : ''}
     </div>
     <div class="box">
       <label>الاسم</label><input id="nm" value="${esc(localStorage.getItem('sanad_name') || '')}" placeholder="اسمك">
@@ -41,7 +45,7 @@ function render() {
       ${ZONES.length ? `<label>منطقة التوصيل</label><div class="pays">${ZONES.map(z => `<button class="pay ${String(z.id) === String(ZONE) ? 'on' : ''}" data-zone="${z.id}">${esc(z.name)}${z.fee ? ' • ' + AR(z.fee) + ' ج.م' : ''}</button>`).join('')}</div>` : ''}
       ${pays.length ? `<label>طريقة الدفع</label><div class="pays">${pays.map(p => `<button class="pay ${p[0] === payKey ? 'on' : ''}" data-pay="${p[0]}">${p[1]}</button>`).join('')}</div>` : ''}
     </div>
-    <button class="send" id="send">أكّد الطلب • ${AR(total())} ج.م</button>
+    <button class="send" id="send">أكّد الطلب • ${AR(grand())} ج.م</button>
     <div class="err" id="err"></div>`;
 }
 
