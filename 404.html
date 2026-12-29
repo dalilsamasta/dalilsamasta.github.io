@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سند | الصفحة اتنقلت لعنوان جديد</title>
+<meta name="description" content="موقع سند اتنقل للعنوان الجديد sanad7amoo.github.io">
+<meta name="theme-color" content="#0B1F3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F3A'/%3E%3Ctext x='32' y='46' font-family='Tahoma,Arial' font-size='34' font-weight='bold' fill='%23F5A623' text-anchor='middle'%3E%D8%B3%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+    background: #0B1F3A;
+    background-image:
+      radial-gradient(1100px 600px at 50% -12%, rgba(245,166,35,0.16), transparent 62%),
+      radial-gradient(700px 500px at 100% 110%, rgba(30,74,130,0.55), transparent 60%),
+      linear-gradient(160deg, #0A1B33 0%, #0B1F3A 45%, #071426 100%);
+    color: #EAF1FA;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px 32px;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 100%;
+    max-width: 430px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.03));
+    border: 1px solid rgba(245,166,35,0.28);
+    border-radius: 26px;
+    padding: 34px 24px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    animation: rise .6s ease-out both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .mark {
+    width: 78px; height: 78px; margin: 0 auto 16px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #F5A623, #D9860F);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: 800; color: #0B1F3A;
+    box-shadow: 0 12px 30px rgba(245,166,35,0.32);
+  }
+  .brand { font-size: 27px; font-weight: 800; letter-spacing: 0; color: #fff; }
+  .tag { font-size: 14px; color: #F5A623; margin-top: 4px; font-weight: 500; }
+  h1 {
+    font-size: 21px; font-weight: 700; line-height: 1.5;
+    margin: 22px 0 8px; color: #FFFFFF;
+  }
+  .sub { font-size: 15px; line-height: 1.8; color: #B9C9DD; }
+  .url {
+    display: inline-block;
+    margin: 14px 0 4px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    background: rgba(11,31,58,0.75);
+    border: 1px dashed rgba(245,166,35,0.45);
+    color: #F5A623;
+    font-size: 14.5px;
+    font-weight: 700;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    margin: 22px auto 0;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #F7B13A, #E39413);
+    color: #0B1F3A;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgba(227,148,19,0.30);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active { transform: translateY(1px) scale(.995); box-shadow: 0 8px 20px rgba(227,148,19,0.26); }
+  .count { margin-top: 16px; font-size: 13px; color: #8FA6C2; }
+  .count b { color: #EAF1FA; font-weight: 700; }
+  footer { margin-top: 26px; font-size: 12px; color: #6C82A0; }
+  @media (max-width: 360px) {
+    .card { padding: 26px 18px 22px; border-radius: 22px; }
+    h1 { font-size: 19px; }
+    .brand { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true">س</div>
+    <div class="brand">سند</div>
+    <div class="tag">معاك في سمسطا</div>
+    <h1>الصفحة دي اتنقلت لعنوان جديد</h1>
+    <p class="sub">العنوان القديم ده مبقاش شغال. كل صفحات سند دلوقتي على:</p>
+    <div class="url">sanad7amoo.github.io</div>
+    <a class="btn" href="https://sanad7amoo.github.io/">افتح الموقع الجديد</a>
+    <p class="count">هيتم تحويلك تلقائيًا خلال <b id="n">5</b> ثواني</p>
+  </main>
+  <footer>سند · دليل سمسطا</footer>
+<script>
+  (function () {
+    var base = "https://sanad7amoo.github.io";
+    var target = base + window.location.pathname + window.location.search + window.location.hash;
+    var left = 5;
+    var el = document.getElementById("n");
+    var timer = setInterval(function () {
+      left -= 1;
+      if (el) { el.textContent = left > 0 ? String(left) : "0"; }
+      if (left <= 0) {
+        clearInterval(timer);
+        window.location.replace(target);
+      }
+    }, 1000);
+  })();
+</script>
+</body>
+</html>
